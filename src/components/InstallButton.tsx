@@ -61,6 +61,17 @@ export default function InstallButton({
     setError(null);
     setStatus("downloading");
     setProgress(null);
+    // MABA App (Android WebView) mein blob download kaam nahi karta — is
+    // liye seedha real URL anchor download karo; app ka DownloadManager
+    // use pakar kar APK download + install prompt dikhata hai.
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.userAgent.includes("MABAAppStore")
+    ) {
+      triggerBrowserDownload(downloadUrl, fileName);
+      finishViaAnchor();
+      return;
+    }
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     let responded = false;
