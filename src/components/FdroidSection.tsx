@@ -103,23 +103,6 @@ export default function FdroidSection() {
 
   return (
     <section className="mt-10">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-extrabold text-emerald-50">
-            F-Droid Apps
-          </h2>
-          <p className="text-xs text-emerald-100/50">
-            Free open-source apps — download isi store se hota hai
-          </p>
-        </div>
-      </div>
-
-      <p className="glass mt-3 rounded-2xl px-4 py-3 text-xs leading-relaxed text-emerald-100/70">
-        Ye apps F-Droid ki free open-source library se hain. Install dabate hi
-        APK isi MABA App Store se download hogi — aap store se bahar nahi
-        jayenge.
-      </p>
-
       {/* F-Droid search */}
       <div className="glass mt-4 flex items-center gap-2 rounded-full px-4 py-1.5">
         <span aria-hidden className="text-lg text-emerald-400">
