@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppTile from "@/components/AppTile";
+import FdroidSection from "@/components/FdroidSection";
 import { EmptyState, ErrorBox, Spinner } from "@/components/ui";
 import { apiJson, CATEGORIES, type AppItem } from "@/components/types";
 
@@ -238,6 +239,9 @@ export default function Home() {
           />
         </>
       )}
+
+      {/* F-Droid apps — Supabase ki haalat se alag, hamesha nazar aata hai */}
+      <FdroidSection />
     </div>
   );
 }
