@@ -107,6 +107,7 @@ export default function AppDetailPage({
             downloadUrl={`/api/apps/${encodeURIComponent(app.id)}/download`}
             fileName={`${app.name || "app"}.apk`}
             label="Install karo"
+            expectedSize={app.apk_size ?? undefined}
           />
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-emerald-100/55">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Status = "idle" | "downloading" | "done" | "error";
 
@@ -11,24 +11,42 @@ const RING_C = 2 * Math.PI * RING_R;
  * Play Store jesa Install button — gol progress ring ke saath.
  * Download HAMARE domain se hota hai (downloadUrl hamesha apna API route
  * hona chahiye, koi bahar ka link nahi). Asli progress Content-Length se
- * milti hai; length na mile to indeterminate spinner + seedha anchor
- * download; fetch fail ho to error + retry.
+ * milti hai; Vercel streaming par Content-Length hata deta hai, is liye
+ * detail page se maloom APK size `expectedSize` ke tor par diya jata hai
+ * aur wohi % ka total banta hai. Length bilkul na mile to indeterminate
+ * spinner + seedha anchor download; network/CORS fail ho to bhi anchor
+ * fallback; HTTP error (404 waghera) par error + retry.
  */
 export default function InstallButton({
   downloadUrl,
   fileName,
   label = "Install karo",
+  expectedSize,
   className = "",
 }: {
   downloadUrl: string;
   fileName: string;
   label?: string;
+  /** APK ka maloom size (bytes) — Content-Length na mile to % isi se. */
+  expectedSize?: number;
   className?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  /** Anchor download ke baad ring thori der dikhao, phir "done" karo. */
+  function finishViaAnchor() {
+    timerRef.current = window.setTimeout(() => setStatus("done"), 1500);
+  }
 
   function triggerBrowserDownload(href: string, name: string) {
     const a = document.createElement("a");
@@ -45,19 +63,28 @@ export default function InstallButton({
     setProgress(null);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
+    let responded = false;
     try {
       const res = await fetch(downloadUrl, {
         signal: ctrl.signal,
         credentials: "same-origin",
       });
-      if (!res.ok || !res.body) {
+      responded = true;
+      if (!res.ok) {
         throw new Error("Download shuru nahi ho saki. Dobara try karo.");
       }
-      const total = Number(res.headers.get("content-length") || 0);
-      if (!total) {
-        // Length nahi mili — indeterminate spinner + seedha anchor download.
+      if (!res.body) {
+        // Body nahi mili — seedha anchor download.
         triggerBrowserDownload(downloadUrl, fileName);
-        setStatus("done");
+        finishViaAnchor();
+        return;
+      }
+      const headerLen = Number(res.headers.get("content-length") || 0);
+      const total = headerLen || expectedSize || 0;
+      if (!total) {
+        // Length kahin se nahi mili — indeterminate spinner + anchor download.
+        triggerBrowserDownload(downloadUrl, fileName);
+        finishViaAnchor();
         return;
       }
       const reader = res.body.getReader();
@@ -83,6 +110,13 @@ export default function InstallButton({
     } catch (e) {
       if ((e as Error)?.name === "AbortError") {
         setStatus("idle");
+        return;
+      }
+      if (!responded) {
+        // Network/CORS ki wajah se fetch hi nahi hua — seedha anchor
+        // download (browser khud download karega).
+        triggerBrowserDownload(downloadUrl, fileName);
+        finishViaAnchor();
         return;
       }
       setError(

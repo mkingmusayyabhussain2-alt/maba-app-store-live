@@ -109,6 +109,7 @@ export default function FdroidDetailPage({
             downloadUrl={`/api/fdroid-download?apk=${encodeURIComponent(app.apk)}`}
             fileName={app.apk}
             label="Install karo"
+            expectedSize={app.size}
           />
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-emerald-100/55">
