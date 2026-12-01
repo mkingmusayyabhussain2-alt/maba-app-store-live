@@ -5,19 +5,26 @@ import { err } from "@/lib/http";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/fdroid?q=&limit=
+ * GET /api/fdroid?q=&limit=&package=
  * F-Droid apps ki list — server-side index se (browser F-Droid ko
  * seedha call nahi karta). Default 60 apps, zyada se zyada 100.
+ * `package=<package-name>` se ek app ki detail milti hai.
  */
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
+    const pkg = url.searchParams.get("package") ?? "";
+    const { apps, source, updatedAt } = await getFdroidApps();
+    if (pkg) {
+      const app = apps.find((a) => a.package === pkg);
+      if (!app) return err("App nahi mili.", 404);
+      return NextResponse.json({ app, source });
+    }
     const q = url.searchParams.get("q") ?? "";
     const limitRaw = Number(url.searchParams.get("limit") ?? "60");
     const limit = Number.isFinite(limitRaw)
       ? Math.min(Math.max(Math.floor(limitRaw), 1), 100)
       : 60;
-    const { apps, source, updatedAt } = await getFdroidApps();
     const filtered = searchFdroidApps(apps, q);
     return NextResponse.json({
       apps: filtered.slice(0, limit),

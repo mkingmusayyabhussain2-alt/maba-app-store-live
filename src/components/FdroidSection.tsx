@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { apiJson, formatSize, initialsOf } from "@/components/types";
 import { ErrorBox, Spinner } from "@/components/ui";
 
@@ -24,8 +25,10 @@ type FdroidResponse = {
 
 /**
  * F-Droid Apps section — free open-source apps, download isi store se.
- * Install button /api/fdroid-download par jata hai (apna domain);
- * user kahin bahar nahi jata. Icons F-Droid repo se images hain.
+ * Tile par tap karne se detail page (/fdroid/<package>) khulta hai;
+ * wahan Install dabane par APK /api/fdroid-download se (apna domain)
+ * gol progress ring ke saath download hoti hai — user kahin bahar
+ * nahi jata. Icons F-Droid repo se images hain.
  */
 export default function FdroidSection() {
   const [apps, setApps] = useState<FdroidApp[]>([]);
@@ -159,8 +162,9 @@ export default function FdroidSection() {
         <>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {apps.map((app, i) => (
-              <div
+              <Link
                 key={app.package}
+                href={`/fdroid/${encodeURIComponent(app.package)}`}
                 className="tile glass animate-fade-up flex flex-col items-center rounded-3xl p-4 text-center"
                 style={{ animationDelay: `${Math.min(i, 11) * 55}ms` }}
               >
@@ -189,13 +193,10 @@ export default function FdroidSection() {
                 <p className="mt-1 text-[11px] text-emerald-100/45">
                   v{app.version} • {formatSize(app.size)}
                 </p>
-                <a
-                  href={`/api/fdroid-download?apk=${encodeURIComponent(app.apk)}`}
-                  className="btn-install mt-3 inline-flex w-full items-center justify-center rounded-full bg-emerald-500 px-3 py-2 text-sm font-bold text-emerald-950"
-                >
+                <span className="btn-install mt-3 inline-flex w-full items-center justify-center rounded-full bg-emerald-500 px-3 py-2 text-sm font-bold text-emerald-950">
                   Install
-                </a>
-              </div>
+                </span>
+              </Link>
             ))}
           </div>
           <p className="mt-3 text-center text-xs text-emerald-100/45">

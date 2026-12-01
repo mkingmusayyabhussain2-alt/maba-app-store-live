@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
+import InstallButton from "@/components/InstallButton";
 import { AppIcon } from "@/components/AppTile";
 import { ErrorBox, Spinner } from "@/components/ui";
 import {
@@ -101,12 +102,13 @@ export default function AppDetailPage({
           </div>
         </div>
 
-        <a
-          href={`/api/apps/${encodeURIComponent(app.id)}/download`}
-          className="btn-install mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-emerald-950"
-        >
-          ⬇️ Install karo
-        </a>
+        <div className="mt-6">
+          <InstallButton
+            downloadUrl={`/api/apps/${encodeURIComponent(app.id)}/download`}
+            fileName={`${app.name || "app"}.apk`}
+            label="Install karo"
+          />
+        </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-emerald-100/55">
           APK download hogi, phir Android install ki permission mangega —
           auto-install nahi hai.
