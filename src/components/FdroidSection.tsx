@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { apiJson, formatSize, initialsOf } from "@/components/types";
 import { ErrorBox, Spinner } from "@/components/ui";
@@ -39,6 +39,16 @@ export default function FdroidSection() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [limit, setLimit] = useState(60);
+  // 15 second mein jawab na aaye to spinner ki jagah error + retry dikhao —
+  // browser ka fetch khud kabhi timeout nahi karta, is liye ye zaroori hai.
+  const FETCH_TIMEOUT_MS = 15_000;
+  const aliveRef = useRef(true);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
@@ -46,6 +56,8 @@ export default function FdroidSection() {
   }, [search]);
 
   const load = useCallback(async () => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
     setLoading(true);
     setError(null);
     try {
@@ -53,53 +65,33 @@ export default function FdroidSection() {
       if (debouncedSearch) params.set("q", debouncedSearch);
       params.set("limit", String(limit));
       const data = await apiJson<FdroidResponse>(
-        await fetch(`/api/fdroid?${params.toString()}`),
+        await fetch(`/api/fdroid?${params.toString()}`, {
+          signal: ctrl.signal,
+        }),
         "F-Droid apps load nahi ho sakein. Dobara try karo.",
       );
+      if (!aliveRef.current) return;
       setApps(Array.isArray(data.apps) ? data.apps : []);
       setTotal(data.total ?? 0);
       setSource(data.source ?? "live");
     } catch (e) {
+      if (!aliveRef.current) return;
       setError(
-        e instanceof Error ? e.message : "F-Droid apps load nahi ho sakein.",
+        e instanceof DOMException && e.name === "AbortError"
+          ? "Load mein zyada waqt lag gaya. Dobara try karo."
+          : e instanceof Error
+            ? e.message
+            : "F-Droid apps load nahi ho sakein.",
       );
     } finally {
-      setLoading(false);
+      clearTimeout(timer);
+      if (aliveRef.current) setLoading(false);
     }
   }, [debouncedSearch, limit]);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const params = new URLSearchParams();
-        if (debouncedSearch) params.set("q", debouncedSearch);
-        params.set("limit", String(limit));
-        const data = await apiJson<FdroidResponse>(
-          await fetch(`/api/fdroid?${params.toString()}`),
-          "F-Droid apps load nahi ho sakein. Dobara try karo.",
-        );
-        if (cancelled) return;
-        setApps(Array.isArray(data.apps) ? data.apps : []);
-        setTotal(data.total ?? 0);
-        setSource(data.source ?? "live");
-      } catch (e) {
-        if (!cancelled)
-          setError(
-            e instanceof Error
-              ? e.message
-              : "F-Droid apps load nahi ho sakein.",
-          );
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedSearch, limit]);
+    void load();
+  }, [load]);
 
   return (
     <section className="mt-10">
@@ -132,7 +124,7 @@ export default function FdroidSection() {
       </div>
 
       {loading ? (
-        <Spinner label="F-Droid apps load ho rahi hain…" />
+        <Spinner label="Loading..." />
       ) : error ? (
         <div className="mt-6">
           <ErrorBox message={error} onRetry={() => void load()} />

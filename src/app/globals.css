@@ -37,10 +37,11 @@ body {
 }
 
 .glass-strong {
-  background: rgba(10, 18, 12, 0.82);
+  /* Poori tarah opaque — sticky header / fixed bottom nav ke neeche se
+     scroll hota hua content nazar nahi aana chahiye (pehle 0.82 opacity
+     + blur se search bar ka text header se overlap dikhta tha). */
+  background: #0a120c;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 .glow-green {

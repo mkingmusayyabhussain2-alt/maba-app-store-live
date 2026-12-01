@@ -3,10 +3,20 @@
  *
  * App list F-Droid ke official repo index (index-v2.json) se aati hai.
  * Browser F-Droid ko seedha call nahi karta — sab kuch is server se hota hai.
- * Live index 1 ghante ke liye memory mein cache hota hai; agar live fetch
- * fail ho jaye to repo ke saath ship hua snapshot (fdroid-snapshot.json)
- * fallback hai — snapshot bhi usi live index se banaya gaya hai.
+ *
+ * AHEM BAAT — cold start: live index ~76 MB ka hai; Vercel par har naye
+ * serverless instance ko pehli request par use download + parse karna
+ * parta tha (45 second tak), aur client ke paas koi timeout nahi tha —
+ * is liye phone par spinner hamesha ghoomta rehta tha. Is liye:
+ * - Pehli request par snapshot (repo ke saath ship hua, wahi 4,703 apps)
+ *   FORAN milta hai — koi wait nahi.
+ * - Live index background mein `after()` se refresh hota hai; agli
+ *   requeston ko live data milta hai (1 ghante ka cache).
+ * - Cache purana ho jaye to bhi stale list foran milti hai, refresh
+ *   background mein hota hai — kabhi bhi request index download par
+ *   nahi atakti.
  */
+import { after } from "next/server";
 import snapshotData from "./fdroid-snapshot.json";
 
 export type FdroidApp = {
@@ -23,7 +33,7 @@ export type FdroidApp = {
 export const FDROID_REPO = "https://f-droid.org/repo";
 const INDEX_URL = `${FDROID_REPO}/index-v2.json`;
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 ghanta
-const FETCH_TIMEOUT_MS = 45_000;
+const FETCH_TIMEOUT_MS = 15_000; // sirf background refresh ke liye — response kabhi is par nahi rukti
 
 type CachedIndex = {
   fetchedAt: number;
@@ -160,8 +170,46 @@ async function fetchLiveIndex(): Promise<FdroidApp[]> {
 }
 
 /**
- * F-Droid apps ki list — live index (1 ghante ka cache),
- * warna snapshot fallback. Koi secret/key nahi chahiye.
+ * Live index background mein refresh karo (response ko block kiye bagair).
+ * `after()` response bhejne ke baad kaam ko zinda rakhta hai (Vercel par
+ * waitUntil se). Agar live fetch fail ho jaye to cache jaisa hai waisa
+ * rehta hai (snapshot ya stale live) — user ko kabhi error nahi milta.
+ */
+let refreshInFlight: Promise<void> | null = null;
+
+async function refreshLiveIndex(): Promise<void> {
+  try {
+    const apps = await fetchLiveIndex();
+    cache = { fetchedAt: Date.now(), apps, source: "live" };
+  } catch (e) {
+    console.error("[fdroid] live index refresh fail:", e);
+  }
+}
+
+function scheduleRefresh(): void {
+  if (refreshInFlight) return;
+  const p = refreshLiveIndex();
+  refreshInFlight = p;
+  p.finally(() => {
+    if (refreshInFlight === p) refreshInFlight = null;
+  });
+  try {
+    // Response ke baad bhi refresh poora ho — request scope se bahar
+    // ho to ye throw kar sakta hai, is liye try/catch mein hai.
+    after(async () => {
+      await p;
+    });
+  } catch {
+    // after() na chale to bhi refresh best-effort chalta hai.
+  }
+}
+
+/**
+ * F-Droid apps ki list — hamesha foran jawab:
+ * - Cache taaza ho to live list.
+ * - Cache purana ho to stale list + background refresh.
+ * - Cache khaali ho (cold start) to snapshot foran + background refresh.
+ * Koi request kabhi 76 MB index download par nahi rukti.
  */
 export async function getFdroidApps(): Promise<{
   apps: FdroidApp[];
@@ -176,17 +224,22 @@ export async function getFdroidApps(): Promise<{
       updatedAt: cache.fetchedAt,
     };
   }
-  try {
-    const apps = await fetchLiveIndex();
-    cache = { fetchedAt: now, apps, source: "live" };
-  } catch (e) {
-    console.error("[fdroid] live index fail, snapshot fallback:", e);
-    cache = { fetchedAt: now, apps: SNAPSHOT_APPS, source: "snapshot" };
+  if (cache) {
+    // Stale cache: purani list foran do, taaza data background mein lao.
+    scheduleRefresh();
+    return {
+      apps: cache.apps,
+      source: cache.source,
+      updatedAt: cache.fetchedAt,
+    };
   }
+  // Cold start: snapshot foran do, live index background mein refresh karo.
+  cache = { fetchedAt: now, apps: SNAPSHOT_APPS, source: "snapshot" };
+  scheduleRefresh();
   return {
-    apps: cache.apps,
-    source: cache.source,
-    updatedAt: cache.fetchedAt,
+    apps: SNAPSHOT_APPS,
+    source: "snapshot",
+    updatedAt: now,
   };
 }
 
