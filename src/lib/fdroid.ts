@@ -19,6 +19,14 @@
 import { after } from "next/server";
 import snapshotData from "./fdroid-snapshot.json";
 
+export type FdroidVersion = {
+  version: string;
+  versionCode: number;
+  size: number;
+  /** Version kab add hui (ms epoch). */
+  added: number;
+};
+
 export type FdroidApp = {
   package: string;
   name: string;
@@ -30,6 +38,14 @@ export type FdroidApp = {
   size: number;
   /** Play Store jese screenshots — F-Droid repo se image URLs (zyada se zyada 8). */
   screenshots: string[];
+  /** F-Droid categories, e.g. ["Internet", "Multimedia"] (zyada se zyada 4). */
+  categories: string[];
+  /** App aakhri dafa kab update hui (ms epoch, metadata.lastUpdated). */
+  lastUpdated: number;
+  /** Latest version ki permissions, chhote naam, e.g. ["INTERNET", "CAMERA"] (zyada se zyada 12). */
+  permissions: string[];
+  /** Aakhri 3 versions (nayi pehle). */
+  versions: FdroidVersion[];
 };
 
 export const FDROID_REPO = "https://f-droid.org/repo";
@@ -45,7 +61,7 @@ type CachedIndex = {
 
 let cache: CachedIndex | null = null;
 
-const SNAPSHOT_APPS = (snapshotData as { apps: FdroidApp[] }).apps;
+const SNAPSHOT_APPS = (snapshotData as unknown as { apps: FdroidApp[] }).apps;
 
 /** Localized dict (en-US pehle) se ek string nikalo. */
 function localized(value: unknown): string | null {
@@ -112,12 +128,31 @@ function trimIndex(index: unknown): FdroidApp[] {
       (iconObj ? Object.values(iconObj)[0] : undefined);
     const iconPath =
       typeof iconEntry?.name === "string" ? iconEntry.name : null;
-    let best: FdroidApp | null = null;
+    // Categories — metadata.categories (string array), zyada se zyada 4.
+    const categories: string[] = Array.isArray(meta.categories)
+      ? (meta.categories as unknown[])
+          .filter((c): c is string => typeof c === "string" && c.trim() !== "")
+          .slice(0, 4)
+      : [];
+    // Aakhri update — metadata.lastUpdated (ms epoch); na ho to
+    // versions ki added dates mein se sab se nayi.
+    const metaLastUpdated =
+      typeof meta.lastUpdated === "number" ? meta.lastUpdated : 0;
+    type RawVersion = {
+      versionName: string;
+      versionCode: number;
+      fileName: string;
+      size: number;
+      added: number;
+      usesPermission: unknown;
+    };
+    const rawVersions: RawVersion[] = [];
     for (const ver of Object.values(pkg.versions ?? {})) {
       if (!ver || typeof ver !== "object") continue;
       const v = ver as {
         manifest?: Record<string, unknown>;
         file?: Record<string, unknown>;
+        added?: unknown;
       };
       const vc = v.manifest?.versionCode;
       const fileName =
@@ -131,24 +166,63 @@ function trimIndex(index: unknown): FdroidApp[] {
         typeof size !== "number"
       )
         continue;
-      if (!best || vc > best.versionCode) {
-        best = {
-          package: packageName,
-          name: name ?? packageName,
-          summary: summary ?? "",
-          icon: iconPath ? `${FDROID_REPO}${iconPath}` : "",
-          version:
-            typeof v.manifest?.versionName === "string"
-              ? (v.manifest.versionName as string)
-              : String(vc),
-          versionCode: vc,
-          apk: fileName,
-          size,
-          screenshots: screenshotsOf(meta),
-        };
+      rawVersions.push({
+        versionName:
+          typeof v.manifest?.versionName === "string"
+            ? (v.manifest.versionName as string)
+            : String(vc),
+        versionCode: vc,
+        fileName,
+        size,
+        added: typeof v.added === "number" ? v.added : 0,
+        usesPermission: v.manifest?.usesPermission,
+      });
+    }
+    rawVersions.sort((a, b) => b.versionCode - a.versionCode);
+    const best = rawVersions[0];
+    if (!best) continue;
+    // Latest version ki permissions — manifest.usesPermission
+    // [{name: "android.permission.INTERNET"}] se chhote naam.
+    const permissions: string[] = [];
+    if (Array.isArray(best.usesPermission)) {
+      for (const p of best.usesPermission as unknown[]) {
+        if (!p || typeof p !== "object") continue;
+        const n = (p as { name?: unknown }).name;
+        // Sirf Android system permissions — app ki apni custom
+        // permissions (e.g. "org.videolan.vlc.permission.…") user ke
+        // liye be-maani hain.
+        if (typeof n !== "string" || !n.startsWith("android.permission."))
+          continue;
+        const short = n.replace(/^android\.permission\./, "");
+        if (short && !permissions.includes(short)) permissions.push(short);
+        if (permissions.length >= 12) break;
       }
     }
-    if (best && name && summary && iconPath) apps.push(best);
+    const lastUpdated =
+      metaLastUpdated > 0
+        ? metaLastUpdated
+        : Math.max(0, ...rawVersions.map((r) => r.added));
+    const app: FdroidApp = {
+      package: packageName,
+      name: name ?? packageName,
+      summary: summary ?? "",
+      icon: iconPath ? `${FDROID_REPO}${iconPath}` : "",
+      version: best.versionName,
+      versionCode: best.versionCode,
+      apk: best.fileName,
+      size: best.size,
+      screenshots: screenshotsOf(meta),
+      categories,
+      lastUpdated,
+      permissions,
+      versions: rawVersions.slice(0, 3).map((r) => ({
+        version: r.versionName,
+        versionCode: r.versionCode,
+        size: r.size,
+        added: r.added,
+      })),
+    };
+    if (name && summary && iconPath) apps.push(app);
   }
   // Mashhoor apps pehle, baaki naam ke hisaab se — taake store khulte hi
   // pehchanne wali apps nazar aayen.
@@ -283,4 +357,46 @@ export function searchFdroidApps(apps: FdroidApp[], q: string): FdroidApp[] {
       a.package.toLowerCase().includes(needle) ||
       a.summary.toLowerCase().includes(needle),
   );
+}
+
+/** Category ke hisaab se filter (exact match, case-insensitive). */
+export function filterByCategory(apps: FdroidApp[], category: string): FdroidApp[] {
+  const needle = category.trim().toLowerCase();
+  if (!needle) return apps;
+  return apps.filter((a) =>
+    (a.categories ?? []).some((c) => c.toLowerCase() === needle),
+  );
+}
+
+export type FdroidSort = "name" | "newest" | "smallest" | "largest";
+
+/** List sort karo: naam (A–Z), nayi pehle, chhoti pehle, bari pehle. */
+export function sortFdroidApps(apps: FdroidApp[], sort: FdroidSort): FdroidApp[] {
+  const list = [...apps];
+  switch (sort) {
+    case "newest":
+      return list.sort((a, b) => (b.lastUpdated ?? 0) - (a.lastUpdated ?? 0));
+    case "smallest":
+      return list.sort((a, b) => a.size - b.size);
+    case "largest":
+      return list.sort((a, b) => b.size - a.size);
+    case "name":
+    default:
+      return list.sort((a, b) =>
+        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+      );
+  }
+}
+
+/** Poori catalog se categories + un mein apps ki tadaad. */
+export function fdroidCategories(apps: FdroidApp[]): { name: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const a of apps) {
+    for (const c of a.categories ?? []) {
+      counts.set(c, (counts.get(c) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
