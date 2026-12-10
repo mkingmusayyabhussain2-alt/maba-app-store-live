@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ErrorBox, Spinner } from "@/components/ui";
+import TextSizeControl from "@/components/TextSizeControl";
 import {
   apiErrorMessage,
   apiJson,
@@ -902,6 +903,19 @@ export default function AccountPage() {
               {credBusy ? "Save ho raha hai…" : "Username / Password Save Karo"}
             </button>
           </form>
+        </div>
+
+        {/* Settings — text size (is phone/browser mein save hota hai) */}
+        <div className="glass rounded-3xl p-5">
+          <h3 className="text-base font-extrabold text-emerald-50">
+            Settings
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-emerald-100/60">
+            Text ka size apni pasand se chuno — poori store par lagoo hoga.
+          </p>
+          <div className="mt-4">
+            <TextSizeControl />
+          </div>
         </div>
 
         {/* Permanent log out */}
