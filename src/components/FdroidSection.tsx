@@ -166,6 +166,169 @@ function seededPick<T>(items: T[], seed: number, count: number): T[] {
   return arr.slice(0, count);
 }
 
+/** Category ka chhota SVG icon — naam ke keyword se chuno. */
+function CategoryIcon({ name }: { name: string }) {
+  const n = name.toLowerCase();
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "h-5 w-5",
+    "aria-hidden": true,
+  };
+  if (n.includes("game")) {
+    return (
+      <svg {...common}>
+        <path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l1 5A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.4-3.4l1-5A4.7 4.7 0 0 0 17.3 5Z" />
+        <path d="M6 12h4M8 10v4M15 13h.01M18 11h.01" />
+      </svg>
+    );
+  }
+  if (n.includes("system")) {
+    return (
+      <svg {...common}>
+        <rect x="5" y="5" width="14" height="14" rx="2" />
+        <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+        <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+      </svg>
+    );
+  }
+  if (
+    n.includes("internet") ||
+    n.includes("connect") ||
+    n.includes("vpn") ||
+    n.includes("proxy")
+  ) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3Z" />
+      </svg>
+    );
+  }
+  if (
+    n.includes("security") ||
+    n.includes("password") ||
+    n.includes("encrypt") ||
+    n.includes("vault")
+  ) {
+    return (
+      <svg {...common}>
+        <path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    );
+  }
+  if (
+    n.includes("education") ||
+    n.includes("science") ||
+    n.includes("reading") ||
+    n.includes("writing") ||
+    n.includes("note") ||
+    n.includes("text")
+  ) {
+    return (
+      <svg {...common}>
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+      </svg>
+    );
+  }
+  if (n.includes("navigation")) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M15.5 8.5l-2 5-5 2 2-5 5-2Z" />
+      </svg>
+    );
+  }
+  if (n.includes("email")) {
+    return (
+      <svg {...common}>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </svg>
+    );
+  }
+  if (
+    n.includes("file") ||
+    n.includes("cloud") ||
+    n.includes("storage") ||
+    n.includes("transfer")
+  ) {
+    return (
+      <svg {...common}>
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+      </svg>
+    );
+  }
+  if (n.includes("time") || n.includes("task")) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+    );
+  }
+  if (n.includes("keyboard")) {
+    return (
+      <svg {...common}>
+        <rect x="3" y="6" width="18" height="12" rx="2" />
+        <path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10" />
+      </svg>
+    );
+  }
+  if (n.includes("sport") || n.includes("health")) {
+    return (
+      <svg {...common}>
+        <path d="M3 12h4l3 8 4-16 3 8h4" />
+      </svg>
+    );
+  }
+  if (n.includes("development") || n.includes("code")) {
+    return (
+      <svg {...common}>
+        <path d="M8 6l-5 6 5 6M16 6l5 6-5 6" />
+      </svg>
+    );
+  }
+  if (
+    n.includes("multimedia") ||
+    n.includes("video") ||
+    n.includes("music") ||
+    n.includes("radio")
+  ) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M10 8.5l6 3.5-6 3.5v-7Z" />
+      </svg>
+    );
+  }
+  if (n.includes("graphic") || n.includes("photo")) {
+    return (
+      <svg {...common}>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <circle cx="9" cy="10" r="1.5" />
+        <path d="M3 16l5-5 4 4 3-3 6 6" />
+      </svg>
+    );
+  }
+  // Sab / fallback — grid icon.
+  return (
+    <svg {...common}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
 /**
  * F-Droid Apps section — free open-source apps, download isi store se.
  * Tile par tap karne se detail page (/fdroid/<package>) khulta hai;
@@ -455,48 +618,57 @@ export default function FdroidSection() {
   };
 
   return (
-    <section className="mt-10">
-      {/* App of the Day */}
+    <section>
+      {/* App of the Day — shoe-store hero jesa bara green gradient banner */}
       {showSections && appOfTheDay ? (
-        <div className="glass glow-green relative mt-4 overflow-hidden rounded-3xl p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+        <div className="relative mt-2 overflow-hidden rounded-[2rem] bg-gradient-to-br from-leaf-deep via-leaf to-leaf-bright p-5 shadow-[0_16px_40px_rgba(11,107,63,0.35)] sm:p-6">
+          {/* Naram safed chamak — shoe banner ki tarah */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15 blur-2xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-20 -left-8 h-44 w-44 rounded-full bg-white/10 blur-2xl"
+          />
+          <p className="relative text-[11px] font-bold uppercase tracking-[0.18em] text-white/70">
             Aaj ki App
           </p>
           <Link
             href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
-            className="mt-3 flex items-start gap-4"
+            className="relative mt-3 flex items-center gap-4"
           >
+            <span className="min-w-0 flex-1 text-left">
+              <span className="block text-2xl font-black leading-tight text-white sm:text-3xl">
+                {appOfTheDay.name}
+              </span>
+              <span className="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-white/85">
+                {appOfTheDay.summary}
+              </span>
+              <span className="mt-2 block text-xs font-semibold text-white/65">
+                v{appOfTheDay.version} • {formatSize(appOfTheDay.size)} • Free
+              </span>
+            </span>
             {appOfTheDay.icon ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={appOfTheDay.icon}
                 alt={`${appOfTheDay.name} ka icon`}
-                className="h-20 w-20 shrink-0 rounded-3xl object-cover shadow-lg ring-1 ring-white/10"
+                className="h-24 w-24 shrink-0 -rotate-3 rounded-[1.5rem] bg-white/15 object-cover p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-1 ring-white/25 sm:h-28 sm:w-28"
               />
             ) : (
               <div
-                className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-3xl font-extrabold text-white shadow-lg ring-1 ring-white/10"
+                className="flex h-24 w-24 shrink-0 -rotate-3 items-center justify-center rounded-[1.5rem] bg-white/15 text-3xl font-extrabold text-white shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-1 ring-white/25 sm:h-28 sm:w-28"
                 aria-hidden
               >
                 {initialsOf(appOfTheDay.name)}
               </div>
             )}
-            <span className="min-w-0 text-left">
-              <span className="block truncate text-lg font-extrabold text-emerald-50">
-                {appOfTheDay.name}
-              </span>
-              <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-emerald-100/70">
-                {appOfTheDay.summary}
-              </span>
-              <span className="mt-2 block text-xs text-emerald-100/45">
-                v{appOfTheDay.version} • {formatSize(appOfTheDay.size)}
-              </span>
-            </span>
           </Link>
-          <div className="mt-4 flex items-center gap-2">
+          <div className="relative mt-5 flex items-center gap-2">
             <Link
               href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
-              className="btn-install inline-flex flex-1 items-center justify-center rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-bold text-emerald-950"
+              className="btn-install inline-flex flex-1 items-center justify-center rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-leaf shadow-[0_6px_18px_rgba(0,0,0,0.2)]"
             >
               Install karo
             </Link>
@@ -511,7 +683,7 @@ export default function FdroidSection() {
       {/* Aaj ki Trending */}
       {showSections && trending.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Aaj ki Trending
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -527,7 +699,7 @@ export default function FdroidSection() {
       {/* Nayi Apps */}
       {showSections && newApps.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Nayi Apps
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -543,10 +715,10 @@ export default function FdroidSection() {
       {/* MABA ki Pasand — Editor's Choice */}
       {showSections && editorsChoice.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             MABA ki Pasand
           </h2>
-          <p className="mt-0.5 text-xs text-emerald-100/50">
+          <p className="mt-0.5 text-xs text-ink/50">
             Hamari team ki pasandeeda behtareen apps
           </p>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -563,7 +735,7 @@ export default function FdroidSection() {
       {showSections
         ? collections.map((c) => (
             <div key={c.title} className="mt-8">
-              <h2 className="text-base font-extrabold text-emerald-50">
+              <h2 className="text-base font-extrabold text-ink">
                 {c.title}
               </h2>
               <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -580,7 +752,7 @@ export default function FdroidSection() {
       {/* Haal hi mein dekhi */}
       {showSections && recentApps.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Haal hi mein dekhi
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -593,19 +765,24 @@ export default function FdroidSection() {
         </div>
       ) : null}
 
-      {/* Category chips */}
-      <div className="mt-8 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categories">
+      {/* Category row — screenshot jesi icon wali cards */}
+      <div
+        className="no-scrollbar mt-8 flex gap-2.5 overflow-x-auto pb-1"
+        role="group"
+        aria-label="Categories"
+      >
         <button
           type="button"
           onClick={() => pickCategory("")}
           aria-pressed={!wishlistMode && !downloadsMode && category === ""}
-          className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${
+          className={`flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-[11px] font-bold transition ${
             !wishlistMode && !downloadsMode && category === ""
-              ? "bg-emerald-500 text-emerald-950 shadow-[0_0_16px_rgba(34,197,94,0.4)]"
-              : "bg-white/5 text-emerald-100/75 ring-1 ring-white/10 hover:bg-white/10"
+              ? "bg-leaf text-white shadow-[0_6px_16px_rgba(11,107,63,0.35)]"
+              : "bg-white text-ink/75 ring-1 ring-line hover:bg-mint-soft"
           }`}
         >
-          Sab
+          <CategoryIcon name="Sab" />
+          <span className="w-full truncate text-center">Sab</span>
         </button>
         {categories.slice(0, 14).map((c) => (
           <button
@@ -613,14 +790,17 @@ export default function FdroidSection() {
             type="button"
             onClick={() => pickCategory(c.name)}
             aria-pressed={!wishlistMode && !downloadsMode && category === c.name}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${
+            className={`flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-[11px] font-bold transition ${
               !wishlistMode && !downloadsMode && category === c.name
-                ? "bg-emerald-500 text-emerald-950 shadow-[0_0_16px_rgba(34,197,94,0.4)]"
-                : "bg-white/5 text-emerald-100/75 ring-1 ring-white/10 hover:bg-white/10"
+                ? "bg-leaf text-white shadow-[0_6px_16px_rgba(11,107,63,0.35)]"
+                : "bg-white text-ink/75 ring-1 ring-line hover:bg-mint-soft"
             }`}
           >
-            {c.name}
-            <span className="ml-1.5 text-xs opacity-60">{c.count}</span>
+            <CategoryIcon name={c.name} />
+            <span className="w-full truncate text-center">
+              {c.name}{" "}
+              <span className="text-[10px] opacity-60">{c.count}</span>
+            </span>
           </button>
         ))}
         <button
@@ -631,15 +811,15 @@ export default function FdroidSection() {
             setWishlistMode((v) => !v);
           }}
           aria-pressed={wishlistMode}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition ${
+          className={`flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-[11px] font-bold transition ${
             wishlistMode
-              ? "bg-emerald-500 text-emerald-950 shadow-[0_0_16px_rgba(34,197,94,0.4)]"
-              : "bg-white/5 text-emerald-100/75 ring-1 ring-white/10 hover:bg-white/10"
+              ? "bg-leaf text-white shadow-[0_6px_16px_rgba(11,107,63,0.35)]"
+              : "bg-white text-ink/75 ring-1 ring-line hover:bg-mint-soft"
           }`}
         >
           <svg
             aria-hidden
-            className="h-4 w-4"
+            className="h-5 w-5"
             viewBox="0 0 24 24"
             fill={wishlistMode ? "currentColor" : "none"}
             stroke="currentColor"
@@ -649,12 +829,12 @@ export default function FdroidSection() {
           >
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
           </svg>
-          Meri Wishlist
-          {wishlistCount > 0 ? (
-            <span className="rounded-full bg-emerald-950/25 px-2 py-0.5 text-xs font-extrabold">
-              {wishlistCount}
-            </span>
-          ) : null}
+          <span className="w-full truncate text-center">
+            Wishlist{" "}
+            {wishlistCount > 0 ? (
+              <span className="text-[10px] opacity-60">{wishlistCount}</span>
+            ) : null}
+          </span>
         </button>
         <button
           type="button"
@@ -664,15 +844,15 @@ export default function FdroidSection() {
             setDownloadsMode((v) => !v);
           }}
           aria-pressed={downloadsMode}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition ${
+          className={`flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-[11px] font-bold transition ${
             downloadsMode
-              ? "bg-emerald-500 text-emerald-950 shadow-[0_0_16px_rgba(34,197,94,0.4)]"
-              : "bg-white/5 text-emerald-100/75 ring-1 ring-white/10 hover:bg-white/10"
+              ? "bg-leaf text-white shadow-[0_6px_16px_rgba(11,107,63,0.35)]"
+              : "bg-white text-ink/75 ring-1 ring-line hover:bg-mint-soft"
           }`}
         >
           <svg
             aria-hidden
-            className="h-4 w-4"
+            className="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -684,12 +864,12 @@ export default function FdroidSection() {
             <path d="M6 10l6 6 6-6" />
             <path d="M4 20h16" />
           </svg>
-          Meri Downloads
-          {downloadsCount > 0 ? (
-            <span className="rounded-full bg-emerald-950/25 px-2 py-0.5 text-xs font-extrabold">
-              {downloadsCount}
-            </span>
-          ) : null}
+          <span className="w-full truncate text-center">
+            Downloads{" "}
+            {downloadsCount > 0 ? (
+              <span className="text-[10px] opacity-60">{downloadsCount}</span>
+            ) : null}
+          </span>
         </button>
       </div>
 
@@ -698,7 +878,7 @@ export default function FdroidSection() {
         <div className="glass mt-4 flex items-center gap-2 rounded-full px-4 py-1.5">
           <svg
             aria-hidden
-            className="h-5 w-5 shrink-0 text-emerald-400"
+            className="h-5 w-5 shrink-0 text-leaf"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -723,14 +903,14 @@ export default function FdroidSection() {
             }
             placeholder="Apps search karo…"
             autoComplete="off"
-            className="w-full bg-transparent py-2 text-sm text-emerald-50 outline-none placeholder:text-emerald-100/40"
+            className="w-full bg-transparent py-2 text-sm text-ink outline-none placeholder:text-ink/40"
           />
           {search ? (
             <button
               type="button"
               onClick={() => setSearch("")}
               aria-label="Search saaf karo"
-              className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-emerald-100/80 hover:bg-white/20"
+              className="rounded-full bg-mint px-2.5 py-1 text-xs font-bold text-ink/80 hover:bg-mint-soft"
             >
               ✕
             </button>
@@ -747,7 +927,7 @@ export default function FdroidSection() {
               <Link
                 key={a.package}
                 href={`/fdroid/${encodeURIComponent(a.package)}`}
-                className="flex items-center gap-3 px-4 py-2.5 text-left transition hover:bg-white/5"
+                className="flex items-center gap-3 px-4 py-2.5 text-left transition hover:bg-mint"
               >
                 {a.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -755,21 +935,21 @@ export default function FdroidSection() {
                     src={a.icon}
                     alt=""
                     aria-hidden
-                    className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-white/10"
+                    className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-line"
                   />
                 ) : (
                   <span
                     aria-hidden
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 text-sm font-extrabold text-white"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-leaf to-leaf-deep text-sm font-extrabold text-white"
                   >
                     {initialsOf(a.name)}
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold text-emerald-50">
+                  <span className="block truncate text-sm font-bold text-ink">
                     {a.name}
                   </span>
-                  <span className="block truncate text-xs text-emerald-100/50">
+                  <span className="block truncate text-xs text-ink/50">
                     v{a.version} • {formatSize(a.size)}
                   </span>
                 </span>
@@ -781,7 +961,7 @@ export default function FdroidSection() {
         {/* Search history — khaali search par pichli searches */}
         {searchFocused && search === "" && searchHistory.length > 0 ? (
           <div className="mt-2 flex flex-wrap items-center gap-2 px-1">
-            <span className="text-xs font-semibold text-emerald-100/50">
+            <span className="text-xs font-semibold text-ink/50">
               Haal ki searches:
             </span>
             {searchHistory.map((q) => (
@@ -790,7 +970,7 @@ export default function FdroidSection() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setSearch(q)}
-                className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-bold text-emerald-100/80 ring-1 ring-white/10 transition hover:bg-white/10"
+                className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink/80 ring-1 ring-line transition hover:bg-mint-soft"
               >
                 {q}
               </button>
@@ -799,7 +979,7 @@ export default function FdroidSection() {
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => clearSearchHistory()}
-              className="rounded-full px-3 py-1.5 text-xs font-bold text-emerald-300/80 transition hover:text-emerald-300"
+              className="rounded-full px-3 py-1.5 text-xs font-bold text-leaf/80 transition hover:text-leaf"
             >
               Saaf karo
             </button>
@@ -816,10 +996,10 @@ export default function FdroidSection() {
           id="fdroid-sort"
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
-          className="rounded-full bg-white/5 px-4 py-2 text-sm font-bold text-emerald-100/80 ring-1 ring-white/10 outline-none"
+          className="rounded-full bg-white px-4 py-2 text-sm font-bold text-ink/80 ring-1 ring-line outline-none"
         >
           {SORT_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value} className="bg-emerald-950">
+            <option key={o.value} value={o.value} className="bg-white">
               {o.label}
             </option>
           ))}
@@ -830,15 +1010,15 @@ export default function FdroidSection() {
           aria-pressed={smallOnly}
           className={`rounded-full px-4 py-2 text-sm font-bold transition ${
             smallOnly
-              ? "bg-emerald-500 text-emerald-950 shadow-[0_0_16px_rgba(34,197,94,0.4)]"
-              : "bg-white/5 text-emerald-100/75 ring-1 ring-white/10 hover:bg-white/10"
+              ? "bg-leaf text-white shadow-[0_0_16px_rgba(11,107,63,0.22)]"
+              : "bg-white text-ink/75 ring-1 ring-line hover:bg-mint-soft"
           }`}
         >
           Chhoti apps (10 MB se kam)
         </button>
         {/* Grid / List view */}
         <div
-          className="inline-flex rounded-full bg-white/5 p-1 ring-1 ring-white/10"
+          className="inline-flex rounded-full bg-white p-1 ring-1 ring-line"
           role="group"
           aria-label="Apps dikhane ka tareeqa"
         >
@@ -850,8 +1030,8 @@ export default function FdroidSection() {
             title="Grid view"
             className={`flex items-center justify-center rounded-full p-2 transition ${
               viewMode === "grid"
-                ? "bg-emerald-500 text-emerald-950"
-                : "text-emerald-100/75 hover:bg-white/10"
+                ? "bg-leaf text-white"
+                : "text-ink/75 hover:bg-mint-soft"
             }`}
           >
             <svg
@@ -878,8 +1058,8 @@ export default function FdroidSection() {
             title="List view"
             className={`flex items-center justify-center rounded-full p-2 transition ${
               viewMode === "list"
-                ? "bg-emerald-500 text-emerald-950"
-                : "text-emerald-100/75 hover:bg-white/10"
+                ? "bg-leaf text-white"
+                : "text-ink/75 hover:bg-mint-soft"
             }`}
           >
             <svg
@@ -902,12 +1082,12 @@ export default function FdroidSection() {
           </button>
         </div>
         {wishlistMode ? (
-          <span className="text-xs font-semibold text-emerald-100/50">
+          <span className="text-xs font-semibold text-ink/50">
             Wishlist mein {total} app{total === 1 ? "" : "s"}
           </span>
         ) : null}
         {downloadsMode ? (
-          <span className="text-xs font-semibold text-emerald-100/50">
+          <span className="text-xs font-semibold text-ink/50">
             Meri Downloads mein {total} app{total === 1 ? "" : "s"}
           </span>
         ) : null}
@@ -920,7 +1100,7 @@ export default function FdroidSection() {
           <ErrorBox message={error} onRetry={() => void load()} />
         </div>
       ) : apps.length === 0 ? (
-        <p className="glass mt-4 rounded-2xl px-4 py-5 text-center text-sm text-emerald-100/55">
+        <p className="glass mt-4 rounded-2xl px-4 py-5 text-center text-sm text-ink/55">
           {wishlistMode
             ? "Wishlist khaali hai — kisi app par dil wale button se save karo."
             : downloadsMode
@@ -947,7 +1127,7 @@ export default function FdroidSection() {
               ))}
             </div>
           )}
-          <p className="mt-3 text-center text-xs text-emerald-100/45">
+          <p className="mt-3 text-center text-xs text-ink/45">
             {apps.length} / {total} apps dikh rahi hain
             {source === "snapshot"
               ? " • Abhi snapshot list dikh rahi hai"
@@ -958,7 +1138,7 @@ export default function FdroidSection() {
               <button
                 type="button"
                 onClick={() => setLimit(100)}
-                className="btn-install rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-emerald-950"
+                className="btn-install rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
               >
                 Aur apps dikhao
               </button>
@@ -970,10 +1150,10 @@ export default function FdroidSection() {
       {/* Settings + App Request */}
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         <div className="glass rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Settings
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-emerald-100/55">
+          <p className="mt-1 text-xs leading-relaxed text-ink/55">
             Text ka size apni pasand se chuno — poori store par lagoo hoga.
           </p>
           <div className="mt-4">
