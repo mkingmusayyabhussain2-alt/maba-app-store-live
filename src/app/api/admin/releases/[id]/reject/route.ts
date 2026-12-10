@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSql, firstRow, toNumber } from '@/lib/db';
 import { getSessionEmail, isOwnerEmail } from '@/lib/auth';
-import type { AppRow } from '@/lib/types';
+import { toStringArray, type AppRow } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +12,7 @@ function normalizeAppRow(row: AppRow): AppRow {
     ...row,
     apk_size: toNumber(row.apk_size),
     downloads: toNumber(row.downloads) ?? 0,
+    screenshots: toStringArray(row.screenshots),
   };
 }
 
