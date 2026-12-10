@@ -72,8 +72,8 @@ export function TopNav() {
             aria-current={active ? "page" : undefined}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               active
-                ? "bg-emerald-500/20 text-emerald-300 shadow-[0_0_16px_rgba(34,197,94,0.25)]"
-                : "text-emerald-100/70 hover:bg-white/5 hover:text-emerald-50"
+                ? "bg-leaf/20 text-leaf shadow-[0_0_16px_rgba(11,107,63,0.18)]"
+                : "text-ink/70 hover:bg-white hover:text-ink"
             }`}
           >
             {item.label}
@@ -88,7 +88,7 @@ export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav
-      className="glass-strong fixed inset-x-0 bottom-0 z-50 border-t border-white/10 md:hidden"
+      className="glass-strong fixed inset-x-0 bottom-0 z-50 border-t border-line md:hidden"
       aria-label="Bottom navigation"
     >
       <div className="mx-auto grid max-w-md grid-cols-4">
@@ -104,20 +104,21 @@ export function BottomNav() {
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition ${
                 active
-                  ? "text-emerald-400"
-                  : "text-emerald-100/55 hover:text-emerald-100"
+                  ? "text-leaf"
+                  : "text-ink/55 hover:text-ink"
               }`}
             >
-              <span aria-hidden className="leading-none">
+              <span
+                aria-hidden
+                className={`flex h-9 w-9 items-center justify-center rounded-full leading-none transition ${
+                  active
+                    ? "bg-leaf text-white shadow-[0_4px_12px_rgba(11,107,63,0.35)]"
+                    : "text-ink/55"
+                }`}
+              >
                 <NavIcon name={item.icon} />
               </span>
               {item.label}
-              <span
-                aria-hidden
-                className={`h-1 w-6 rounded-full transition ${
-                  active ? "bg-emerald-400 shadow-[0_0_10px_rgba(34,197,94,0.7)]" : "bg-transparent"
-                }`}
-              />
             </Link>
           );
         })}
