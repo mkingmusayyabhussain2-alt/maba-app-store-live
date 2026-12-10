@@ -7,6 +7,7 @@ import {
   sortFdroidApps,
   type FdroidSort,
 } from "@/lib/fdroid";
+import { filterFdroidApps, getVisitorCountry } from "@/lib/availability";
 import { err } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,12 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const pkg = url.searchParams.get("package") ?? "";
-    const { apps, source, updatedAt } = await getFdroidApps();
+    const { apps: allApps, source, updatedAt } = await getFdroidApps();
+    // Blocked packages + visitor ke mulk mein na chalne wali apps yahin
+    // nikal jati hain — is ke baad har cheez (detail, wishlist, search,
+    // category counts) sirf FILTERED list se banti hai, is liye homepage
+    // ki curated rows ko alag se kuch nahi karna parta.
+    const apps = await filterFdroidApps(allApps, getVisitorCountry(req));
     // List har ghante badalti hai; CDN 5 minute cache kare, phir bhi
     // stale jawab de sakta hai jab tak taaza data aa raha ho.
     const cacheHeaders = {
