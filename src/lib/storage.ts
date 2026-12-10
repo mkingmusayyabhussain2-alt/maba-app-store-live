@@ -63,3 +63,10 @@ export function downloadFileName(pathname: string): string {
   const base = pathname.split('/').pop() || 'app.apk';
   return base.replace(/^\d+-/, '') || base;
 }
+
+/** Stored APK pathname se Blob delete karo (orphan cleanup ke liye). */
+export async function deleteBlobByPathname(pathname: string | null | undefined): Promise<void> {
+  if (!pathname) return;
+  const url = await getBlobUrlByPathname(pathname);
+  if (url) await del(url);
+}
