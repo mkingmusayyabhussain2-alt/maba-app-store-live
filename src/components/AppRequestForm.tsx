@@ -34,10 +34,10 @@ export default function AppRequestForm() {
 
   return (
     <div className="glass rounded-3xl p-5">
-      <h2 className="text-base font-extrabold text-emerald-50">
+      <h2 className="text-base font-extrabold text-ink">
         App Request karo
       </h2>
-      <p className="mt-1 text-xs leading-relaxed text-emerald-100/55">
+      <p className="mt-1 text-xs leading-relaxed text-ink/55">
         Jo app store mein nahi hai, us ka naam bhejo — request seedha MABA
         ko email se jayegi.
       </p>
@@ -45,7 +45,7 @@ export default function AppRequestForm() {
         <div>
           <label
             htmlFor="request-app-name"
-            className="text-sm font-semibold text-emerald-100/75"
+            className="text-sm font-semibold text-ink/75"
           >
             App ka naam
           </label>
@@ -61,7 +61,7 @@ export default function AppRequestForm() {
         <div>
           <label
             htmlFor="request-note"
-            className="text-sm font-semibold text-emerald-100/75"
+            className="text-sm font-semibold text-ink/75"
           >
             Note (marzi se)
           </label>
@@ -76,20 +76,20 @@ export default function AppRequestForm() {
         <button
           type="submit"
           disabled={!appName.trim()}
-          className="btn-install w-full rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-bold text-emerald-950 disabled:opacity-50"
+          className="btn-install w-full rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
         >
           Email se request bhejo
         </button>
       </form>
       {opened ? (
-        <div className="mt-3 rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
-          <p className="text-sm text-emerald-100/75">
+        <div className="mt-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-line">
+          <p className="text-sm text-ink/75">
             Email app khul gayi hogi — wahan Send dabao. Agar email app nahi
             khuli to:
           </p>
           <a
             href={mailto}
-            className="btn-install mt-3 inline-flex rounded-full bg-emerald-500 px-5 py-2 text-sm font-bold text-emerald-950"
+            className="btn-install mt-3 inline-flex rounded-full bg-leaf px-5 py-2 text-sm font-bold text-white"
           >
             Email kholo
           </a>
