@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow, singleRow } from '@/lib/db';
 import { denyIfBanned, getProfileReview } from '@/lib/auth';
 import type { Appeal } from '@/lib/types';
 import { isValidEmail, normalizeEmail } from '@/lib/types';
@@ -50,32 +50,31 @@ export async function POST(req: Request) {
       return err('Aap ka ban khatam ho gaya hai — dobara login karo.', 400);
     }
 
-    const db = getServiceClient();
-    const { data: pending } = await db
-      .from('appeals')
-      .select('id')
-      .eq('email', email)
-      .eq('status', 'pending')
-      .maybeSingle();
+    const sql = getSql();
+    const pendingRows = await sql`
+      SELECT id FROM appeals
+      WHERE email = ${email} AND status = 'pending' LIMIT 1
+    `;
+    const pending = firstRow(pendingRows);
     if (pending) {
       return err('Aap ki appeal pehle se review mein hai. Faisla hote hi email aayegi.', 409);
     }
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
-    const { count } = await db
-      .from('appeals')
-      .select('id', { count: 'exact', head: true })
-      .eq('email', email)
-      .gte('created_at', oneDayAgo);
-    if ((count ?? 0) >= MAX_APPEALS_PER_DAY) {
+    const countRows = await sql`
+      SELECT COUNT(*)::int AS n FROM appeals
+      WHERE email = ${email} AND created_at >= ${oneDayAgo}
+    `;
+    const count = Number((countRows[0] as { n?: unknown } | undefined)?.n ?? 0);
+    if (count >= MAX_APPEALS_PER_DAY) {
       return err('Aap ne bohat zyada appeal bhej di hain. Kal dobara try karo.', 429);
     }
 
-    const { data, error } = await db
-      .from('appeals')
-      .insert({ email, message: message.slice(0, MAX_MESSAGE_LENGTH) })
-      .select('*')
-      .single();
-    if (error) throw error;
+    const insertedRows = await sql`
+      INSERT INTO appeals (email, message)
+      VALUES (${email}, ${message.slice(0, MAX_MESSAGE_LENGTH)})
+      RETURNING *
+    `;
+    const data = singleRow(insertedRows);
     return NextResponse.json({ ok: true, appeal: data as Appeal });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
