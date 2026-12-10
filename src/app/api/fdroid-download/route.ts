@@ -1,4 +1,11 @@
 import { err, serverError } from "@/lib/http";
+import { getFdroidApps } from "@/lib/fdroid";
+import {
+  getBlockedPackages,
+  getVisitorCountry,
+  isAllowedInCountry,
+  resolveFdroidPackageForApk,
+} from "@/lib/availability";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +24,20 @@ export async function GET(req: Request) {
     const apk = new URL(req.url).searchParams.get("apk") ?? "";
     if (!APK_NAME.test(apk) || apk.includes("..")) {
       return err("Ghalat APK naam.", 400);
+    }
+    // Blocked ya visitor ke mulk mein na chalne wali app download nahi
+    // hoti. Package resolve na ho to fail open (allow) — purani APK
+    // naam jo catalog mein nahi, woh download hoti rahe.
+    const { apps } = await getFdroidApps();
+    const pkg = resolveFdroidPackageForApk(apk, apps);
+    if (pkg) {
+      const blocked = await getBlockedPackages();
+      if (blocked.has(pkg)) {
+        return err("Ye app band kar di gayi hai.", 403);
+      }
+      if (!(await isAllowedInCountry(pkg, getVisitorCountry(req)))) {
+        return err("Ye app aap ke mulk mein available nahi hai.", 403);
+      }
     }
     const upstream = await fetch(`${FDROID_REPO}/${apk}`, {
       headers: { "User-Agent": "MABA-App-Store/1.0" },
