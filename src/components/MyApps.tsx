@@ -22,11 +22,13 @@ const STATUS_LABEL: Record<string, string> = {
   pending: "Review mein",
   approved: "Live",
   rejected: "Reject hui",
+  disabled: "Band hai",
 };
 
 function statusBadge(status: string): string {
   if (status === "approved") return "bg-leaf/15 text-leaf";
   if (status === "rejected") return "bg-red-50 text-red-600";
+  if (status === "disabled") return "bg-red-50 text-red-600";
   return "bg-amber-50 text-amber-600";
 }
 
@@ -116,7 +118,7 @@ type MineResponse = { apps: MyAppItem[] };
 /**
  * "Meri Apps" — developer dashboard, Account page ke andar.
  * Developer ko apni saari apps nazar aati hain (review mein / live /
- * reject), details edit kar sakta hai, aur live app ki nai update bhej
+ * reject / band), details edit kar sakta hai, aur live app ki nai update bhej
  * sakta hai — sab apne account se.
  */
 export default function MyAppsSection({ email }: { email: string }) {
@@ -389,6 +391,11 @@ export default function MyAppsSection({ email }: { email: string }) {
                   {app.status === "rejected" && app.rejection_note ? (
                     <p className="mt-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-700">
                       Wajah: {app.rejection_note}
+                    </p>
+                  ) : null}
+                  {app.status === "disabled" && app.disabled_note ? (
+                    <p className="mt-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-700">
+                      Wajah: {app.disabled_note}
                     </p>
                   ) : null}
                   {app.screenshots.length > 0 ? (

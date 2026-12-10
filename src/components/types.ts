@@ -104,6 +104,10 @@ export type MyAppItem = {
   downloads: number;
   status: string;
   rejection_note: string | null;
+  /** Band karne ki wajah (migration 0007) — status 'disabled' par dikhti hai. */
+  disabled_note: string | null;
+  /** Android package name, optional (migration 0007). */
+  package_name: string | null;
   replaces_id: string | null;
   replaces_name: string | null;
   replaces_version: string | null;
