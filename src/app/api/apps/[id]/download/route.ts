@@ -1,18 +1,17 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient, getSupabaseUrl } from '@/lib/supabase';
+import { getSql, firstRow, toNumber } from '@/lib/db';
+import { downloadFileName, getBlobUrlByPathname } from '@/lib/storage';
 import { isSubmitterActivelyBanned } from '@/lib/auth';
 import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
 
-const SIGNED_URL_TTL_SECONDS = 3600; // 1 hour
-
 /**
  * GET /api/apps/[id]/download — only APPROVED apps.
  * A banned submitter's app cannot be downloaded (404).
- * Increments the download counter, then 302-redirects to the APK in
- * Supabase Storage (a 1-hour signed URL, since the `apks` bucket is private).
- * If apk_url is already a full URL, it is used directly.
+ * Increments the download counter, then streams the APK bytes through
+ * this server (the Blob URL is never exposed — `apk_url` stores only the
+ * Blob pathname). If apk_url is already a full URL, it is used directly.
  */
 export async function GET(
   _req: Request,
@@ -20,17 +19,19 @@ export async function GET(
 ) {
   try {
     const { id } = await ctx.params;
-    const db = getServiceClient();
-    const { data, error } = await db
-      .from('apps')
-      .select('*')
-      .eq('id', id)
-      .eq('status', 'approved')
-      .maybeSingle();
-    if (error) throw error;
+    const sql = getSql();
+    const rows = await sql`
+      SELECT * FROM apps WHERE id = ${id} AND status = 'approved' LIMIT 1
+    `;
+    const data = firstRow(rows);
     if (!data) return err('App nahi mili.', 404);
 
-    const app = data as { apk_url: string | null; downloads: number | null; submitter_email: string | null };
+    const app = data as {
+      apk_url: string | null;
+      apk_size: number | null;
+      downloads: number | null;
+      submitter_email: string | null;
+    };
     if (await isSubmitterActivelyBanned(app.submitter_email)) {
       return err('App nahi mili.', 404);
     }
@@ -38,10 +39,10 @@ export async function GET(
 
     // Count the download (best-effort: a counter failure must not block the file).
     try {
-      await db
-        .from('apps')
-        .update({ downloads: (app.downloads ?? 0) + 1 })
-        .eq('id', id);
+      await sql`
+        UPDATE apps SET downloads = ${(toNumber(app.downloads) ?? 0) + 1}
+        WHERE id = ${id}
+      `;
     } catch (e) {
       console.error('[download] counter update failed:', e);
     }
@@ -50,18 +51,32 @@ export async function GET(
       return NextResponse.redirect(app.apk_url, 302);
     }
 
-    const { data: signed, error: signError } = await db.storage
-      .from('apks')
-      .createSignedUrl(app.apk_url, SIGNED_URL_TTL_SECONDS);
-    if (signError || !signed?.signedUrl) {
-      console.error('[download] signed URL failed:', signError);
-      // Last resort: try the public URL form (works if the bucket was made public).
-      return NextResponse.redirect(
-        `${getSupabaseUrl()}/storage/v1/object/public/apks/${app.apk_url}`,
-        302,
-      );
+    const blobUrl = await getBlobUrlByPathname(app.apk_url);
+    if (!blobUrl) {
+      console.error('[download] blob not found for pathname:', app.apk_url);
+      return err('Is app ki APK file maujood nahi.', 404);
     }
-    return NextResponse.redirect(signed.signedUrl, 302);
+
+    let res: Response;
+    try {
+      res = await fetch(blobUrl);
+    } catch (e) {
+      console.error('[download] blob fetch failed:', e);
+      return err('Is app ki APK file maujood nahi.', 404);
+    }
+    if (!res.ok || !res.body) {
+      console.error('[download] blob fetch failed, status:', res.status);
+      return err('Is app ki APK file maujood nahi.', 404);
+    }
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/vnd.android.package-archive',
+      'Content-Disposition': `attachment; filename="${downloadFileName(app.apk_url)}"`,
+    };
+    const length = res.headers.get('content-length') ?? (app.apk_size != null ? String(app.apk_size) : null);
+    if (length) headers['Content-Length'] = length;
+
+    return new NextResponse(res.body, { status: 200, headers });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
       return err('Server ki setting mukammal nahi. Owner se rabta karen.', 500);
