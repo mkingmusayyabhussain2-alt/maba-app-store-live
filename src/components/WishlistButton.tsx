@@ -42,8 +42,8 @@ export default function WishlistButton({
       title={label ?? (saved ? "Wishlist se hatao" : "Wishlist mein save karo")}
       className={`flex h-8 w-8 items-center justify-center rounded-full shadow-lg ring-1 transition ${
         saved
-          ? "bg-emerald-500 text-emerald-950 ring-emerald-400"
-          : "bg-black/50 text-emerald-100/80 ring-white/15 backdrop-blur hover:bg-black/70 hover:text-emerald-300"
+          ? "bg-leaf text-white ring-leaf"
+          : "bg-white text-ink/80 ring-line backdrop-blur hover:bg-mint-soft hover:text-leaf"
       } ${className}`}
     >
       <svg
