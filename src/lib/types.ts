@@ -6,7 +6,12 @@
  */
 
 export type Purpose = 'download' | 'upload' | 'both';
-export type AppStatus = 'pending' | 'approved' | 'rejected';
+export type AppStatus = 'pending' | 'approved' | 'rejected' | 'disabled';
+/**
+ * 'disabled' (migration 0007): band ki hui live app — public se gayab,
+ * Meri Apps mein "Band hai" badge + disabled_note. Sirf owner enable
+ * kar sakta hai (wapas 'approved').
+ */
 
 /**
  * Account review status (migration 0002_account_review.sql + 0003_account_ban.sql).
@@ -105,6 +110,10 @@ export interface AppRow {
   proof_email: string | null;
   proof_phone: string | null;
   rejection_note: string | null;
+  /** Band karne ki wajah (migration 0007) — sirf owner/developer ko dikhti hai, public kabhi nahi. */
+  disabled_note: string | null;
+  /** Android package name, optional (migration 0007) — country control / block ki key. */
+  package_name: string | null;
   /** Public Blob URLs — har app ke liye exactly 3 (migration 0006, jsonb). */
   screenshots: string[] | null;
   /** Update row ho to woh LIVE app jisay approve hote hi replace karegi (migration 0006). */
@@ -133,7 +142,7 @@ export function toStringArray(value: unknown): string[] {
 /** Public shape of an app — never leaks proof/submitter contact details. */
 export type PublicApp = Omit<
   AppRow,
-  'submitter_email' | 'proof_email' | 'proof_phone' | 'rejection_note' | 'replaces_id'
+  'submitter_email' | 'proof_email' | 'proof_phone' | 'rejection_note' | 'disabled_note' | 'replaces_id'
 >;
 
 export function toPublicApp(row: AppRow): PublicApp {
@@ -150,6 +159,7 @@ export function toPublicApp(row: AppRow): PublicApp {
     apk_size: row.apk_size,
     downloads: row.downloads,
     status: row.status,
+    package_name: row.package_name ?? null,
     screenshots: toStringArray(row.screenshots),
     created_at: row.created_at,
   };
