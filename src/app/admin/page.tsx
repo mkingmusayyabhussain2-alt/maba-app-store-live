@@ -8,10 +8,19 @@ import {
   apiJson,
   formatDate,
   formatSize,
+  type AdminAccountItem,
   type ReleaseItem,
 } from "@/components/types";
 
 type ReleasesResponse = { releases: ReleaseItem[] };
+type AccountsResponse = { accounts: AdminAccountItem[] };
+
+const ACCOUNT_STATUS_LABEL: Record<string, string> = {
+  pending: "Review mein",
+  approved: "Approved",
+  rejected: "Rejected",
+  banned: "Ban",
+};
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Review mein",
@@ -29,6 +38,14 @@ export default function AdminPage() {
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectNote, setRejectNote] = useState("");
   const [info, setInfo] = useState<string | null>(null);
+
+  // Accounts review — naye developers ke accounts approve/reject karo.
+  const [accounts, setAccounts] = useState<AdminAccountItem[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(true);
+  const [accountsError, setAccountsError] = useState<string | null>(null);
+  const [rejectingAccount, setRejectingAccount] = useState<string | null>(null);
+  const [accountRejectNote, setAccountRejectNote] = useState("");
+  const [accountActing, setAccountActing] = useState<string | null>(null);
 
   const fetchReleases = useCallback(async (): Promise<ReleaseItem[]> => {
     const res = await fetch("/api/admin/releases", {
@@ -77,6 +94,70 @@ export default function AdminPage() {
       cancelled = true;
     };
   }, [fetchReleases]);
+
+  const loadAccounts = useCallback(async () => {
+    setAccountsLoading(true);
+    setAccountsError(null);
+    try {
+      const data = await apiJson<AccountsResponse>(
+        await fetch("/api/admin/accounts", { credentials: "same-origin" }),
+        "Accounts load nahi ho sakein.",
+      );
+      setAccounts(Array.isArray(data.accounts) ? data.accounts : []);
+    } catch (e) {
+      setAccountsError(
+        e instanceof Error ? e.message : "Accounts load nahi ho sakein.",
+      );
+    } finally {
+      setAccountsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAccounts();
+  }, [loadAccounts]);
+
+  async function actAccount(
+    targetEmail: string,
+    action: "approve" | "reject",
+    note?: string,
+  ) {
+    setAccountActing(targetEmail);
+    setError(null);
+    setInfo(null);
+    try {
+      const res = await fetch(
+        `/api/admin/accounts/${encodeURIComponent(targetEmail)}/${action}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(note ? { note } : {}),
+        },
+      );
+      if (!res.ok)
+        throw new Error(
+          await apiErrorMessage(
+            res,
+            action === "approve"
+              ? "Account approve nahi ho saka."
+              : "Account reject nahi ho saka.",
+          ),
+        );
+      setInfo(
+        action === "approve"
+          ? "Account approve ho gaya — developer ab app submit kar sakta hai."
+          : "Account reject kar diya gaya.",
+      );
+      setRejectingAccount(null);
+      setAccountRejectNote("");
+      await loadAccounts();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Kaam nahi ho saka.");
+    } finally {
+      setAccountActing(null);
+    }
+  }
 
   async function act(
     id: string,
@@ -241,6 +322,12 @@ export default function AdminPage() {
                   <p className="mt-0.5 text-sm text-ink/60">
                     {r.developer} • Version {r.version} • {r.category}
                   </p>
+                  {r.replaces_id ? (
+                    <p className="mt-1.5 inline-block rounded-full bg-leaf/10 px-3 py-1 text-[11px] font-bold text-leaf">
+                      Update — {r.replaces_name ?? "app"} v{r.replaces_version ?? "—"} ki
+                      nai version (approve hote hi purani badal jayegi)
+                    </p>
+                  ) : null}
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
@@ -335,6 +422,143 @@ export default function AdminPage() {
                       >
                         Reject
                       </button>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Accounts review — naye developers ke accounts yahan approve karo */}
+      <h2 className="mt-10 text-xl font-extrabold text-ink">Accounts</h2>
+      <p className="mt-1 text-sm text-ink/55">
+        Naye accounts yahan approve karo — approve hote hi developer login
+        kar ke app submit kar sakta hai. Approve kiye baghair developer
+        submit nahi kar sakta.
+      </p>
+
+      {accountsLoading ? (
+        <div className="mt-4">
+          <Spinner label="Accounts load ho rahe hain…" />
+        </div>
+      ) : accountsError ? (
+        <div className="mt-4">
+          <ErrorBox message={accountsError} onRetry={() => void loadAccounts()} />
+        </div>
+      ) : accounts.length === 0 ? (
+        <div className="glass mt-4 rounded-3xl px-6 py-8 text-center">
+          <p className="font-bold text-ink">Abhi koi account nahi hai</p>
+          <p className="mt-1 text-sm text-ink/55">
+            Naya account bante hi yahan nazar aayega.
+          </p>
+        </div>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {accounts.map((a) => (
+            <li key={a.id} className="glass rounded-3xl p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-extrabold text-ink">
+                    {a.name ?? "Naam nahi hai"}
+                  </h3>
+                  <p className="mt-0.5 break-all text-sm text-ink/60">
+                    {a.email}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink/50">
+                    {a.purpose ?? "—"} • {a.place ?? "—"} •{" "}
+                    {formatDate(a.created_at)}
+                  </p>
+                  {a.review_note ? (
+                    <p className="mt-1.5 text-xs text-ink/60">
+                      Note: {a.review_note}
+                    </p>
+                  ) : null}
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
+                    a.status === "pending"
+                      ? "bg-amber-50 text-amber-600"
+                      : a.status === "approved"
+                        ? "bg-leaf/15 text-leaf"
+                        : a.status === "rejected"
+                          ? "bg-red-50 text-red-600"
+                          : "bg-red-50 text-red-600"
+                  }`}
+                >
+                  {ACCOUNT_STATUS_LABEL[a.status] ?? a.status}
+                </span>
+              </div>
+
+              {a.status === "pending" || a.status === "rejected" ? (
+                <div className="mt-4">
+                  {rejectingAccount === a.email ? (
+                    <div className="animate-pop-in rounded-2xl border border-line bg-white/[0.03] p-3">
+                      <label
+                        htmlFor={`account-reject-note-${a.id}`}
+                        className="text-sm font-semibold text-ink/75"
+                      >
+                        Reject ki wajah (optional)
+                      </label>
+                      <input
+                        id={`account-reject-note-${a.id}`}
+                        className="field mt-2"
+                        value={accountRejectNote}
+                        onChange={(e) => setAccountRejectNote(e.target.value)}
+                        placeholder="Wajah likho…"
+                      />
+                      <div className="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          disabled={accountActing === a.email}
+                          onClick={() =>
+                            void actAccount(
+                              a.email,
+                              "reject",
+                              accountRejectNote.trim() || undefined,
+                            )
+                          }
+                          className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                        >
+                          {accountActing === a.email
+                            ? "Ho raha hai…"
+                            : "Reject Confirm Karo"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRejectingAccount(null);
+                            setAccountRejectNote("");
+                          }}
+                          className="rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink/85"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={accountActing === a.email}
+                        onClick={() => void actAccount(a.email, "approve")}
+                        className="btn-install flex-1 rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                      >
+                        {accountActing === a.email
+                          ? "Ho raha hai…"
+                          : "Account Approve Karo"}
+                      </button>
+                      {a.status === "pending" ? (
+                        <button
+                          type="button"
+                          disabled={accountActing === a.email}
+                          onClick={() => setRejectingAccount(a.email)}
+                          className="flex-1 rounded-full bg-red-500/85 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-red-500 disabled:opacity-50"
+                        >
+                          Reject
+                        </button>
+                      ) : null}
                     </div>
                   )}
                 </div>
