@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getFdroidApps } from "@/lib/fdroid";
+import { getBlockedPackages } from "@/lib/availability";
 import FdroidDetailClient from "./FdroidDetailClient";
 
 /**
@@ -14,6 +15,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { package: pkg } = await params;
   try {
+    // Blocked package ka page search/share mein "App nahi mili" dikhe —
+    // best-effort, page kabhi is par nahi toot-ta.
+    const blocked = await getBlockedPackages();
+    if (blocked.has(pkg)) {
+      return { title: "App nahi mili — MABA App Store" };
+    }
     const { apps } = await getFdroidApps();
     const app = apps.find((a) => a.package === pkg);
     if (!app) {
