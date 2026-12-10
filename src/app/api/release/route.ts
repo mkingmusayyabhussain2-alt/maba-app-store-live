@@ -16,7 +16,8 @@ export const dynamic = 'force-dynamic';
 /**
  * POST /api/release — requires session + approved account. JSON body:
  *   name, developer, version, category, description, proof_email,
- *   proof_phone, apk_pathname, apk_size, icon_url?, screenshots (exactly 3).
+ *   proof_phone, apk_pathname, apk_size, icon_url?, screenshots (exactly 3),
+ *   package_name? (optional — Android package, country control ke liye).
  *
  * APK (aur icon/screenshots) pehle browser se SEEDHA Vercel Blob par
  * upload hoti hai (client upload, /api/blob-upload token route) — Vercel
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
       apk_size?: unknown;
       icon_url?: unknown;
       screenshots?: unknown;
+      package_name?: unknown;
     } | null;
     if (!body) return err('Form data nahi mili.', 400);
 
@@ -94,6 +96,21 @@ export async function POST(req: Request) {
       }
     }
 
+    // ---- Package name (optional): country control / block ki key ----
+    // Dotted package, masalan com.example.app. Ghalat ho to 400 — khaali
+    // ho to NULL (tab app ki id key banti hai).
+    let packageName: string | null = null;
+    const rawPackage = text(body.package_name);
+    if (rawPackage) {
+      if (
+        rawPackage.length > 200 ||
+        !/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/.test(rawPackage)
+      ) {
+        return err('Package name theek nahi hai (masalan com.example.app).', 400);
+      }
+      packageName = rawPackage;
+    }
+
     // ---- Screenshots: EXACTLY 3 zaroori ----
     const screenshots = validateScreenshotUrls(body.screenshots, email);
     if (!screenshots) {
@@ -106,9 +123,10 @@ export async function POST(req: Request) {
       const rows = await sql.query(
         `INSERT INTO apps (
           name, developer, version, category, description, icon_url, apk_url,
-          apk_size, status, submitter_email, proof_email, proof_phone, screenshots
+          apk_size, status, submitter_email, proof_email, proof_phone, screenshots,
+          package_name
         ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, 'pending', $9, $10, $11, $12::jsonb
+          $1, $2, $3, $4, $5, $6, $7, $8, 'pending', $9, $10, $11, $12::jsonb, $13
         ) RETURNING id`,
         [
           name.slice(0, 100),
@@ -123,6 +141,7 @@ export async function POST(req: Request) {
           proofEmail,
           proofPhone.slice(0, 30),
           JSON.stringify(screenshots),
+          packageName,
         ],
       );
       insertedId = (singleRow(rows) as { id: string }).id;
