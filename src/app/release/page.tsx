@@ -39,6 +39,7 @@ export default function ReleasePage() {
   const [name, setName] = useState("");
   const [developer, setDeveloper] = useState("");
   const [version, setVersion] = useState("1.0.0");
+  const [packageName, setPackageName] = useState("");
   const [category, setCategory] = useState<string>("Apps");
   const [description, setDescription] = useState("");
   const [proofEmail, setProofEmail] = useState("");
@@ -151,6 +152,7 @@ export default function ReleasePage() {
           apk_size: apk.size,
           icon_url: iconUrl,
           screenshots: screenshotUrls,
+          package_name: packageName.trim(),
         }),
       });
       if (!res.ok)
@@ -171,6 +173,7 @@ export default function ReleasePage() {
     setName("");
     setDeveloper("");
     setVersion("1.0.0");
+    setPackageName("");
     setCategory("Apps");
     setDescription("");
     setProofEmail("");
@@ -371,6 +374,14 @@ export default function ReleasePage() {
               ))}
             </select>
           </div>
+        </div>
+        <div>
+          <label htmlFor="rel-package" className="text-sm font-semibold text-ink/75">Package name (optional)</label>
+          <input id="rel-package" className={inputCls} value={packageName} onChange={(e) => setPackageName(e.target.value)} placeholder="masalan com.example.app" />
+          <p className="mt-1 text-xs text-ink/45">
+            Aap ki app ka Android package name — country control ke liye.
+            Na pata ho to khaali chhor do.
+          </p>
         </div>
         <div>
           <label htmlFor="rel-desc" className="text-sm font-semibold text-ink/75">Description *</label>
