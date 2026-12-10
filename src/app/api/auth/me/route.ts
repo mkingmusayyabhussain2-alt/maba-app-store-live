@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow } from '@/lib/db';
 import { getSessionEmail } from '@/lib/auth';
 import { isValidEmail, normalizeEmail, toSafeProfile } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
@@ -23,12 +23,11 @@ export async function GET(req: Request) {
 
     let bannedEmail: string | null = null;
     if (checkEmail && isValidEmail(checkEmail)) {
-      const db = getServiceClient();
-      const { data } = await db
-        .from('burned_emails')
-        .select('email')
-        .eq('email', checkEmail)
-        .maybeSingle();
+      const sql = getSql();
+      const burnedRows = await sql`
+        SELECT email FROM burned_emails WHERE email = ${checkEmail} LIMIT 1
+      `;
+      const data = firstRow(burnedRows);
       if (data) bannedEmail = checkEmail;
     }
 
@@ -37,13 +36,11 @@ export async function GET(req: Request) {
       return NextResponse.json({ account: null, bannedEmail });
     }
 
-    const db = getServiceClient();
-    const { data, error } = await db
-      .from('profiles')
-      .select('*')
-      .eq('email', sessionEmail)
-      .maybeSingle();
-    if (error) throw error;
+    const sql = getSql();
+    const rows = await sql`
+      SELECT * FROM profiles WHERE email = ${sessionEmail} LIMIT 1
+    `;
+    const data = firstRow(rows);
 
     return NextResponse.json({
       account: toSafeProfile(data as Record<string, unknown> | null),
