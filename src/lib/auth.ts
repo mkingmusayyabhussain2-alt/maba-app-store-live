@@ -18,7 +18,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import bcrypt from 'bcryptjs';
-import { getServiceClient } from './supabase';
+import { firstRow, getSql } from './db';
 import { normalizeEmail, normalizeUsername } from './types';
 import type { AccountStatus, AppRow } from './types';
 
@@ -52,12 +52,12 @@ function cookieOptions(maxAgeSeconds: number) {
 /** Create a session row + return the raw token to set as a cookie. */
 export async function createSession(email: string): Promise<string> {
   const token = randomBytes(32).toString('hex');
-  const db = getServiceClient();
+  const sql = getSql();
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60_000).toISOString();
-  const { error } = await db
-    .from('sessions')
-    .insert({ email, token_hash: sha256(token), expires_at: expiresAt });
-  if (error) throw error;
+  await sql`
+    INSERT INTO sessions (email, token_hash, expires_at)
+    VALUES (${email}, ${sha256(token)}, ${expiresAt})
+  `;
   return token;
 }
 
@@ -89,15 +89,14 @@ export function setVerifyCookie(res: NextResponse, email: string): void {
 export async function getSessionEmail(): Promise<string | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  const db = getServiceClient();
-  const { data, error } = await db
-    .from('sessions')
-    .select('email, expires_at')
-    .eq('token_hash', sha256(token))
-    .gt('expires_at', new Date().toISOString())
-    .maybeSingle();
-  if (error || !data) return null;
-  return (data as { email: string }).email;
+  const sql = getSql();
+  const rows = await sql`
+    SELECT email, expires_at FROM sessions
+    WHERE token_hash = ${sha256(token)} AND expires_at > ${new Date().toISOString()}
+    LIMIT 1
+  `;
+  const data = firstRow(rows) as { email: string } | null;
+  return data?.email ?? null;
 }
 
 /** Verify the maba_verify cookie and return the email it was issued for. */
@@ -128,21 +127,17 @@ export async function getVerifiedEmail(): Promise<string | null> {
  * stays impossible).
  */
 export async function assertEmailUsable(email: string): Promise<string | null> {
-  const db = getServiceClient();
-  const { data: burned } = await db
-    .from('burned_emails')
-    .select('email')
-    .eq('email', email)
-    .maybeSingle();
-  if (burned) {
+  const sql = getSql();
+  const burnedRows = await sql`
+    SELECT email FROM burned_emails WHERE email = ${email} LIMIT 1
+  `;
+  if (firstRow(burnedRows)) {
     return 'Is email par dobara account nahi ban sakta.';
   }
-  const { data: profile } = await db
-    .from('profiles')
-    .select('id')
-    .eq('email', email)
-    .maybeSingle();
-  if (profile) {
+  const profileRows = await sql`
+    SELECT id FROM profiles WHERE email = ${email} LIMIT 1
+  `;
+  if (firstRow(profileRows)) {
     return 'Is email par dobara account nahi ban sakta.';
   }
   return null;
@@ -161,13 +156,12 @@ export interface ProfileReview {
 
 /** Fetch an email's profile review state (null when no profile exists). */
 export async function getProfileReview(email: string): Promise<ProfileReview | null> {
-  const db = getServiceClient();
-  const { data } = await db
-    .from('profiles')
-    .select('id, status, retired_at, banned_at, ban_until, review_note')
-    .eq('email', email)
-    .maybeSingle();
-  return (data as ProfileReview | null) ?? null;
+  const sql = getSql();
+  const rows = await sql`
+    SELECT id, status, retired_at, banned_at, ban_until, review_note
+    FROM profiles WHERE email = ${email} LIMIT 1
+  `;
+  return (firstRow(rows) as ProfileReview | null) ?? null;
 }
 
 /**
@@ -180,44 +174,32 @@ export function isBanExpired(banUntil: string | null | undefined): boolean {
   return Number.isFinite(t) && t <= Date.now();
 }
 
-/** The DB update that lifts an expired ban (back to 'approved', ban fields cleared). */
-function liftBanUpdate() {
-  return {
-    status: 'approved' as const,
-    banned_at: null,
-    ban_until: null,
-    reviewed_at: new Date().toISOString(),
-  };
-}
-
 /**
  * Lift ONE account's expired ban. Returns true when a row was actually
  * lifted. Permanent bans (ban_until null) are never lifted here.
  */
 export async function liftExpiredBan(email: string): Promise<boolean> {
-  const db = getServiceClient();
-  const { data, error } = await db
-    .from('profiles')
-    .update(liftBanUpdate())
-    .eq('email', email)
-    .eq('status', 'banned')
-    .not('ban_until', 'is', null)
-    .lte('ban_until', new Date().toISOString())
-    .select('id');
-  if (error) throw error;
-  return (data ?? []).length > 0;
+  const sql = getSql();
+  const now = new Date().toISOString();
+  const rows = await sql`
+    UPDATE profiles
+    SET status = 'approved', banned_at = NULL, ban_until = NULL, reviewed_at = ${now}
+    WHERE email = ${email} AND status = 'banned'
+      AND ban_until IS NOT NULL AND ban_until <= ${now}
+    RETURNING id
+  `;
+  return rows.length > 0;
 }
 
 /** Lift EVERY expired ban in one query (used by public listings). */
 export async function liftExpiredBans(): Promise<void> {
-  const db = getServiceClient();
-  const { error } = await db
-    .from('profiles')
-    .update(liftBanUpdate())
-    .eq('status', 'banned')
-    .not('ban_until', 'is', null)
-    .lte('ban_until', new Date().toISOString());
-  if (error) throw error;
+  const sql = getSql();
+  const now = new Date().toISOString();
+  await sql`
+    UPDATE profiles
+    SET status = 'approved', banned_at = NULL, ban_until = NULL, reviewed_at = ${now}
+    WHERE status = 'banned' AND ban_until IS NOT NULL AND ban_until <= ${now}
+  `;
 }
 
 /** Roman Urdu message for an ACTIVE ban — until date or permanent + note. */
@@ -286,14 +268,12 @@ export async function excludeBannedSubmitters(apps: AppRow[]): Promise<AppRow[]>
   ];
   if (emails.length === 0) return apps;
   await liftExpiredBans();
-  const db = getServiceClient();
-  const { data, error } = await db
-    .from('profiles')
-    .select('email')
-    .in('email', emails)
-    .eq('status', 'banned');
-  if (error) throw error;
-  const banned = new Set(((data ?? []) as { email: string }[]).map((r) => r.email));
+  const sql = getSql();
+  const rows = await sql`
+    SELECT email FROM profiles
+    WHERE email = ANY(${emails}) AND status = 'banned'
+  `;
+  const banned = new Set((rows as { email: string }[]).map((r) => r.email));
   if (banned.size === 0) return apps;
   return apps.filter((a) => !a.submitter_email || !banned.has(a.submitter_email));
 }
@@ -364,8 +344,8 @@ export interface PasswordLoginProfile {
   review_note: string | null;
 }
 
-const PASSWORD_LOGIN_COLUMNS =
-  'email, username, password_hash, status, retired_at, banned_at, ban_until, review_note';
+const PASSWORD_LOGIN_COLUMNS = `email, username, password_hash, status,
+  retired_at, banned_at, ban_until, review_note`;
 
 /**
  * Username ya email se profile dhoondho. Username lowercase store hota
@@ -374,21 +354,19 @@ const PASSWORD_LOGIN_COLUMNS =
 export async function getProfileByLogin(
   login: string,
 ): Promise<PasswordLoginProfile | null> {
-  const db = getServiceClient();
+  const sql = getSql();
   if (login.includes('@')) {
-    const { data } = await db
-      .from('profiles')
-      .select(PASSWORD_LOGIN_COLUMNS)
-      .eq('email', normalizeEmail(login))
-      .maybeSingle();
-    return (data as PasswordLoginProfile | null) ?? null;
+    const rows = await sql`
+      SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
+      WHERE email = ${normalizeEmail(login)} LIMIT 1
+    `;
+    return (firstRow(rows) as PasswordLoginProfile | null) ?? null;
   }
-  const { data } = await db
-    .from('profiles')
-    .select(PASSWORD_LOGIN_COLUMNS)
-    .eq('username', normalizeUsername(login))
-    .maybeSingle();
-  return (data as PasswordLoginProfile | null) ?? null;
+  const rows = await sql`
+    SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
+    WHERE username = ${normalizeUsername(login)} LIMIT 1
+  `;
+  return (firstRow(rows) as PasswordLoginProfile | null) ?? null;
 }
 
 /** Rate-limit key ke liye caller ka IP (Vercel ke peeche x-forwarded-for). */

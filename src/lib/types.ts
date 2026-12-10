@@ -1,6 +1,7 @@
 /**
  * Shared row types for the MABA App Store backend.
- * These mirror the tables created in supabase/migrations/0001_init.sql.
+ * These mirror the tables created in supabase/migrations/0001_init.sql
+ * (now also in .neon/01_schema.sql for Neon).
  * Keep them in sync with the migration if the schema changes.
  */
 

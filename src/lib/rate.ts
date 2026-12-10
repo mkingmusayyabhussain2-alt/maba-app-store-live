@@ -7,7 +7,7 @@
  * - A code is locked after 5 wrong attempts; the user must request a new one.
  */
 import { createHash, randomInt } from 'crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { firstRow, type Sql } from './db';
 
 export const CODE_TTL_MINUTES = 10;
 export const MAX_CODES_PER_HOUR = 5;
@@ -26,24 +26,21 @@ export function codeExpiresAt(from = new Date()): Date {
 }
 
 /** How many codes were created for this email in the last hour. */
-export async function countRecentCodes(db: SupabaseClient, email: string): Promise<number> {
+export async function countRecentCodes(sql: Sql, email: string): Promise<number> {
   const oneHourAgo = new Date(Date.now() - 60 * 60_000).toISOString();
-  const { count, error } = await db
-    .from('verification_codes')
-    .select('id', { count: 'exact', head: true })
-    .eq('email', email)
-    .gte('created_at', oneHourAgo);
-  if (error) throw error;
-  return count ?? 0;
+  const rows = await sql`
+    SELECT COUNT(*)::int AS n FROM verification_codes
+    WHERE email = ${email} AND created_at >= ${oneHourAgo}
+  `;
+  return Number((rows[0] as { n?: unknown } | undefined)?.n ?? 0);
 }
 
 /** Delete expired codes for an email (housekeeping on each new request). */
-export async function deleteExpiredCodes(db: SupabaseClient, email: string): Promise<void> {
-  await db
-    .from('verification_codes')
-    .delete()
-    .eq('email', email)
-    .lt('expires_at', new Date().toISOString());
+export async function deleteExpiredCodes(sql: Sql, email: string): Promise<void> {
+  await sql`
+    DELETE FROM verification_codes
+    WHERE email = ${email} AND expires_at < ${new Date().toISOString()}
+  `;
 }
 
 /**
@@ -58,58 +55,54 @@ export const PASSWORD_LOCK_MINUTES = 15;
 
 /** True when this key may still try a password login right now. */
 export async function checkPasswordLoginAllowed(
-  db: SupabaseClient,
+  sql: Sql,
   key: string,
 ): Promise<boolean> {
-  const { data } = await db
-    .from('login_attempts')
-    .select('attempts, window_start')
-    .eq('key', key)
-    .maybeSingle();
+  const rows = await sql`
+    SELECT attempts, window_start FROM login_attempts WHERE key = ${key} LIMIT 1
+  `;
+  const data = firstRow(rows) as { attempts: number; window_start: string } | null;
   if (!data) return true;
-  const row = data as { attempts: number; window_start: string };
-  const windowStart = new Date(row.window_start).getTime();
+  const windowStart = new Date(data.window_start).getTime();
   // Window khatam ho gaya to naya window — dobara try kar sakte hain.
   if (!Number.isFinite(windowStart)) return true;
   if (Date.now() - windowStart > PASSWORD_LOCK_MINUTES * 60_000) return true;
-  return row.attempts < MAX_PASSWORD_ATTEMPTS;
+  return Number(data.attempts) < MAX_PASSWORD_ATTEMPTS;
 }
 
 /** Ek ghalat password koshish record karo (window khatam ho to naya window). */
 export async function recordFailedPasswordLogin(
-  db: SupabaseClient,
+  sql: Sql,
   key: string,
 ): Promise<void> {
   const now = new Date().toISOString();
-  const { data } = await db
-    .from('login_attempts')
-    .select('attempts, window_start')
-    .eq('key', key)
-    .maybeSingle();
+  const rows = await sql`
+    SELECT attempts, window_start FROM login_attempts WHERE key = ${key} LIMIT 1
+  `;
+  const data = firstRow(rows) as { attempts: number; window_start: string } | null;
   if (!data) {
-    await db
-      .from('login_attempts')
-      .insert({ key, attempts: 1, window_start: now, updated_at: now });
+    await sql`
+      INSERT INTO login_attempts (key, attempts, window_start, updated_at)
+      VALUES (${key}, 1, ${now}, ${now})
+    `;
     return;
   }
-  const row = data as { attempts: number; window_start: string };
   const expired =
-    Date.now() - new Date(row.window_start).getTime() >
+    Date.now() - new Date(data.window_start).getTime() >
     PASSWORD_LOCK_MINUTES * 60_000;
-  await db
-    .from('login_attempts')
-    .update({
-      attempts: expired ? 1 : row.attempts + 1,
-      window_start: expired ? now : row.window_start,
-      updated_at: now,
-    })
-    .eq('key', key);
+  await sql`
+    UPDATE login_attempts
+    SET attempts = ${expired ? 1 : Number(data.attempts) + 1},
+        window_start = ${expired ? now : data.window_start},
+        updated_at = ${now}
+    WHERE key = ${key}
+  `;
 }
 
 /** Successful login (ya password reset) ke baad is key ki row saaf karo. */
 export async function clearPasswordLoginAttempts(
-  db: SupabaseClient,
+  sql: Sql,
   key: string,
 ): Promise<void> {
-  await db.from('login_attempts').delete().eq('key', key);
+  await sql`DELETE FROM login_attempts WHERE key = ${key}`;
 }
