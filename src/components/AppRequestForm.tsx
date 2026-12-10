@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 /**
- * App Request form — backend nahi hai (Supabase paused hai), is liye
+ * App Request form — backend nahi hai, is liye
  * request email se jati hai: submit dabate hi email app khulti hai,
  * subject + body pehle se bhara hota hai. Koi fake "ho gaya" message
  * nahi — agar email app na khule to "Email kholo" button bhi hai.
