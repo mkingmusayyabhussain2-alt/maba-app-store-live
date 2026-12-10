@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow } from '@/lib/db';
 import {
   denyIfBanned,
   getClientIp,
@@ -48,12 +48,12 @@ export async function POST(req: Request) {
       return err(WRONG_CREDENTIALS, 401);
     }
 
-    const db = getServiceClient();
+    const sql = getSql();
     const userKey = `user:${login.toLowerCase()}`;
     const ipKey = `ip:${getClientIp(req)}`;
     const [userAllowed, ipAllowed] = await Promise.all([
-      checkPasswordLoginAllowed(db, userKey),
-      checkPasswordLoginAllowed(db, ipKey),
+      checkPasswordLoginAllowed(sql, userKey),
+      checkPasswordLoginAllowed(sql, ipKey),
     ]);
     if (!userAllowed || !ipAllowed) {
       return err(
@@ -64,8 +64,8 @@ export async function POST(req: Request) {
 
     const recordFailure = async () => {
       await Promise.all([
-        recordFailedPasswordLogin(db, userKey),
-        recordFailedPasswordLogin(db, ipKey),
+        recordFailedPasswordLogin(sql, userKey),
+        recordFailedPasswordLogin(sql, ipKey),
       ]);
     };
 
@@ -106,13 +106,12 @@ export async function POST(req: Request) {
       return err(WRONG_CREDENTIALS, 401);
     }
 
-    await clearPasswordLoginAttempts(db, userKey);
+    await clearPasswordLoginAttempts(sql, userKey);
     const token = await createSession(profile.email);
-    const { data } = await db
-      .from('profiles')
-      .select('*')
-      .eq('email', profile.email)
-      .maybeSingle();
+    const rows = await sql`
+      SELECT * FROM profiles WHERE email = ${profile.email} LIMIT 1
+    `;
+    const data = firstRow(rows);
     const res = NextResponse.json({
       ok: true,
       account: toSafeProfile(data as Record<string, unknown> | null),
