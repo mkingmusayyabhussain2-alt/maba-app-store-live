@@ -23,6 +23,7 @@ export default function InstallButton({
   label = "Install karo",
   expectedSize,
   className = "",
+  onInstallStart,
 }: {
   downloadUrl: string;
   fileName: string;
@@ -30,6 +31,8 @@ export default function InstallButton({
   /** APK ka maloom size (bytes) — Content-Length na mile to % isi se. */
   expectedSize?: number;
   className?: string;
+  /** Install dabate hi call hota hai — download flow ko nahi chherta. */
+  onInstallStart?: () => void;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<number | null>(null);
@@ -61,6 +64,11 @@ export default function InstallButton({
     setError(null);
     setStatus("downloading");
     setProgress(null);
+    try {
+      onInstallStart?.();
+    } catch {
+      // Recording fail ho to download phir bhi chale.
+    }
     // MABA App (Android WebView) mein blob download kaam nahi karta — is
     // liye seedha real URL anchor download karo; app ka DownloadManager
     // use pakar kar APK download + install prompt dikhata hai.
