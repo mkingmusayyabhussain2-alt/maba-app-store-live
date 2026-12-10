@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow } from '@/lib/db';
 import { denyIfBanned, getProfileReview } from '@/lib/auth';
 import type { Appeal } from '@/lib/types';
 import { isValidEmail, normalizeEmail } from '@/lib/types';
@@ -43,14 +43,13 @@ export async function GET(req: Request) {
       }
     }
 
-    const db = getServiceClient();
-    const { data } = await db
-      .from('appeals')
-      .select('*')
-      .eq('email', email)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT * FROM appeals
+      WHERE email = ${email}
+      ORDER BY created_at DESC LIMIT 1
+    `;
+    const data = firstRow(rows);
     return NextResponse.json({
       banned,
       appeal: (data as Appeal | null) ?? null,
