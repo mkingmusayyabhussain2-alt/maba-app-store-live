@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link";
 import { ErrorBox, Spinner } from "@/components/ui";
 import TextSizeControl from "@/components/TextSizeControl";
+import MyAppsSection from "@/components/MyApps";
 import {
   apiErrorMessage,
   apiJson,
@@ -818,6 +819,9 @@ export default function AccountPage() {
             </button>
           </div>
         )}
+
+        {/* Meri Apps — developer dashboard: apni apps, edit, nai update */}
+        <MyAppsSection email={account.email} />
 
         {/* Username / password — dobara Gmail code ke baghair login ke liye */}
         <div className="glass rounded-3xl p-5">
