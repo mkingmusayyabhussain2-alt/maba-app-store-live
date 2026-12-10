@@ -1,15 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-maba: #22c55e;
-  --color-maba-dark: #16a34a;
-  --color-ink: #050807;
+  /* Shoe-store reference palette — light mint + dark green */
+  --color-leaf: #0b6b3f;
+  --color-leaf-deep: #14532d;
+  --color-leaf-bright: #16a34a;
+  --color-mint: #e6f4ec;
+  --color-mint-soft: #d9eee2;
+  --color-mint-card: #f2faf5;
+  --color-ink: #0c2318;
+  --color-line: #d3e4d8;
+  --color-maba: #0b6b3f;
+  --color-maba-dark: #14532d;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --background: #050807;
-  --foreground: #e7f5ec;
+  --background: #e6f4ec;
+  --foreground: #0c2318;
 }
 
 html,
@@ -28,37 +36,40 @@ html.text-size-large {
 
 body {
   background:
-    radial-gradient(600px 300px at 15% -5%, rgba(34, 197, 94, 0.16), transparent 60%),
-    radial-gradient(500px 260px at 90% 0%, rgba(22, 163, 74, 0.12), transparent 60%),
-    #050807;
+    radial-gradient(600px 300px at 15% -5%, rgba(11, 107, 63, 0.08), transparent 60%),
+    radial-gradient(500px 260px at 90% 0%, rgba(22, 163, 74, 0.07), transparent 60%),
+    #e6f4ec;
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   min-height: 100vh;
 }
 
-/* ---------- Glass ---------- */
+/* ---------- Cards — safed card, naram shadow ---------- */
 .glass {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: #ffffff;
+  border: 1px solid #dce9df;
+  box-shadow:
+    0 1px 3px rgba(12, 35, 24, 0.06),
+    0 8px 24px rgba(12, 35, 24, 0.05);
 }
 
 .glass-strong {
   /* Poori tarah opaque — sticky header / fixed bottom nav ke neeche se
-     scroll hota hua content nazar nahi aana chahiye (pehle 0.82 opacity
-     + blur se search bar ka text header se overlap dikhta tha). */
-  background: #0a120c;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+     scroll hota hua content nazar nahi aana chahiye. */
+  background: #ffffff;
+  border: 1px solid #dce9df;
+  box-shadow: 0 1px 3px rgba(12, 35, 24, 0.06);
 }
 
 .glow-green {
-  box-shadow: 0 0 24px rgba(34, 197, 94, 0.22), 0 8px 30px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 1px 3px rgba(12, 35, 24, 0.06),
+    0 12px 32px rgba(11, 107, 63, 0.14);
 }
 
 .text-glow {
-  text-shadow: 0 0 24px rgba(34, 197, 94, 0.45);
+  text-shadow: none;
 }
 
 /* ---------- Entrance animation ---------- */
@@ -112,13 +123,15 @@ body {
 
 .tile:hover {
   transform: translateY(-4px);
-  border-color: rgba(34, 197, 94, 0.45);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(34, 197, 94, 0.14);
+  border-color: rgba(11, 107, 63, 0.35);
+  box-shadow:
+    0 10px 28px rgba(12, 35, 24, 0.1),
+    0 0 20px rgba(11, 107, 63, 0.1);
 }
 
 .tile:active {
   transform: translateY(-1px) scale(0.98);
-  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35), 0 0 22px rgba(34, 197, 94, 0.3);
+  box-shadow: 0 0 0 2px rgba(11, 107, 63, 0.25), 0 0 22px rgba(11, 107, 63, 0.18);
 }
 
 .btn-install {
@@ -126,12 +139,12 @@ body {
 }
 
 .btn-install:hover {
-  box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+  box-shadow: 0 6px 18px rgba(11, 107, 63, 0.35);
 }
 
 .btn-install:active {
   transform: scale(0.96);
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35), 0 0 24px rgba(34, 197, 94, 0.45);
+  box-shadow: 0 0 0 3px rgba(11, 107, 63, 0.25), 0 0 24px rgba(11, 107, 63, 0.3);
 }
 
 /* ---------- Scrollbar for chip row ---------- */
@@ -148,25 +161,25 @@ body {
 .field {
   width: 100%;
   border-radius: 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #d3e4d8;
+  background: #ffffff;
   padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
-  color: #e7f5ec;
+  color: #0c2318;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .field::placeholder {
-  color: rgba(231, 245, 236, 0.4);
+  color: rgba(12, 35, 24, 0.4);
 }
 
 .field:focus {
-  border-color: rgba(34, 197, 94, 0.6);
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  border-color: rgba(11, 107, 63, 0.6);
+  box-shadow: 0 0 0 3px rgba(11, 107, 63, 0.14);
 }
 
 select.field option {
-  background: #0a120c;
-  color: #e7f5ec;
+  background: #ffffff;
+  color: #0c2318;
 }
