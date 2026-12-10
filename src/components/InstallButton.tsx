@@ -161,7 +161,7 @@ export default function InstallButton({
               r={RING_R}
               fill="none"
               strokeWidth="5"
-              className="stroke-emerald-500/25"
+              className="stroke-leaf/25"
             />
             <circle
               cx="28"
@@ -172,8 +172,8 @@ export default function InstallButton({
               strokeLinecap="round"
               className={
                 progress === null
-                  ? "animate-spin stroke-emerald-400 [transform-origin:center]"
-                  : "stroke-emerald-400 transition-[stroke-dashoffset] duration-200"
+                  ? "animate-spin stroke-leaf [transform-origin:center]"
+                  : "stroke-leaf transition-[stroke-dashoffset] duration-200"
               }
               strokeDasharray={RING_C}
               strokeDashoffset={
@@ -181,11 +181,11 @@ export default function InstallButton({
               }
             />
           </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-emerald-50">
+          <span className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-ink">
             {progress === null ? "…" : `${pct}%`}
           </span>
         </div>
-        <p className="text-sm font-bold text-emerald-100/80">
+        <p className="text-sm font-bold text-ink/80">
           Download ho raha hai…
         </p>
       </div>
@@ -195,10 +195,10 @@ export default function InstallButton({
   if (status === "done") {
     return (
       <div className={`flex flex-col items-center gap-2 py-2 ${className}`}>
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-xl font-black text-emerald-950">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-leaf text-xl font-black text-white">
           ✓
         </span>
-        <p className="text-sm font-extrabold text-emerald-50">
+        <p className="text-sm font-extrabold text-ink">
           Download ho gaya
         </p>
       </div>
@@ -208,13 +208,13 @@ export default function InstallButton({
   if (status === "error") {
     return (
       <div className={`flex flex-col items-center gap-2 py-2 ${className}`}>
-        <p className="text-center text-sm font-semibold text-red-200">
+        <p className="text-center text-sm font-semibold text-red-700">
           {error ?? "Download fail ho gaya."}
         </p>
         <button
           type="button"
           onClick={() => void start()}
-          className="btn-install rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-emerald-950"
+          className="btn-install rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
         >
           Dobara try karo
         </button>
@@ -226,7 +226,7 @@ export default function InstallButton({
     <button
       type="button"
       onClick={() => void start()}
-      className={`btn-install flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-emerald-950 ${className}`}
+      className={`btn-install flex items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3.5 text-base font-extrabold text-white ${className}`}
     >
       <svg
         aria-hidden
