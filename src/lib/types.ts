@@ -105,11 +105,36 @@ export interface AppRow {
   proof_email: string | null;
   proof_phone: string | null;
   rejection_note: string | null;
+  /** Public Blob URLs — har app ke liye exactly 3 (migration 0006, jsonb). */
+  screenshots: string[] | null;
+  /** Update row ho to woh LIVE app jisay approve hote hi replace karegi (migration 0006). */
+  replaces_id: string | null;
   created_at: string;
 }
 
+/** jsonb column kabhi array, kabhi JSON string, kabhi null aa sakta hai — hamesha string[] banao. */
+export function toStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((v): v is string => typeof v === 'string');
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((v): v is string => typeof v === 'string');
+      }
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 /** Public shape of an app — never leaks proof/submitter contact details. */
-export type PublicApp = Omit<AppRow, 'submitter_email' | 'proof_email' | 'proof_phone' | 'rejection_note'>;
+export type PublicApp = Omit<
+  AppRow,
+  'submitter_email' | 'proof_email' | 'proof_phone' | 'rejection_note' | 'replaces_id'
+>;
 
 export function toPublicApp(row: AppRow): PublicApp {
   // Strip private fields by omitting them (no unused locals).
@@ -125,6 +150,7 @@ export function toPublicApp(row: AppRow): PublicApp {
     apk_size: row.apk_size,
     downloads: row.downloads,
     status: row.status,
+    screenshots: toStringArray(row.screenshots),
     created_at: row.created_at,
   };
   return pub;
