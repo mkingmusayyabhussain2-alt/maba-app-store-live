@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { getSql, firstRow, toNumber } from '@/lib/db';
 import { downloadFileName, getBlobUrlByPathname } from '@/lib/storage';
 import { isSubmitterActivelyBanned } from '@/lib/auth';
+import {
+  availabilityKeyForApp,
+  getVisitorCountry,
+  isAllowedInCountry,
+} from '@/lib/availability';
 import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
@@ -9,12 +14,14 @@ export const dynamic = 'force-dynamic';
 /**
  * GET /api/apps/[id]/download — only APPROVED apps.
  * A banned submitter's app cannot be downloaded (404).
+ * Visitor ke mulk mein na chalne wali app download nahi hoti (403) —
+ * aur refused download par counter NAHI badhta.
  * Increments the download counter, then streams the APK bytes through
  * this server (the Blob URL is never exposed — `apk_url` stores only the
  * Blob pathname). If apk_url is already a full URL, it is used directly.
  */
 export async function GET(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -27,6 +34,7 @@ export async function GET(
     if (!data) return err('App nahi mili.', 404);
 
     const app = data as {
+      package_name: string | null;
       apk_url: string | null;
       apk_size: number | null;
       downloads: number | null;
@@ -34,6 +42,14 @@ export async function GET(
     };
     if (await isSubmitterActivelyBanned(app.submitter_email)) {
       return err('App nahi mili.', 404);
+    }
+    if (
+      !(await isAllowedInCountry(
+        availabilityKeyForApp({ package_name: app.package_name, id }),
+        getVisitorCountry(req),
+      ))
+    ) {
+      return err('Ye app aap ke mulk mein available nahi hai.', 403);
     }
     if (!app.apk_url) return err('Is app ki APK file maujood nahi.', 404);
 
