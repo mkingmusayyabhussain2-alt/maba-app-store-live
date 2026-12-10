@@ -124,7 +124,7 @@ export default function AdminPage() {
       <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl p-6 text-center">
         <div
           aria-hidden
-          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300"
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-leaf/15 text-leaf"
         >
           <svg
             className="h-7 w-7"
@@ -139,16 +139,16 @@ export default function AdminPage() {
             <path d="M9 12l2 2 4-4" />
           </svg>
         </div>
-        <h1 className="mt-3 text-xl font-extrabold text-emerald-50">
+        <h1 className="mt-3 text-xl font-extrabold text-ink">
           Sirf owner ke liye hai
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-emerald-100/60">
+        <p className="mt-2 text-sm leading-relaxed text-ink/60">
           Ye page sirf store ka owner dekh sakta hai. Aap owner nahi hain to
           yahan kuch nahi hai.
         </p>
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-emerald-950"
+          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par jao
         </Link>
@@ -165,14 +165,14 @@ export default function AdminPage() {
 
   return (
     <div className="animate-fade-up mx-auto max-w-2xl">
-      <h1 className="text-xl font-extrabold text-emerald-50">Admin — Review</h1>
-      <p className="mt-1 text-sm text-emerald-100/55">
+      <h1 className="text-xl font-extrabold text-ink">Admin — Review</h1>
+      <p className="mt-1 text-sm text-ink/55">
         Nayi apps yahan review karo. Approve karne par app store mein public ho
         jayegi.
       </p>
 
       {info ? (
-        <p className="glass animate-pop-in mt-4 rounded-2xl border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <p className="glass animate-pop-in mt-4 rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
           {info}
         </p>
       ) : null}
@@ -186,14 +186,14 @@ export default function AdminPage() {
             aria-pressed={filter === f}
             className={`rounded-full px-4 py-2 text-sm font-bold transition ${
               filter === f
-                ? "bg-emerald-500 text-emerald-950 shadow-[0_0_18px_rgba(34,197,94,0.5)]"
-                : "glass text-emerald-100/75 hover:text-emerald-50"
+                ? "bg-leaf text-white shadow-[0_0_18px_rgba(11,107,63,0.28)]"
+                : "glass text-ink/75 hover:text-ink"
             }`}
           >
             {f === "pending" ? "Pending" : "Sab"}
           </button>
         ))}
-        <span className="ml-auto self-center text-xs text-emerald-100/50">
+        <span className="ml-auto self-center text-xs text-ink/50">
           {releases.filter((r) => r.status === "pending").length} pending
         </span>
       </div>
@@ -202,7 +202,7 @@ export default function AdminPage() {
         <div className="glass mt-4 rounded-3xl px-6 py-12 text-center">
           <div
             aria-hidden
-            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300"
+            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-leaf/15 text-leaf"
           >
             <svg
               className="h-7 w-7"
@@ -216,12 +216,12 @@ export default function AdminPage() {
               <path d="M4 12.5l5 5L20 6.5" />
             </svg>
           </div>
-          <p className="mt-3 font-bold text-emerald-50">
+          <p className="mt-3 font-bold text-ink">
             {filter === "pending"
               ? "Koi pending app nahi hai"
               : "Abhi koi release nahi hai"}
           </p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-emerald-100/55">
+          <p className="mx-auto mt-2 max-w-sm text-sm text-ink/55">
             {filter === "pending"
               ? "Sab apps review ho chuki hain. Nayi app aate hi yahan nazar aayegi."
               : "Abhi tak kisi ne koi app submit nahi ki."}
@@ -237,56 +237,56 @@ export default function AdminPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="font-extrabold text-emerald-50">{r.name}</h2>
-                  <p className="mt-0.5 text-sm text-emerald-100/60">
+                  <h2 className="font-extrabold text-ink">{r.name}</h2>
+                  <p className="mt-0.5 text-sm text-ink/60">
                     {r.developer} • Version {r.version} • {r.category}
                   </p>
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
                     r.status === "pending"
-                      ? "bg-amber-500/15 text-amber-300"
+                      ? "bg-amber-50 text-amber-600"
                       : r.status === "approved"
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-red-500/15 text-red-300"
+                        ? "bg-leaf/15 text-leaf"
+                        : "bg-red-50 text-red-600"
                   }`}
                 >
                   {STATUS_LABEL[r.status] ?? r.status}
                 </span>
               </div>
 
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-emerald-100/70">
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink/70">
                 {r.description || "Koi description nahi di gayi."}
               </p>
 
-              <dl className="mt-4 space-y-1.5 border-t border-white/10 pt-3 text-xs text-emerald-100/60">
+              <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-xs text-ink/60">
                 <div className="flex justify-between gap-4">
                   <dt>Submitter</dt>
-                  <dd className="break-all font-semibold text-emerald-100/85">{r.submitter_email}</dd>
+                  <dd className="break-all font-semibold text-ink/85">{r.submitter_email}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt>Proof email</dt>
-                  <dd className="break-all font-semibold text-emerald-100/85">{r.proof_email}</dd>
+                  <dd className="break-all font-semibold text-ink/85">{r.proof_email}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt>Proof phone</dt>
-                  <dd className="font-semibold text-emerald-100/85">{r.proof_phone}</dd>
+                  <dd className="font-semibold text-ink/85">{r.proof_phone}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt>APK size</dt>
-                  <dd className="font-semibold text-emerald-100/85">{formatSize(r.apk_size)}</dd>
+                  <dd className="font-semibold text-ink/85">{formatSize(r.apk_size)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt>Submitted</dt>
-                  <dd className="font-semibold text-emerald-100/85">{formatDate(r.created_at)}</dd>
+                  <dd className="font-semibold text-ink/85">{formatDate(r.created_at)}</dd>
                 </div>
               </dl>
 
               {r.status === "pending" ? (
                 <div className="mt-4">
                   {rejectingId === r.id ? (
-                    <div className="animate-pop-in rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                      <label htmlFor={`reject-note-${r.id}`} className="text-sm font-semibold text-emerald-100/75">
+                    <div className="animate-pop-in rounded-2xl border border-line bg-white/[0.03] p-3">
+                      <label htmlFor={`reject-note-${r.id}`} className="text-sm font-semibold text-ink/75">
                         Reject ki wajah (optional)
                       </label>
                       <input
@@ -311,7 +311,7 @@ export default function AdminPage() {
                             setRejectingId(null);
                             setRejectNote("");
                           }}
-                          className="rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold text-emerald-100/85"
+                          className="rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink/85"
                         >
                           Cancel
                         </button>
@@ -323,7 +323,7 @@ export default function AdminPage() {
                         type="button"
                         disabled={actingId === r.id}
                         onClick={() => void act(r.id, "approve")}
-                        className="btn-install flex-1 rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-bold text-emerald-950 disabled:opacity-50"
+                        className="btn-install flex-1 rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                       >
                         {actingId === r.id ? "Ho raha hai…" : "Approve"}
                       </button>
