@@ -17,6 +17,15 @@ body {
   overflow-x: clip;
 }
 
+/* Text size setting — root font-size badalne se rem-based text scale hota hai */
+html.text-size-small {
+  font-size: 14px;
+}
+
+html.text-size-large {
+  font-size: 18px;
+}
+
 body {
   background:
     radial-gradient(600px 300px at 15% -5%, rgba(34, 197, 94, 0.16), transparent 60%),

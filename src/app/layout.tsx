@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { BottomNav, TopNav } from "@/components/BottomNav";
+import { TextSizeInit } from "@/components/TextSizeControl";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        <TextSizeInit />
         <header className="glass-strong sticky top-0 z-40 border-b border-white/10">
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
             <Link href="/" className="flex min-w-0 items-center gap-3">
