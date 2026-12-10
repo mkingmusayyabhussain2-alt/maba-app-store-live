@@ -14,6 +14,7 @@ export type FdroidApp = {
   versionCode: number;
   apk: string;
   size: number;
+  screenshots: string[];
 };
 
 type FdroidResponse = {
@@ -68,7 +69,7 @@ export default function FdroidSection() {
         await fetch(`/api/fdroid?${params.toString()}`, {
           signal: ctrl.signal,
         }),
-        "F-Droid apps load nahi ho sakein. Dobara try karo.",
+        "Apps load nahi ho sakein. Dobara try karo.",
       );
       if (!aliveRef.current) return;
       setApps(Array.isArray(data.apps) ? data.apps : []);
@@ -81,7 +82,7 @@ export default function FdroidSection() {
           ? "Load mein zyada waqt lag gaya. Dobara try karo."
           : e instanceof Error
             ? e.message
-            : "F-Droid apps load nahi ho sakein.",
+            : "Apps load nahi ho sakein.",
       );
     } finally {
       clearTimeout(timer);
@@ -95,20 +96,30 @@ export default function FdroidSection() {
 
   return (
     <section className="mt-10">
-      {/* F-Droid search */}
+      {/* App search */}
       <div className="glass mt-4 flex items-center gap-2 rounded-full px-4 py-1.5">
-        <span aria-hidden className="text-lg text-emerald-400">
-          🔍
-        </span>
+        <svg
+          aria-hidden
+          className="h-5 w-5 shrink-0 text-emerald-400"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.3-4.3" />
+        </svg>
         <label htmlFor="fdroid-search" className="sr-only">
-          F-Droid apps search karo
+          Apps search karo
         </label>
         <input
           id="fdroid-search"
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="F-Droid apps search karo…"
+          placeholder="Apps search karo…"
           className="w-full bg-transparent py-2 text-sm text-emerald-50 outline-none placeholder:text-emerald-100/40"
         />
         {search ? (
@@ -131,7 +142,7 @@ export default function FdroidSection() {
         </div>
       ) : apps.length === 0 ? (
         <p className="glass mt-4 rounded-2xl px-4 py-5 text-center text-sm text-emerald-100/55">
-          Is search mein koi F-Droid app nahi mili.
+          Is search mein koi app nahi mili.
         </p>
       ) : (
         <>

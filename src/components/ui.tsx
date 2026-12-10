@@ -45,8 +45,21 @@ export function EmptyState({
 }) {
   return (
     <div className="glass animate-fade-up rounded-3xl px-6 py-12 text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-3xl shadow-[0_0_30px_rgba(34,197,94,0.25)]">
-        📦
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 shadow-[0_0_30px_rgba(34,197,94,0.25)]">
+        <svg
+          aria-hidden
+          className="h-8 w-8"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+          <path d="M3 8l9 5 9-5" />
+          <path d="M12 13v8" />
+        </svg>
       </div>
       <h3 className="mt-5 text-lg font-bold text-emerald-50">{title}</h3>
       <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-emerald-100/60">

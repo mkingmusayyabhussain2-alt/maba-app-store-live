@@ -220,7 +220,21 @@ export default function InstallButton({
       onClick={() => void start()}
       className={`btn-install flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-emerald-950 ${className}`}
     >
-      ⬇️ {label}
+      <svg
+        aria-hidden
+        className="h-5 w-5 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 4v12" />
+        <path d="M6 10l6 6 6-6" />
+        <path d="M4 20h16" />
+      </svg>
+      {label}
     </button>
   );
 }

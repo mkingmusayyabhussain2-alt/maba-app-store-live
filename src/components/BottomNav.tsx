@@ -4,11 +4,59 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV = [
-  { href: "/", label: "Store", icon: "🏬" },
-  { href: "/release", label: "Release", icon: "⬆️" },
-  { href: "/account", label: "Account", icon: "👤" },
-  { href: "/admin", label: "Admin", icon: "🛡️" },
+  { href: "/", label: "Store", icon: "store" },
+  { href: "/release", label: "Release", icon: "upload" },
+  { href: "/account", label: "Account", icon: "user" },
+  { href: "/admin", label: "Admin", icon: "shield" },
 ] as const;
+
+type IconName = (typeof NAV)[number]["icon"];
+
+/** Asli vector icons — emoji ki jagah, Play Store jesa saaf look. */
+function NavIcon({ name }: { name: IconName }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "h-6 w-6",
+    "aria-hidden": true,
+  };
+  if (name === "store") {
+    return (
+      <svg {...common}>
+        <path d="M4 7l1.2-4h13.6L20 7" />
+        <path d="M4 7h16v13H4z" />
+        <path d="M9 20v-6h6v6" />
+      </svg>
+    );
+  }
+  if (name === "upload") {
+    return (
+      <svg {...common}>
+        <path d="M12 16V4" />
+        <path d="M6 10l6-6 6 6" />
+        <path d="M4 20h16" />
+      </svg>
+    );
+  }
+  if (name === "user") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0116 0" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z" />
+      <path d="M9 12l2 2 4-4" />
+    </svg>
+  );
+}
 
 export function TopNav() {
   const pathname = usePathname();
@@ -60,8 +108,8 @@ export function BottomNav() {
                   : "text-emerald-100/55 hover:text-emerald-100"
               }`}
             >
-              <span aria-hidden className="text-xl leading-none">
-                {item.icon}
+              <span aria-hidden className="leading-none">
+                <NavIcon name={item.icon} />
               </span>
               {item.label}
               <span
