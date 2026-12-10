@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSql, toNumber } from '@/lib/db';
 import { excludeBannedSubmitters } from '@/lib/auth';
+import {
+  availabilityKeyForApp,
+  getAllCountryAllowLists,
+  getVisitorCountry,
+  isAllowedByAllowLists,
+} from '@/lib/availability';
 import { toPublicApp, type AppRow } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
@@ -58,7 +64,17 @@ export async function GET(req: Request) {
     text += ' ORDER BY created_at DESC LIMIT 100';
     const rows = (await sql.query(text, params)) as AppRow[];
     const visible = await excludeBannedSubmitters(rows.map(normalizeAppRow));
-    const apps = visible.map(toPublicApp);
+    // Country allow-list: visitor ke mulk mein na chalne wali apps bhi
+    // gayab (allow-lists aik hi query mein; mulk maloom na ho to sab dikhen).
+    const country = getVisitorCountry(req);
+    let allowed = visible;
+    if (country) {
+      const allowLists = await getAllCountryAllowLists();
+      allowed = visible.filter((row) =>
+        isAllowedByAllowLists(allowLists, availabilityKeyForApp(row), country),
+      );
+    }
+    const apps = allowed.map(toPublicApp);
     return NextResponse.json({ apps });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
