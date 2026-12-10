@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow, singleRow } from '@/lib/db';
 import { sendVerificationCode } from '@/lib/email';
 import { getProfileReview, denyIfBanned } from '@/lib/auth';
 import {
@@ -37,12 +37,11 @@ export async function POST(req: Request) {
     // Burned emails can never come back. Rejected accounts get no new code.
     // Pending and approved accounts MAY request a code — that is how a
     // returning user logs in (or checks a pending account's status).
-    const db = getServiceClient();
-    const { data: burned } = await db
-      .from('burned_emails')
-      .select('email')
-      .eq('email', email)
-      .maybeSingle();
+    const sql = getSql();
+    const burnedRows = await sql`
+      SELECT email FROM burned_emails WHERE email = ${email} LIMIT 1
+    `;
+    const burned = firstRow(burnedRows);
     if (burned) {
       return err('Is email par dobara account nahi ban sakta.', 403);
     }
@@ -67,29 +66,25 @@ export async function POST(req: Request) {
       );
     }
 
-    await deleteExpiredCodes(db, email);
-    const recent = await countRecentCodes(db, email);
+    await deleteExpiredCodes(sql, email);
+    const recent = await countRecentCodes(sql, email);
     if (recent >= MAX_CODES_PER_HOUR) {
       return err('Bohat zyada koshishen ho gayin. 1 ghante baad dobara koshish karen.', 429);
     }
 
     const code = generateCode();
-    const { data: inserted, error: insertError } = await db
-      .from('verification_codes')
-      .insert({
-        email,
-        code_hash: hashCode(code),
-        expires_at: codeExpiresAt().toISOString(),
-      })
-      .select('id')
-      .single();
-    if (insertError || !inserted) throw insertError ?? new Error('Code insert failed');
+    const insertedRows = await sql`
+      INSERT INTO verification_codes (email, code_hash, expires_at)
+      VALUES (${email}, ${hashCode(code)}, ${codeExpiresAt().toISOString()})
+      RETURNING id
+    `;
+    const inserted = singleRow(insertedRows) as { id: string };
 
     try {
       await sendVerificationCode(email, code);
     } catch (e) {
       // Do not leave an unusable code behind if the email could not be sent.
-      await db.from('verification_codes').delete().eq('id', (inserted as { id: string }).id);
+      await sql`DELETE FROM verification_codes WHERE id = ${inserted.id}`;
       console.error('[request-code] email send failed:', e);
       return err('Email bhejne mein masla aa gaya. Thodi der baad dobara koshish karen.', 500);
     }
