@@ -1,9 +1,9 @@
 export function Spinner({ label = "Load ho raha hai…" }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-14 text-emerald-100/70">
+    <div className="flex flex-col items-center justify-center gap-3 py-14 text-ink/70">
       <span
         aria-hidden
-        className="h-8 w-8 rounded-full border-2 border-emerald-500/30 border-t-emerald-400 animate-spin"
+        className="h-8 w-8 rounded-full border-2 border-leaf/30 border-t-leaf animate-spin"
       />
       <p className="text-sm">{label}</p>
     </div>
@@ -18,14 +18,14 @@ export function ErrorBox({
   onRetry?: () => void;
 }) {
   return (
-    <div className="glass animate-pop-in rounded-2xl border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
+    <div className="glass animate-pop-in rounded-2xl border-red-200 bg-red-50 p-4 text-sm text-red-700">
       <p className="font-semibold">Kuch ghalat ho gaya</p>
       <p className="mt-1 opacity-90">{message}</p>
       {onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 rounded-full bg-red-500/20 px-4 py-1.5 font-semibold text-red-100 transition hover:bg-red-500/30"
+          className="mt-3 rounded-full bg-red-100 px-4 py-1.5 font-semibold text-red-700 transition hover:bg-red-100"
         >
           Dobara try karo
         </button>
@@ -45,7 +45,7 @@ export function EmptyState({
 }) {
   return (
     <div className="glass animate-fade-up rounded-3xl px-6 py-12 text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 shadow-[0_0_30px_rgba(34,197,94,0.25)]">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-leaf/15 text-leaf shadow-[0_0_30px_rgba(11,107,63,0.18)]">
         <svg
           aria-hidden
           className="h-8 w-8"
@@ -61,8 +61,8 @@ export function EmptyState({
           <path d="M12 13v8" />
         </svg>
       </div>
-      <h3 className="mt-5 text-lg font-bold text-emerald-50">{title}</h3>
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-emerald-100/60">
+      <h3 className="mt-5 text-lg font-bold text-ink">{title}</h3>
+      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/60">
         {body}
       </p>
       {action ? <div className="mt-6">{action}</div> : null}
