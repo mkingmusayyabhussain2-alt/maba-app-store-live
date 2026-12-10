@@ -6,7 +6,7 @@ import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
 
-/** GET /api/apps/mine — session required. Caller ki APNI apps, sab statuses (pending/approved/rejected), newest first. Dusre developers ki apps kabhi nahi aati, aur proof contact details bhi nahi. */
+/** GET /api/apps/mine — session required. Caller ki APNI apps, sab statuses (pending/approved/rejected/disabled), newest first. Dusre developers ki apps kabhi nahi aati, aur proof contact details bhi nahi. */
 export async function GET() {
   try {
     const email = await getSessionEmail();
@@ -37,6 +37,8 @@ export async function GET() {
         downloads: toNumber(r.downloads) ?? 0,
         status: r.status,
         rejection_note: r.rejection_note,
+        disabled_note: r.disabled_note,
+        package_name: r.package_name,
         replaces_id: r.replaces_id,
         replaces_name: r.replaces_name ?? null,
         replaces_version: r.replaces_version ?? null,
