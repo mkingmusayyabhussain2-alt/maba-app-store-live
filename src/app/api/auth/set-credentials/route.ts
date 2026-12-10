@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow, isUniqueViolation } from '@/lib/db';
 import {
   denyIfBanned,
   getSessionEmail,
@@ -48,12 +48,11 @@ export async function POST(req: Request) {
     }
     const username = normalizeUsername(rawUsername);
 
-    const db = getServiceClient();
-    const { data: existing } = await db
-      .from('profiles')
-      .select('username')
-      .eq('email', email)
-      .maybeSingle();
+    const sql = getSql();
+    const existingRows = await sql`
+      SELECT username FROM profiles WHERE email = ${email} LIMIT 1
+    `;
+    const existing = firstRow(existingRows);
     if (!existing) return err('Account nahi mila.', 404);
     const currentUsername = (existing as { username: string | null }).username;
     if (currentUsername && currentUsername !== username) {
@@ -61,33 +60,34 @@ export async function POST(req: Request) {
     }
     if (!currentUsername) {
       // Username unique hona chahiye (case-insensitive).
-      const { data: taken } = await db
-        .from('profiles')
-        .select('email')
-        .eq('username', username)
-        .neq('email', email)
-        .maybeSingle();
+      const takenRows = await sql`
+        SELECT email FROM profiles
+        WHERE username = ${username} AND email <> ${email} LIMIT 1
+      `;
+      const taken = firstRow(takenRows);
       if (taken) {
         return err('Ye username pehle se liya gaya hai. Koi aur chuno.', 409);
       }
     }
 
     const passwordHash = await hashPassword(password);
-    const { error } = await db
-      .from('profiles')
-      .update({ username, password_hash: passwordHash })
-      .eq('email', email);
-    if (error) {
+    try {
+      await sql`
+        UPDATE profiles
+        SET username = ${username}, password_hash = ${passwordHash}
+        WHERE email = ${email}
+      `;
+    } catch (e) {
       // Race: do users ne ek hi waqt par ek hi username liya.
-      if ((error as { code?: string }).code === '23505') {
+      if (isUniqueViolation(e)) {
         return err('Ye username pehle se liya gaya hai. Koi aur chuno.', 409);
       }
-      throw error;
+      throw e;
     }
 
     // Naya password set hote hi purani lock khatam — user foran login kar sake.
-    await clearPasswordLoginAttempts(db, `user:${username}`);
-    await clearPasswordLoginAttempts(db, `user:${email}`);
+    await clearPasswordLoginAttempts(sql, `user:${username}`);
+    await clearPasswordLoginAttempts(sql, `user:${email}`);
     return NextResponse.json({ ok: true, username });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
