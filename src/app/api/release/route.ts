@@ -1,29 +1,34 @@
 import { NextResponse } from 'next/server';
 import { getSql, singleRow } from '@/lib/db';
-import { deleteBlobByUrl, uploadBlobFile } from '@/lib/storage';
+import { deleteBlobByPathname, deleteBlobByUrl } from '@/lib/storage';
 import { getSessionEmail, denyIfBanned, isAccountApproved } from '@/lib/auth';
 import { isValidEmail } from '@/lib/types';
+import {
+  APK_MAX_BYTES,
+  validateApkPathname,
+  validateImageBlobUrl,
+  validateScreenshotUrls,
+} from '@/lib/blob-paths';
 import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
 
-const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-
-function sanitizeFileName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || 'file';
-}
-
 /**
- * POST /api/release — requires session. FormData:
- *   name, developer, version, category, description, proof_email, proof_phone,
- *   apk (required .apk file), icon (optional image).
- * Uploads the APK to Vercel Blob (URL kahin expose nahi hoti — DB mein sirf
- * pathname store hota hai, download /api/apps/[id]/download se stream hota
- * hai) aur icon ko public Blob URL ke saath, phir `apps` row insert karta
- * hai with status='pending'.
- * There is NO artificial size limit in code — but Vercel Blob free tier
- * storage is 1 GB and Vercel serverless request limits apply, so very
- * large APK uploads may fail (see README.md).
+ * POST /api/release — requires session + approved account. JSON body:
+ *   name, developer, version, category, description, proof_email,
+ *   proof_phone, apk_pathname, apk_size, icon_url?, screenshots (exactly 3).
+ *
+ * APK (aur icon/screenshots) pehle browser se SEEDHA Vercel Blob par
+ * upload hoti hai (client upload, /api/blob-upload token route) — Vercel
+ * serverless ~4.5 MB body limit se bachne ke liye, kyun ke pehle poori APK
+ * formData ke saath function se guzarti thi aur badi APKs submit hi nahi
+ * hoti thi. Yahan sirf metadata aata hai; har pathname/URL sakhti se
+ * validate hota hai (caller ki apni email ki folder + sahi type + APK ka
+ * Blob mein maujood hona). DB mein APK ka sirf pathname store hota hai
+ * (URL kahin expose nahi hoti — download /api/apps/[id]/download se
+ * stream hota hai), icon/screenshots ki public URLs store hoti hain.
+ * Screenshots EXACTLY 3 zaroori hain — kam ya zyada par 400.
+ * Insert status='pending' ke saath hota hai.
  * Returns { ok: true, id, status: 'pending' }.
  */
 export async function POST(req: Request) {
@@ -36,20 +41,30 @@ export async function POST(req: Request) {
       return err('Aap ka account abhi review mein hai. Approve hone ke baad app release kar sakenge.', 403);
     }
 
-    const form = await req.formData().catch(() => null);
-    if (!form) return err('Form data nahi mili.', 400);
+    const body = (await req.json().catch(() => null)) as {
+      name?: unknown;
+      developer?: unknown;
+      version?: unknown;
+      category?: unknown;
+      description?: unknown;
+      proof_email?: unknown;
+      proof_phone?: unknown;
+      apk_pathname?: unknown;
+      apk_size?: unknown;
+      icon_url?: unknown;
+      screenshots?: unknown;
+    } | null;
+    if (!body) return err('Form data nahi mili.', 400);
 
-    const text = (key: string): string => {
-      const v = form.get(key);
-      return typeof v === 'string' ? v.trim() : '';
-    };
-    const name = text('name');
-    const developer = text('developer');
-    const version = text('version');
-    const category = text('category');
-    const description = text('description');
-    const proofEmail = text('proof_email');
-    const proofPhone = text('proof_phone');
+    const text = (v: unknown): string =>
+      typeof v === 'string' ? v.trim() : '';
+    const name = text(body.name);
+    const developer = text(body.developer);
+    const version = text(body.version);
+    const category = text(body.category);
+    const description = text(body.description);
+    const proofEmail = text(body.proof_email);
+    const proofPhone = text(body.proof_phone);
 
     if (!name) return err('App ka naam likhen.', 400);
     if (!proofEmail || !isValidEmail(proofEmail)) {
@@ -57,82 +72,65 @@ export async function POST(req: Request) {
     }
     if (!proofPhone) return err('Proof phone number likhen.', 400);
 
-    const apk = form.get('apk');
-    if (!apk || !(apk instanceof File) || apk.size === 0) {
-      return err('APK file select karen.', 400);
+    // ---- APK: client-uploaded pathname, caller ki folder, Blob mein maujood ----
+    const apkPathname = await validateApkPathname(body.apk_pathname, email);
+    if (!apkPathname) {
+      return err('APK upload nahi hui — pehle APK upload karo phir submit karo.', 400);
     }
-    if (!apk.name.toLowerCase().endsWith('.apk')) {
-      return err('Sirf .apk file upload karen.', 400);
-    }
-
-    const icon = form.get('icon');
-    let iconFile: File | null = null;
-    if (icon && icon instanceof File && icon.size > 0) {
-      if (!ALLOWED_IMAGE_TYPES.includes(icon.type)) {
-        return err('Icon sirf PNG, JPG, WEBP ya GIF ho sakta hai.', 400);
-      }
-      iconFile = icon;
+    const apkSize =
+      typeof body.apk_size === 'number' && Number.isFinite(body.apk_size)
+        ? Math.floor(body.apk_size)
+        : 0;
+    if (apkSize <= 0 || apkSize > APK_MAX_BYTES) {
+      return err('APK ka size theek nahi hai (zyada se zyada 100 MB).', 400);
     }
 
-    const stamp = Date.now();
-    const apkPathInput = `apks/${email}/${stamp}-${sanitizeFileName(apk.name)}`;
-    let apkPath: string;
-    let apkBlobUrl: string;
-    try {
-      ({ url: apkBlobUrl, pathname: apkPath } = await uploadBlobFile(
-        apkPathInput,
-        Buffer.from(await apk.arrayBuffer()),
-        'application/vnd.android.package-archive',
-        true, // random suffix — APK ka URL andaza nahi lagaya ja sakta
-      ));
-    } catch (e) {
-      console.error('[release] APK upload failed:', e);
-      return err('APK upload nahi ho saki. File size check karen aur dobara koshish karen.', 500);
-    }
-
+    // ---- Icon (optional): caller ki icons/ folder ki image URL ----
     let iconUrl: string | null = null;
-    if (iconFile) {
-      const iconExt = sanitizeFileName(iconFile.name).split('.').pop() || 'png';
-      const iconPath = `icons/${email}/${stamp}-icon.${iconExt}`;
-      try {
-        ({ url: iconUrl } = await uploadBlobFile(
-          iconPath,
-          Buffer.from(await iconFile.arrayBuffer()),
-          iconFile.type,
-        ));
-      } catch (e) {
-        console.error('[release] icon upload failed:', e);
-        await deleteBlobByUrl(apkBlobUrl);
-        return err('Icon upload nahi ho saka. Dobara koshish karen.', 500);
+    if (body.icon_url !== undefined && body.icon_url !== null && body.icon_url !== '') {
+      iconUrl = validateImageBlobUrl(body.icon_url, email, 'icons');
+      if (!iconUrl) {
+        return err('Icon theek nahi hai — pehle icon upload karo.', 400);
       }
+    }
+
+    // ---- Screenshots: EXACTLY 3 zaroori ----
+    const screenshots = validateScreenshotUrls(body.screenshots, email);
+    if (!screenshots) {
+      return err('3 screenshots zaroori hain — teeno select karo phir submit karo.', 400);
     }
 
     const sql = getSql();
     let insertedId: string;
     try {
-      const rows = await sql`
-        INSERT INTO apps (
+      const rows = await sql.query(
+        `INSERT INTO apps (
           name, developer, version, category, description, icon_url, apk_url,
-          apk_size, status, submitter_email, proof_email, proof_phone
+          apk_size, status, submitter_email, proof_email, proof_phone, screenshots
         ) VALUES (
-          ${name.slice(0, 100)},
-          ${developer.slice(0, 100) || null},
-          ${version.slice(0, 50) || null},
-          ${category.slice(0, 100) || null},
-          ${description.slice(0, 2000) || null},
-          ${iconUrl},
-          ${apkPath},
-          ${apk.size},
-          'pending',
-          ${email},
-          ${proofEmail},
-          ${proofPhone.slice(0, 30)}
-        ) RETURNING id
-      `;
+          $1, $2, $3, $4, $5, $6, $7, $8, 'pending', $9, $10, $11, $12::jsonb
+        ) RETURNING id`,
+        [
+          name.slice(0, 100),
+          developer.slice(0, 100) || null,
+          version.slice(0, 50) || null,
+          category.slice(0, 100) || null,
+          description.slice(0, 2000) || null,
+          iconUrl,
+          apkPathname,
+          apkSize,
+          email,
+          proofEmail,
+          proofPhone.slice(0, 30),
+          JSON.stringify(screenshots),
+        ],
+      );
       insertedId = (singleRow(rows) as { id: string }).id;
     } catch (e) {
-      await deleteBlobByUrl(apkBlobUrl);
+      // Insert fail ho to orphan blobs saaf karne ki koshish (best-effort).
+      await deleteBlobByPathname(apkPathname);
       if (iconUrl) await deleteBlobByUrl(iconUrl);
+      for (const u of screenshots) await deleteBlobByUrl(u);
       throw e;
     }
 
