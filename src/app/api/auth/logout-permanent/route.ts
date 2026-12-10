@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql } from '@/lib/db';
 import {
   clearSessionCookie,
   clearVerifyCookie,
@@ -34,15 +34,19 @@ export async function POST(req: Request) {
       return err('Email aap ke account se match nahi karti.', 403);
     }
 
-    const db = getServiceClient();
-    const { error: burnError } = await db
-      .from('burned_emails')
-      .upsert({ email, reason: 'permanent logout' }, { onConflict: 'email' });
-    if (burnError) throw burnError;
+    const sql = getSql();
+    await sql`
+      INSERT INTO burned_emails (email, reason)
+      VALUES (${email}, 'permanent logout')
+      ON CONFLICT (email) DO UPDATE SET reason = EXCLUDED.reason
+    `;
 
-    await db.from('profiles').update({ retired_at: new Date().toISOString() }).eq('email', email);
-    await db.from('sessions').delete().eq('email', email);
-    await db.from('verification_codes').delete().eq('email', email);
+    await sql`
+      UPDATE profiles SET retired_at = ${new Date().toISOString()}
+      WHERE email = ${email}
+    `;
+    await sql`DELETE FROM sessions WHERE email = ${email}`;
+    await sql`DELETE FROM verification_codes WHERE email = ${email}`;
 
     const res = NextResponse.json({ ok: true, banned: true });
     clearSessionCookie(res);
