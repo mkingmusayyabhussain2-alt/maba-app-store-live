@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow } from '@/lib/db';
 import { denyIfBanned, getProfileByLogin, hashPassword } from '@/lib/auth';
 import { clearPasswordLoginAttempts, hashCode, MAX_CODE_ATTEMPTS } from '@/lib/rate';
 import { isValidEmail, normalizeEmail } from '@/lib/types';
@@ -44,21 +44,18 @@ export async function POST(req: Request) {
       return err('Code ghalat ya khatam ho gaya hai. Naya code mangwayen.', 400);
     }
 
-    const db = getServiceClient();
-    const { data, error } = await db
-      .from('verification_codes')
-      .select('id, code_hash, attempts, expires_at')
-      .eq('email', email)
-      .gt('expires_at', new Date().toISOString())
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, code_hash, attempts, expires_at FROM verification_codes
+      WHERE email = ${email} AND expires_at > ${new Date().toISOString()}
+      ORDER BY created_at DESC LIMIT 1
+    `;
+    const data = firstRow(rows);
     if (!data) {
       return err('Code ghalat ya khatam ho gaya hai. Naya code mangwayen.', 400);
     }
     const row = data as { id: string; code_hash: string; attempts: number; expires_at: string };
-    if (row.attempts >= MAX_CODE_ATTEMPTS) {
+    if (Number(row.attempts) >= MAX_CODE_ATTEMPTS) {
       return err('Is code ki koshishen khatam ho gayin. Naya code mangwayen.', 400);
     }
 
@@ -67,25 +64,25 @@ export async function POST(req: Request) {
     const match =
       expected.length === actual.length && timingSafeEqual(expected, actual);
     if (!match) {
-      await db
-        .from('verification_codes')
-        .update({ attempts: row.attempts + 1 })
-        .eq('id', row.id);
+      await sql`
+        UPDATE verification_codes
+        SET attempts = ${Number(row.attempts) + 1}
+        WHERE id = ${row.id}
+      `;
       return err('Code ghalat hai. Dobara likhen.', 400);
     }
 
-    await db.from('verification_codes').delete().eq('email', email);
+    await sql`DELETE FROM verification_codes WHERE email = ${email}`;
     const passwordHash = await hashPassword(newPassword);
-    const { error: updateError } = await db
-      .from('profiles')
-      .update({ password_hash: passwordHash })
-      .eq('email', email);
-    if (updateError) throw updateError;
+    await sql`
+      UPDATE profiles SET password_hash = ${passwordHash}
+      WHERE email = ${email}
+    `;
 
     await Promise.all([
-      clearPasswordLoginAttempts(db, `user:${email}`),
+      clearPasswordLoginAttempts(sql, `user:${email}`),
       ...(profile.username
-        ? [clearPasswordLoginAttempts(db, `user:${profile.username}`)]
+        ? [clearPasswordLoginAttempts(sql, `user:${profile.username}`)]
         : []),
     ]);
     return NextResponse.json({ ok: true });
