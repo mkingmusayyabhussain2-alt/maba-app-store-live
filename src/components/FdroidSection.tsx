@@ -198,6 +198,12 @@ export default function FdroidSection() {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [newApps, setNewApps] = useState<FdroidApp[]>([]);
   const [recentApps, setRecentApps] = useState<FdroidApp[]>([]);
+  // Curated rows ki apps — main paginated list (pehle 100, naam ki
+  // tartib) mein aksar nahi hoti, is liye in ke package ids se alag
+  // se fetch karo (neeche loadCurated dekho).
+  const [editorsApps, setEditorsApps] = useState<FdroidApp[]>([]);
+  const [collectionApps, setCollectionApps] = useState<FdroidApp[]>([]);
+  const [popularApps, setPopularApps] = useState<FdroidApp[]>([]);
   // 15 second mein jawab na aaye to spinner ki jagah error + retry dikhao —
   // browser ka fetch khud kabhi timeout nahi karta, is liye ye zaroori hai.
   const FETCH_TIMEOUT_MS = 15_000;
@@ -314,6 +320,41 @@ export default function FdroidSection() {
     };
   }, []);
 
+  // Curated rows (MABA ki Pasand, Collections, Trending) — in ki apps
+  // main list mein nahi hoti, is liye package ids se alag se fetch
+  // karo. Koi fetch fail ho jaye to us ki row khamoshi se chhupi rahegi.
+  useEffect(() => {
+    let cancelled = false;
+    async function loadCurated() {
+      const fetchPackages = async (
+        packages: string[],
+      ): Promise<FdroidApp[]> => {
+        const data = await apiJson<FdroidResponse>(
+          await fetch(
+            `/api/fdroid?packages=${packages.map(encodeURIComponent).join(",")}`,
+          ),
+          "Curated apps load nahi ho sakein.",
+        );
+        return Array.isArray(data.apps) ? data.apps : [];
+      };
+      const [editors, collections, popular] = await Promise.all([
+        fetchPackages(EDITORS_CHOICE_PACKAGES).catch(() => [] as FdroidApp[]),
+        fetchPackages(COLLECTIONS.flatMap((c) => c.packages)).catch(
+          () => [] as FdroidApp[],
+        ),
+        fetchPackages(POPULAR_PACKAGES).catch(() => [] as FdroidApp[]),
+      ]);
+      if (cancelled) return;
+      setEditorsApps(editors);
+      setCollectionApps(collections);
+      setPopularApps(popular);
+    }
+    void loadCurated();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Haal hi mein dekhi — localStorage se packages, phir un ki details.
   const loadRecent = useCallback(async () => {
     const list = getRecentlyViewed();
@@ -368,37 +409,35 @@ export default function FdroidSection() {
     return seededPick(ordered, daySeed(), 1)[0] ?? null;
   }, [apps]);
 
-  // Aaj ki Trending — mashhoor apps mein se rozana 8 (seeded).
+  // Aaj ki Trending — mashhoor apps mein se rozana 8 (seeded). Pehle
+  // alag se fetch ki hui popular list se chuno; woh na mile to hi
+  // main list se fallback.
   const trending = useMemo(() => {
+    if (popularApps.length >= 4) return seededPick(popularApps, daySeed(), 8);
     if (apps.length === 0) return [];
-    const byPackage = new Map(apps.map((a) => [a.package, a]));
-    const popular = POPULAR_PACKAGES.map((p) => byPackage.get(p)).filter(
-      (a): a is FdroidApp => Boolean(a),
-    );
-    if (popular.length >= 4) return seededPick(popular, daySeed(), 8);
     return seededPick(apps, daySeed() + 1, 8);
-  }, [apps]);
+  }, [popularApps, apps]);
 
-  // MABA ki Pasand — Editor's Choice (jo catalog mein hon).
+  // MABA ki Pasand — Editor's Choice (alaga se fetch ki hui apps).
   const editorsChoice = useMemo(() => {
-    if (apps.length === 0) return [];
-    const byPackage = new Map(apps.map((a) => [a.package, a]));
+    if (editorsApps.length === 0) return [];
+    const byPackage = new Map(editorsApps.map((a) => [a.package, a]));
     return EDITORS_CHOICE_PACKAGES.map((p) => byPackage.get(p)).filter(
       (a): a is FdroidApp => Boolean(a),
     );
-  }, [apps]);
+  }, [editorsApps]);
 
   // Collections — har collection mein sirf maujood apps (kam se kam 3).
   const collections = useMemo(() => {
-    if (apps.length === 0) return [];
-    const byPackage = new Map(apps.map((a) => [a.package, a]));
+    if (collectionApps.length === 0) return [];
+    const byPackage = new Map(collectionApps.map((a) => [a.package, a]));
     return COLLECTIONS.map((c) => ({
       title: c.title,
       apps: c.packages
         .map((p) => byPackage.get(p))
         .filter((a): a is FdroidApp => Boolean(a)),
     })).filter((c) => c.apps.length >= 3);
-  }, [apps]);
+  }, [collectionApps]);
 
   const pickCategory = (name: string) => {
     setWishlistMode(false);
