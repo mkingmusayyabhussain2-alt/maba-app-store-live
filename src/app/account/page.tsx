@@ -541,9 +541,21 @@ export default function AccountPage() {
   if (bannedEmail) {
     return (
       <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-red-500/30 bg-red-500/10 p-6 text-center">
-        <p className="text-3xl" aria-hidden>
-          🚫
-        </p>
+        <div
+          aria-hidden
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-500/15 text-red-300"
+        >
+          <svg
+            className="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </div>
         <h1 className="mt-3 text-xl font-extrabold text-red-200">
           Ye email hamesha ke liye band hai
         </h1>
@@ -565,9 +577,22 @@ export default function AccountPage() {
   if (pendingNotice) {
     return (
       <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-amber-500/30 bg-amber-500/10 p-6 text-center">
-        <p className="text-3xl" aria-hidden>
-          ⏳
-        </p>
+        <div
+          aria-hidden
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/15 text-amber-300"
+        >
+          <svg
+            className="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
         <h1 className="mt-3 text-xl font-extrabold text-amber-200">
           Aap ka account review mein hai
         </h1>
@@ -605,9 +630,39 @@ export default function AccountPage() {
     const rejected = account.status === "rejected";
     return (
       <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-amber-500/30 bg-amber-500/10 p-6 text-center">
-        <p className="text-3xl" aria-hidden>
-          {rejected ? "🚫" : "⏳"}
-        </p>
+        <div
+          aria-hidden
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
+            rejected
+              ? "bg-red-500/15 text-red-300"
+              : "bg-amber-500/15 text-amber-300"
+          }`}
+        >
+          {rejected ? (
+            <svg
+              className="h-7 w-7"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          ) : (
+            <svg
+              className="h-7 w-7"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          )}
+        </div>
         <h1 className="mt-3 text-xl font-extrabold text-amber-200">
           {rejected
             ? "Aap ka account reject kar diya gaya hai"
@@ -855,7 +910,7 @@ export default function AccountPage() {
             Permanent Log Out
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-red-200/75">
-            ⚠️ Ye hamesha ke liye hai! Log out karne ke baad is email se dobara
+            Ye hamesha ke liye hai! Log out karne ke baad is email se dobara
             account <strong>kabhi nahi</strong> ban sakega. Soch samajh kar
             karo — ye wapas nahi hoga.
           </p>
@@ -1398,9 +1453,21 @@ function BanAppealBox({
 
   return (
     <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-red-500/30 bg-red-500/10 p-6 text-center">
-      <p className="text-3xl" aria-hidden>
-        🚫
-      </p>
+      <div
+        aria-hidden
+        className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-500/15 text-red-300"
+      >
+        <svg
+          className="h-7 w-7"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </div>
       <h1 className="mt-3 text-xl font-extrabold text-red-200">
         Aap ka account ban hai
       </h1>
@@ -1447,7 +1514,7 @@ function BanAppealBox({
       ) : appeal?.status === "pending" ? (
         <div className="mt-4 rounded-2xl bg-amber-500/10 px-4 py-3 text-left">
           <p className="text-sm font-bold text-amber-200">
-            ⏳ Aap ki appeal review mein hai
+            Aap ki appeal review mein hai
           </p>
           <p className="mt-1 text-sm leading-relaxed text-amber-200/80">
             {formatDate(appeal.created_at)} ko bheji thi. Faisla hote hi email
@@ -1460,7 +1527,7 @@ function BanAppealBox({
       ) : appeal?.status === "approved" ? (
         <div className="mt-4 rounded-2xl bg-emerald-500/10 px-4 py-3 text-left">
           <p className="text-sm font-bold text-emerald-200">
-            ✅ Aap ki appeal approve ho gayi — account unblock ho gaya hai.
+            Aap ki appeal approve ho gayi — account unblock ho gaya hai.
           </p>
           <p className="mt-1 text-sm text-emerald-200/80">
             Ab dobara login kar sakte ho.
