@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, singleRow } from '@/lib/db';
 import { getSessionEmail, denyIfBanned, isAccountApproved } from '@/lib/auth';
 import { PURPOSES, toSafeProfile, type Purpose } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
@@ -46,14 +46,16 @@ export async function POST(req: Request) {
       return err('Kuch bhi update karne ke liye nahi hai.', 400);
     }
 
-    const db = getServiceClient();
-    const { data, error } = await db
-      .from('profiles')
-      .update(updates)
-      .eq('email', email)
-      .select('*')
-      .single();
-    if (error) throw error;
+    const sql = getSql();
+    // Column names sirf upar wale allowlist literals se aate hain
+    // (name, place, purpose, language) — kabhi user input se nahi.
+    const cols = Object.keys(updates);
+    const sets = cols.map((c, i) => `"${c}" = $${i + 1}`).join(', ');
+    const rows = await sql.query(
+      `UPDATE profiles SET ${sets} WHERE email = $${cols.length + 1} RETURNING *`,
+      [...cols.map((c) => updates[c]), email],
+    );
+    const data = singleRow(rows);
 
     return NextResponse.json({ ok: true, account: toSafeProfile(data as Record<string, unknown> | null) });
   } catch (e) {
