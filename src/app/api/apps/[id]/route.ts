@@ -12,6 +12,7 @@ function normalizeAppRow(row: AppRow): AppRow {
     ...row,
     apk_size: toNumber(row.apk_size),
     downloads: toNumber(row.downloads) ?? 0,
+    screenshots: row.screenshots,
   };
 }
 
