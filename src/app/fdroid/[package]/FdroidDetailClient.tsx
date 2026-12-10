@@ -12,7 +12,7 @@ import { permissionLabel } from "@/lib/permissions";
 import { pushDownloadHistory, pushRecentlyViewed } from "@/lib/local-store";
 import type { FdroidApp } from "@/components/FdroidSection";
 
-/** Share button — Web Share API ho to wahi, warna link copy karo. */
+/** Share button — gol safed icon button; Web Share API ho to wahi, warna link copy karo. */
 function ShareButton({ app }: { app: FdroidApp }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -43,25 +43,41 @@ function ShareButton({ app }: { app: FdroidApp }) {
           }
         }
       }}
-      className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-4 py-2.5 text-sm font-bold text-emerald-100/85 ring-1 ring-white/10 transition hover:bg-white/10"
+      aria-label={copied ? "Link copied" : "Share karo"}
+      title={copied ? "Link copied" : "Share karo"}
+      className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-sm ring-1 ring-line transition hover:bg-mint-soft"
     >
-      <svg
-        aria-hidden
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="18" cy="5" r="3" />
-        <circle cx="6" cy="12" r="3" />
-        <circle cx="18" cy="19" r="3" />
-        <path d="M8.6 10.6l6.8-4.2" />
-        <path d="M8.6 13.4l6.8 4.2" />
-      </svg>
-      {copied ? "Link copied" : "Share karo"}
+      {copied ? (
+        <svg
+          aria-hidden
+          className="h-5 w-5 text-leaf"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
+      ) : (
+        <svg
+          aria-hidden
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="M8.6 10.6l6.8-4.2" />
+          <path d="M8.6 13.4l6.8 4.2" />
+        </svg>
+      )}
     </button>
   );
 }
@@ -77,6 +93,8 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [similar, setSimilar] = useState<FdroidApp[]>([]);
+  /** Version selector — chuni hui version ki details dikhata hai. */
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -147,13 +165,13 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
   if (!app) {
     return (
       <div className="glass animate-pop-in rounded-3xl px-6 py-12 text-center">
-        <p className="text-lg font-bold text-emerald-50">App nahi mili</p>
-        <p className="mt-2 text-sm text-emerald-100/60">
+        <p className="text-lg font-bold text-ink">App nahi mili</p>
+        <p className="mt-2 text-sm text-ink/60">
           Ye app shayad hata di gayi hai ya link ghalat hai.
         </p>
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-emerald-950"
+          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par wapas jao
         </Link>
@@ -161,64 +179,124 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
     );
   }
 
+  // Chuni hui version (default: latest) — selector ke neeche details.
+  const selectedVersionInfo =
+    app.versions?.find((v) => v.versionCode === selectedVersion) ??
+    app.versions?.[0] ??
+    null;
+
   return (
     <div className="animate-fade-up">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-300/80 hover:text-emerald-300"
-      >
-        ← Store par wapas
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          aria-label="Store par wapas"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-sm ring-1 ring-line transition hover:bg-mint-soft"
+        >
+          <svg
+            aria-hidden
+            className="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </Link>
+        <ShareButton app={app} />
+      </div>
 
-      <div className="glass glow-green mt-4 rounded-3xl p-5 sm:p-6">
-        <div className="flex items-start gap-4">
+      <div className="glass glow-green mt-4 rounded-[2rem] p-5 sm:p-6">
+        {/* Bara icon — screenshot ki shoe photo jesa mint panel */}
+        <div className="flex items-center justify-center rounded-[1.75rem] bg-mint px-4 py-6">
           {app.icon ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={app.icon}
               alt={`${app.name} ka icon`}
-              className="h-16 w-16 rounded-2xl object-cover shadow-lg ring-1 ring-white/10"
+              className="h-32 w-32 rounded-[1.5rem] object-cover shadow-lg ring-1 ring-line"
             />
           ) : (
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-2xl font-extrabold text-white shadow-lg ring-1 ring-white/10"
+              className="flex h-32 w-32 items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-leaf to-leaf-deep text-5xl font-extrabold text-white shadow-lg ring-1 ring-line"
               aria-hidden
             >
               {initialsOf(app.name)}
             </div>
           )}
-          <div className="min-w-0">
-            <h1 className="truncate text-xl font-extrabold text-emerald-50 sm:text-2xl">
-              {app.name}
-            </h1>
-            <p className="mt-0.5 truncate text-sm text-emerald-100/60">
-              {app.package}
-            </p>
-            <p className="mt-1 text-xs text-emerald-100/45">
-              Version {app.version} • {formatSize(app.size)}
-            </p>
-            <AppBadges align="left" />
-          </div>
         </div>
 
-        <div className="mt-6">
+        <h1 className="mt-4 text-2xl font-black text-ink sm:text-3xl">
+          {app.name}
+        </h1>
+        <p className="mt-0.5 text-sm text-ink/60">
+          {app.categories?.[0] ?? "App"}
+        </p>
+        <p className="mt-2 text-2xl font-extrabold text-leaf">
+          {formatSize(app.size)}{" "}
+          <span className="text-sm font-bold text-ink/45">
+            v{app.version} • Free
+          </span>
+        </p>
+        <AppBadges align="left" />
+
+        {/* Version chuno — size selector jesi pills (asli versions) */}
+        {app.versions && app.versions.length > 1 ? (
+          <div className="mt-5">
+            <p className="text-sm font-bold text-ink">Version chuno</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {app.versions.map((v) => {
+                const active =
+                  selectedVersionInfo?.versionCode === v.versionCode;
+                return (
+                  <button
+                    key={v.versionCode}
+                    type="button"
+                    onClick={() => setSelectedVersion(v.versionCode)}
+                    aria-pressed={active}
+                    className={`rounded-xl px-3.5 py-2 text-sm font-bold transition ${
+                      active
+                        ? "bg-leaf text-white shadow-[0_4px_12px_rgba(11,107,63,0.35)]"
+                        : "bg-white text-ink/75 ring-1 ring-line hover:bg-mint-soft"
+                    }`}
+                  >
+                    v{v.version}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedVersionInfo ? (
+              <p className="mt-2 text-xs text-ink/55">
+                v{selectedVersionInfo.version} •{" "}
+                {formatSize(selectedVersionInfo.size)}
+                {selectedVersionInfo.added
+                  ? ` • ${formatDate(new Date(selectedVersionInfo.added).toISOString())}`
+                  : ""}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Install + wishlist — screenshot ke Add to Cart row jesa */}
+        <div className="mt-6 flex items-center gap-2.5">
+          <WishlistButton
+            pkg={app.package}
+            className="relative right-auto top-auto h-[3.25rem] w-[3.25rem] shrink-0"
+            label="Wishlist mein save karo"
+          />
           <InstallButton
             downloadUrl={`/api/fdroid-download?apk=${encodeURIComponent(app.apk)}`}
             fileName={app.apk}
             label="Install karo"
             expectedSize={app.size}
             onInstallStart={() => pushDownloadHistory(app.package, app.name)}
+            className="min-w-0 flex-1"
           />
         </div>
-        <div className="mt-3 flex items-center justify-center gap-2">
-          <WishlistButton
-            pkg={app.package}
-            className="relative right-auto top-auto h-10 w-10"
-            label="Wishlist mein save karo"
-          />
-          <ShareButton app={app} />
-        </div>
-        <p className="mt-3 text-center text-xs leading-relaxed text-emerald-100/55">
+        <p className="mt-3 text-center text-xs leading-relaxed text-ink/55">
           APK download hogi, phir Android install ki permission mangega —
           auto-install nahi hai.
         </p>
@@ -226,32 +304,32 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="text-base font-extrabold text-emerald-50">
+          <p className="text-base font-extrabold text-ink">
             {app.version}
           </p>
-          <p className="mt-0.5 text-[11px] text-emerald-100/50">Version</p>
+          <p className="mt-0.5 text-[11px] text-ink/50">Version</p>
         </div>
         <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="text-base font-extrabold text-emerald-50">
+          <p className="text-base font-extrabold text-ink">
             {formatSize(app.size)}
           </p>
-          <p className="mt-0.5 text-[11px] text-emerald-100/50">Size</p>
+          <p className="mt-0.5 text-[11px] text-ink/50">Size</p>
         </div>
         <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="truncate text-base font-extrabold text-emerald-50">
+          <p className="truncate text-base font-extrabold text-ink">
             {app.lastUpdated
               ? formatDate(new Date(app.lastUpdated).toISOString())
               : "—"}
           </p>
-          <p className="mt-0.5 text-[11px] text-emerald-100/50">
+          <p className="mt-0.5 text-[11px] text-ink/50">
             Aakhri update
           </p>
         </div>
         <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="text-base font-extrabold text-emerald-50">
+          <p className="text-base font-extrabold text-ink">
             Free
           </p>
-          <p className="mt-0.5 text-[11px] text-emerald-100/50">
+          <p className="mt-0.5 text-[11px] text-ink/50">
             Open-source
           </p>
         </div>
@@ -259,7 +337,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {app.screenshots && app.screenshots.length > 0 ? (
         <div className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Screenshots
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -270,7 +348,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Screenshot ${i + 1} bari mein dekho`}
-                className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/10"
+                className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-line"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -286,37 +364,37 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       ) : null}
 
       <div className="glass mt-4 rounded-3xl p-5">
-        <h2 className="text-base font-extrabold text-emerald-50">
+        <h2 className="text-base font-extrabold text-ink">
           App ke baare mein
         </h2>
-        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-emerald-100/75">
+        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
           {app.summary?.trim() ||
             "Is app ki koi description nahi di gayi."}
         </p>
-        <dl className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm">
+        <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-emerald-100/50">Package</dt>
-            <dd className="text-right font-semibold text-emerald-50 break-all">
+            <dt className="text-ink/50">Package</dt>
+            <dd className="text-right font-semibold text-ink break-all">
               {app.package}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-emerald-100/50">Version code</dt>
-            <dd className="text-right font-semibold text-emerald-50">
+            <dt className="text-ink/50">Version code</dt>
+            <dd className="text-right font-semibold text-ink">
               {app.versionCode}
             </dd>
           </div>
           {app.categories && app.categories.length > 0 ? (
             <div className="flex justify-between gap-4">
-              <dt className="text-emerald-100/50">Category</dt>
-              <dd className="text-right font-semibold text-emerald-50">
+              <dt className="text-ink/50">Category</dt>
+              <dd className="text-right font-semibold text-ink">
                 {app.categories.join(" • ")}
               </dd>
             </div>
           ) : null}
           <div className="flex justify-between gap-4">
-            <dt className="text-emerald-100/50">Aakhri update</dt>
-            <dd className="text-right font-semibold text-emerald-50">
+            <dt className="text-ink/50">Aakhri update</dt>
+            <dd className="text-right font-semibold text-ink">
               {app.lastUpdated
                 ? formatDate(new Date(app.lastUpdated).toISOString())
                 : "—"}
@@ -327,17 +405,17 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {app.permissions && app.permissions.length > 0 ? (
         <div className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Permissions
           </h2>
-          <p className="mt-1 text-xs text-emerald-100/50">
+          <p className="mt-1 text-xs text-ink/50">
             Ye app install ke baad in cheezon ki ijazat mang sakti hai:
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {app.permissions.map((p) => (
               <span
                 key={p}
-                className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold text-emerald-100/80 ring-1 ring-white/10"
+                className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 ring-1 ring-line"
               >
                 {permissionLabel(p)}
               </span>
@@ -348,24 +426,24 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {app.versions && app.versions.length > 1 ? (
         <div className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Version history
           </h2>
           <ul className="mt-3 space-y-2">
             {app.versions.map((v, i) => (
               <li
                 key={v.versionCode}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-4 py-2.5 text-sm ring-1 ring-white/5"
+                className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-sm ring-1 ring-line"
               >
-                <span className="font-bold text-emerald-50">
+                <span className="font-bold text-ink">
                   v{v.version}
                   {i === 0 ? (
-                    <span className="ml-2 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
+                    <span className="ml-2 rounded-full bg-leaf/20 px-2 py-0.5 text-[11px] font-bold text-leaf">
                       Latest
                     </span>
                   ) : null}
                 </span>
-                <span className="shrink-0 text-xs text-emerald-100/55">
+                <span className="shrink-0 text-xs text-ink/55">
                   {formatSize(v.size)}
                   {v.added
                     ? ` • ${formatDate(new Date(v.added).toISOString())}`
@@ -379,7 +457,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {similar.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold text-emerald-50">
+          <h2 className="text-base font-extrabold text-ink">
             Is jaisi aur apps
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
