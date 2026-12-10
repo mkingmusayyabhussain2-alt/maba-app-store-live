@@ -42,6 +42,6 @@ export async function GET(req: Request) {
     );
   } catch (e) {
     console.error("[fdroid] list failed:", e);
-    return err("F-Droid apps load nahi ho sakein. Dobara try karo.", 502);
+    return err("Apps load nahi ho sakein. Dobara try karo.", 502);
   }
 }
