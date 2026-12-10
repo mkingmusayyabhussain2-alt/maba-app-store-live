@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient, publicFileUrl, storagePathFromPublicUrl } from '@/lib/supabase';
+import { getSql, firstRow, singleRow } from '@/lib/db';
+import { deleteBlobByUrl, uploadBlobFile } from '@/lib/storage';
 import { getSessionEmail, denyIfBanned, isAccountApproved } from '@/lib/auth';
 import { toSafeProfile } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
@@ -32,46 +33,47 @@ export async function POST(req: Request) {
       return err('Sirf PNG, JPG, WEBP ya GIF photo allowed hai.', 400);
     }
 
-    const db = getServiceClient();
-    const { data: profile } = await db
-      .from('profiles')
-      .select('avatar_url')
-      .eq('email', email)
-      .maybeSingle();
-    const oldUrl = (profile as { avatar_url: string | null } | null)?.avatar_url ?? null;
+    const sql = getSql();
+    const profileRows = await sql`
+      SELECT avatar_url FROM profiles WHERE email = ${email} LIMIT 1
+    `;
+    const oldUrl =
+      (firstRow(profileRows) as { avatar_url: string | null } | null)?.avatar_url ?? null;
 
     const ext = sanitizeFileName(photo.name).split('.').pop() || 'png';
-    const path = `${email}/${Date.now()}.${ext}`;
-    const { error: uploadError } = await db.storage
-      .from('avatars')
-      .upload(path, Buffer.from(await photo.arrayBuffer()), {
-        contentType: photo.type,
-        upsert: false,
-      });
-    if (uploadError) throw uploadError;
+    const path = `avatars/${email}/${Date.now()}.${ext}`;
+    let avatarUrl: string;
+    try {
+      ({ url: avatarUrl } = await uploadBlobFile(
+        path,
+        Buffer.from(await photo.arrayBuffer()),
+        photo.type,
+      ));
+    } catch (e) {
+      console.error('[photo] avatar upload failed:', e);
+      return err('Photo upload nahi ho saki. Dobara koshish karen.', 500);
+    }
 
-    const avatarUrl = publicFileUrl('avatars', path);
-    const { data, error } = await db
-      .from('profiles')
-      .update({ avatar_url: avatarUrl })
-      .eq('email', email)
-      .select('*')
-      .single();
-    if (error) {
+    let data: Record<string, unknown>;
+    try {
+      const rows = await sql`
+        UPDATE profiles SET avatar_url = ${avatarUrl}
+        WHERE email = ${email} RETURNING *
+      `;
+      data = singleRow(rows) as Record<string, unknown>;
+    } catch (e) {
       // Roll back the orphaned file if the profile update failed.
-      await db.storage.from('avatars').remove([path]);
-      throw error;
+      await deleteBlobByUrl(avatarUrl);
+      throw e;
     }
 
     // Delete the previous avatar file, if any (best-effort).
-    if (oldUrl) {
-      const oldPath = storagePathFromPublicUrl(oldUrl, 'avatars');
-      if (oldPath && oldPath !== path) {
-        await db.storage.from('avatars').remove([oldPath]);
-      }
+    // Legacy (Supabase) URLs are left alone — deleteBlobByUrl only removes Blob files.
+    if (oldUrl && oldUrl !== avatarUrl) {
+      await deleteBlobByUrl(oldUrl);
     }
 
-    return NextResponse.json({ ok: true, avatar_url: avatarUrl, account: toSafeProfile(data as Record<string, unknown> | null) });
+    return NextResponse.json({ ok: true, avatar_url: avatarUrl, account: toSafeProfile(data) });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
       return err('Server ki setting mukammal nahi. Owner se rabta karen.', 500);
@@ -91,23 +93,19 @@ export async function DELETE() {
       return err('Aap ka account abhi review mein hai.', 403);
     }
 
-    const db = getServiceClient();
-    const { data: profile } = await db
-      .from('profiles')
-      .select('avatar_url')
-      .eq('email', email)
-      .maybeSingle();
-    const oldUrl = (profile as { avatar_url: string | null } | null)?.avatar_url ?? null;
+    const sql = getSql();
+    const profileRows = await sql`
+      SELECT avatar_url FROM profiles WHERE email = ${email} LIMIT 1
+    `;
+    const oldUrl =
+      (firstRow(profileRows) as { avatar_url: string | null } | null)?.avatar_url ?? null;
 
     if (oldUrl) {
-      const oldPath = storagePathFromPublicUrl(oldUrl, 'avatars');
-      if (oldPath) await db.storage.from('avatars').remove([oldPath]);
+      await deleteBlobByUrl(oldUrl);
     }
-    const { error } = await db
-      .from('profiles')
-      .update({ avatar_url: null })
-      .eq('email', email);
-    if (error) throw error;
+    await sql`
+      UPDATE profiles SET avatar_url = NULL WHERE email = ${email}
+    `;
 
     return NextResponse.json({ ok: true });
   } catch (e) {
