@@ -87,9 +87,23 @@ export default function ReleasePage() {
   if (!hasAccount) {
     return (
       <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl p-6 text-center">
-        <p className="text-3xl" aria-hidden>
-          🔐
-        </p>
+        <div
+          aria-hidden
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300"
+        >
+          <svg
+            className="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V7a4 4 0 018 0v4" />
+          </svg>
+        </div>
         <h1 className="mt-3 text-xl font-extrabold text-emerald-50">
           Pehle account banao
         </h1>
@@ -110,9 +124,22 @@ export default function ReleasePage() {
   if (submitted) {
     return (
       <div className="glass glow-green animate-pop-in mx-auto max-w-lg rounded-3xl p-6 text-center">
-        <p className="text-3xl" aria-hidden>
-          ✅
-        </p>
+        <div
+          aria-hidden
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300"
+        >
+          <svg
+            className="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 12.5l5 5L20 6.5" />
+          </svg>
+        </div>
         <h1 className="mt-3 text-xl font-extrabold text-emerald-50">
           Application mil gayi!
         </h1>
