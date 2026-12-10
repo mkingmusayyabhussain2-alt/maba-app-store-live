@@ -122,9 +122,23 @@ export default function AdminPage() {
   if (forbidden) {
     return (
       <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl p-6 text-center">
-        <p className="text-3xl" aria-hidden>
-          🛡️
-        </p>
+        <div
+          aria-hidden
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300"
+        >
+          <svg
+            className="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
         <h1 className="mt-3 text-xl font-extrabold text-emerald-50">
           Sirf owner ke liye hai
         </h1>
@@ -186,9 +200,22 @@ export default function AdminPage() {
 
       {visible.length === 0 ? (
         <div className="glass mt-4 rounded-3xl px-6 py-12 text-center">
-          <p className="text-3xl" aria-hidden>
-            🎉
-          </p>
+          <div
+            aria-hidden
+            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300"
+          >
+            <svg
+              className="h-7 w-7"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>
+          </div>
           <p className="mt-3 font-bold text-emerald-50">
             {filter === "pending"
               ? "Koi pending app nahi hai"
@@ -298,7 +325,7 @@ export default function AdminPage() {
                         onClick={() => void act(r.id, "approve")}
                         className="btn-install flex-1 rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-bold text-emerald-950 disabled:opacity-50"
                       >
-                        {actingId === r.id ? "Ho raha hai…" : "✅ Approve"}
+                        {actingId === r.id ? "Ho raha hai…" : "Approve"}
                       </button>
                       <button
                         type="button"
@@ -306,7 +333,7 @@ export default function AdminPage() {
                         onClick={() => setRejectingId(r.id)}
                         className="flex-1 rounded-full bg-red-500/85 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-red-500 disabled:opacity-50"
                       >
-                        ❌ Reject
+                        Reject
                       </button>
                     </div>
                   )}
