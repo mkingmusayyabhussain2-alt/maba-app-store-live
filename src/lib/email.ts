@@ -29,6 +29,50 @@ function isProduction(): boolean {
   return process.env.NODE_ENV === 'production';
 }
 
+/** Shared Gmail SMTP transporter — verification codes aur admin notices dono isi se jate hain. */
+function createTransporter() {
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: Number(process.env.SMTP_PORT || 587) === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  });
+}
+
+function senderAddress(): string {
+  return process.env.SMTP_FROM || process.env.SMTP_USER || '';
+}
+
+/**
+ * Generic email — ban/unban/appeal notices ke liye. Verification code
+ * wali hi transporter + dev fallback use karta hai: production mein SMTP
+ * na ho to hard error, dev mein sirf console par likhta hai.
+ */
+export async function sendMail(
+  to: string,
+  subject: string,
+  text: string,
+  html?: string,
+): Promise<void> {
+  if (!smtpConfigured()) {
+    if (isProduction()) {
+      throw new Error('SMTP is not configured (SMTP_USER / SMTP_PASS missing).');
+    }
+    // DEV-ONLY fallback — clearly marked, never active in production.
+    console.log(`[DEV ONLY — no SMTP configured] Email to ${to}: ${subject}`);
+    return;
+  }
+
+  const transporter = createTransporter();
+  await transporter.sendMail({
+    from: senderAddress(),
+    to,
+    subject,
+    text,
+    ...(html ? { html } : {}),
+  });
+}
+
 /**
  * Send the 6-digit verification code. Subject carries the code, like
  * Google/Microsoft ("123456 is your ... verification code") so the user can
@@ -56,14 +100,9 @@ export async function sendVerificationCode(email: string, code: string): Promise
     return;
   }
 
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: Number(process.env.SMTP_PORT || 587) === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
+  const transporter = createTransporter();
 
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER || '';
+  const from = senderAddress();
   const subject = `${code} is your MABA App Store verification code`;
 
   await transporter.sendMail({
