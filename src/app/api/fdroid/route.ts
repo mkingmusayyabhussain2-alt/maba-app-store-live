@@ -1,14 +1,24 @@
 import { NextResponse } from "next/server";
-import { getFdroidApps, searchFdroidApps } from "@/lib/fdroid";
+import {
+  fdroidCategories,
+  filterByCategory,
+  getFdroidApps,
+  searchFdroidApps,
+  sortFdroidApps,
+  type FdroidSort,
+} from "@/lib/fdroid";
 import { err } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/fdroid?q=&limit=&package=
+ * GET /api/fdroid?q=&limit=&package=&category=&sort=&small=&packages=
  * F-Droid apps ki list — server-side index se (browser F-Droid ko
  * seedha call nahi karta). Default 60 apps, zyada se zyada 100.
  * `package=<package-name>` se ek app ki detail milti hai.
+ * `category=` se category filter, `sort=name|newest|smallest|largest`
+ * se tartib, `small=1` se sirf chhoti apps (<10 MB), `packages=a,b,c`
+ * se wishlist ki apps (di gayi tartib mein).
  */
 export async function GET(req: Request) {
   try {
@@ -25,18 +35,49 @@ export async function GET(req: Request) {
       if (!app) return err("App nahi mili.", 404);
       return NextResponse.json({ app, source }, { headers: cacheHeaders });
     }
+    const packagesParam = url.searchParams.get("packages") ?? "";
+    if (packagesParam.trim()) {
+      // Wishlist / recently-viewed: di gayi tartib mein wohi apps do.
+      const wanted = packagesParam
+        .split(",")
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .slice(0, 50);
+      const byPackage = new Map(apps.map((a) => [a.package, a]));
+      const picked = wanted
+        .map((p) => byPackage.get(p))
+        .filter((a): a is NonNullable<typeof a> => Boolean(a));
+      return NextResponse.json(
+        { apps: picked, total: picked.length, source },
+        { headers: cacheHeaders },
+      );
+    }
     const q = url.searchParams.get("q") ?? "";
+    const category = url.searchParams.get("category") ?? "";
+    const sortRaw = url.searchParams.get("sort") ?? "";
+    const sort: FdroidSort =
+      sortRaw === "newest" ||
+      sortRaw === "smallest" ||
+      sortRaw === "largest" ||
+      sortRaw === "name"
+        ? sortRaw
+        : "name";
+    const smallOnly = url.searchParams.get("small") === "1";
     const limitRaw = Number(url.searchParams.get("limit") ?? "60");
     const limit = Number.isFinite(limitRaw)
       ? Math.min(Math.max(Math.floor(limitRaw), 1), 100)
       : 60;
-    const filtered = searchFdroidApps(apps, q);
+    let filtered = searchFdroidApps(apps, q);
+    filtered = filterByCategory(filtered, category);
+    if (smallOnly) filtered = filtered.filter((a) => a.size < 10 * 1024 * 1024);
+    filtered = sortFdroidApps(filtered, sort);
     return NextResponse.json(
       {
         apps: filtered.slice(0, limit),
         total: filtered.length,
         source,
         updatedAt: new Date(updatedAt).toISOString(),
+        categories: fdroidCategories(apps),
       },
       { headers: cacheHeaders },
     );
