@@ -28,6 +28,8 @@ export type FdroidApp = {
   versionCode: number;
   apk: string;
   size: number;
+  /** Play Store jese screenshots — F-Droid repo se image URLs (zyada se zyada 8). */
+  screenshots: string[];
 };
 
 export const FDROID_REPO = "https://f-droid.org/repo";
@@ -57,6 +59,33 @@ function localized(value: unknown): string | null {
     if (typeof v === "string" && v.trim()) return v;
   }
   return null;
+}
+
+/** Metadata se screenshots nikalo — phone wale, en-US pehle (zyada se zyada 8). */
+function screenshotsOf(meta: Record<string, unknown>): string[] {
+  const shots = meta.screenshots as Record<string, unknown> | undefined;
+  if (!shots || typeof shots !== "object") return [];
+  // Pehle "phone", phir baaki groups (tablet waghera).
+  const groups = ["phone", ...Object.keys(shots).filter((k) => k !== "phone")];
+  for (const g of groups) {
+    const group = shots[g] as Record<string, unknown> | undefined;
+    if (!group || typeof group !== "object") continue;
+    for (const loc of ["en-US", "en-GB", "en"]) {
+      const list = group[loc];
+      if (!Array.isArray(list)) continue;
+      const urls: string[] = [];
+      for (const item of list) {
+        if (!item || typeof item !== "object") continue;
+        const name = (item as { name?: unknown }).name;
+        if (typeof name === "string" && name.trim()) {
+          urls.push(`${FDROID_REPO}${name.startsWith("/") ? name : `/${name}`}`);
+        }
+        if (urls.length >= 8) break;
+      }
+      if (urls.length > 0) return urls;
+    }
+  }
+  return [];
 }
 
 /** Poora index (76 MB) parse kar ke chhoti trimmed list banao. */
@@ -115,6 +144,7 @@ function trimIndex(index: unknown): FdroidApp[] {
           versionCode: vc,
           apk: fileName,
           size,
+          screenshots: screenshotsOf(meta),
         };
       }
     }
