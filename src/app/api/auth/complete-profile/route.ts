@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, firstRow, singleRow, isUniqueViolation } from '@/lib/db';
 import {
   assertEmailUsable,
   clearVerifyCookie,
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
       return err('Purpose theek nahi hai.', 400);
     }
 
-    const db = getServiceClient();
+    const sql = getSql();
     const owner = isOwnerEmail(email);
 
     // ---- Returning user: profile already exists ----
@@ -79,11 +79,10 @@ export async function POST(req: Request) {
       }
       if (existing.status === 'pending' && !owner) {
         // Still waiting for review — no session yet.
-        const { data: account } = await db
-          .from('profiles')
-          .select('*')
-          .eq('email', email)
-          .maybeSingle();
+        const pendingRows = await sql`
+          SELECT * FROM profiles WHERE email = ${email} LIMIT 1
+        `;
+        const account = firstRow(pendingRows);
         const res = NextResponse.json({
           ok: true,
           status: 'pending',
@@ -93,11 +92,10 @@ export async function POST(req: Request) {
         return res;
       }
       // Approved (or owner): log back in with a fresh session.
-      const { data: account } = await db
-        .from('profiles')
-        .select('*')
-        .eq('email', email)
-        .maybeSingle();
+      const approvedRows = await sql`
+        SELECT * FROM profiles WHERE email = ${email} LIMIT 1
+      `;
+      const account = firstRow(approvedRows);
       const token = await createSession(email);
       const res = NextResponse.json({
         ok: true,
@@ -113,24 +111,20 @@ export async function POST(req: Request) {
     const unusable = await assertEmailUsable(email);
     if (unusable) return err(unusable, 403);
 
-    const { data, error } = await db
-      .from('profiles')
-      .insert({
-        email,
-        name: name.slice(0, 100),
-        place: place.slice(0, 100) || null,
-        purpose,
-        language,
-        status: owner ? 'approved' : 'pending',
-      })
-      .select('*')
-      .single();
-    if (error) {
+    let data: Record<string, unknown> | null;
+    try {
+      const insertedRows = await sql`
+        INSERT INTO profiles (email, name, place, purpose, language, status)
+        VALUES (${email}, ${name.slice(0, 100)}, ${place.slice(0, 100) || null}, ${purpose}, ${language}, ${owner ? 'approved' : 'pending'})
+        RETURNING *
+      `;
+      data = singleRow(insertedRows) as Record<string, unknown>;
+    } catch (e) {
       // Race: a profile appeared between the check and the insert.
-      if ((error as { code?: string }).code === '23505') {
+      if (isUniqueViolation(e)) {
         return err('Is email par dobara account nahi ban sakta.', 403);
       }
-      throw error;
+      throw e;
     }
 
     if (!owner) {
