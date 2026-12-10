@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient, publicFileUrl } from '@/lib/supabase';
+import { getSql, singleRow } from '@/lib/db';
+import { deleteBlobByUrl, uploadBlobFile } from '@/lib/storage';
 import { getSessionEmail, denyIfBanned, isAccountApproved } from '@/lib/auth';
 import { isValidEmail } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
@@ -16,11 +17,14 @@ function sanitizeFileName(name: string): string {
  * POST /api/release — requires session. FormData:
  *   name, developer, version, category, description, proof_email, proof_phone,
  *   apk (required .apk file), icon (optional image).
- * Uploads the APK to the private `apks` bucket and the icon to the public
- * `icons` bucket, then inserts an `apps` row with status='pending'.
- * There is NO artificial size limit in code — but Supabase free tier storage
- * is 1 GB and Vercel serverless request limits apply, so very large APK
- * uploads may fail (see README.md). Returns { ok: true, id, status: 'pending' }.
+ * Uploads the APK to Vercel Blob (URL kahin expose nahi hoti — DB mein sirf
+ * pathname store hota hai, download /api/apps/[id]/download se stream hota
+ * hai) aur icon ko public Blob URL ke saath, phir `apps` row insert karta
+ * hai with status='pending'.
+ * There is NO artificial size limit in code — but Vercel Blob free tier
+ * storage is 1 GB and Vercel serverless request limits apply, so very
+ * large APK uploads may fail (see README.md).
+ * Returns { ok: true, id, status: 'pending' }.
  */
 export async function POST(req: Request) {
   try {
@@ -70,68 +74,71 @@ export async function POST(req: Request) {
       iconFile = icon;
     }
 
-    const db = getServiceClient();
     const stamp = Date.now();
-    const apkPath = `${email}/${stamp}-${sanitizeFileName(apk.name)}`;
-    const { error: apkError } = await db.storage
-      .from('apks')
-      .upload(apkPath, Buffer.from(await apk.arrayBuffer()), {
-        contentType: 'application/vnd.android.package-archive',
-        upsert: false,
-      });
-    if (apkError) {
-      console.error('[release] APK upload failed:', apkError);
+    const apkPathInput = `apks/${email}/${stamp}-${sanitizeFileName(apk.name)}`;
+    let apkPath: string;
+    let apkBlobUrl: string;
+    try {
+      ({ url: apkBlobUrl, pathname: apkPath } = await uploadBlobFile(
+        apkPathInput,
+        Buffer.from(await apk.arrayBuffer()),
+        'application/vnd.android.package-archive',
+        true, // random suffix — APK ka URL andaza nahi lagaya ja sakta
+      ));
+    } catch (e) {
+      console.error('[release] APK upload failed:', e);
       return err('APK upload nahi ho saki. File size check karen aur dobara koshish karen.', 500);
     }
 
     let iconUrl: string | null = null;
     if (iconFile) {
       const iconExt = sanitizeFileName(iconFile.name).split('.').pop() || 'png';
-      const iconPath = `${email}/${stamp}-icon.${iconExt}`;
-      const { error: iconError } = await db.storage
-        .from('icons')
-        .upload(iconPath, Buffer.from(await iconFile.arrayBuffer()), {
-          contentType: iconFile.type,
-          upsert: false,
-        });
-      if (iconError) {
-        console.error('[release] icon upload failed:', iconError);
-        await db.storage.from('apks').remove([apkPath]);
+      const iconPath = `icons/${email}/${stamp}-icon.${iconExt}`;
+      try {
+        ({ url: iconUrl } = await uploadBlobFile(
+          iconPath,
+          Buffer.from(await iconFile.arrayBuffer()),
+          iconFile.type,
+        ));
+      } catch (e) {
+        console.error('[release] icon upload failed:', e);
+        await deleteBlobByUrl(apkBlobUrl);
         return err('Icon upload nahi ho saka. Dobara koshish karen.', 500);
       }
-      iconUrl = publicFileUrl('icons', iconPath);
     }
 
-    const { data, error } = await db
-      .from('apps')
-      .insert({
-        name: name.slice(0, 100),
-        developer: developer.slice(0, 100) || null,
-        version: version.slice(0, 50) || null,
-        category: category.slice(0, 100) || null,
-        description: description.slice(0, 2000) || null,
-        icon_url: iconUrl,
-        apk_url: apkPath,
-        apk_size: apk.size,
-        status: 'pending',
-        submitter_email: email,
-        proof_email: proofEmail,
-        proof_phone: proofPhone.slice(0, 30),
-      })
-      .select('id')
-      .single();
-    if (error) {
-      await db.storage.from('apks').remove([apkPath]);
-      if (iconUrl) {
-        const iconPath = iconUrl.split('/icons/')[1];
-        if (iconPath) await db.storage.from('icons').remove([decodeURIComponent(iconPath)]);
-      }
-      throw error;
+    const sql = getSql();
+    let insertedId: string;
+    try {
+      const rows = await sql`
+        INSERT INTO apps (
+          name, developer, version, category, description, icon_url, apk_url,
+          apk_size, status, submitter_email, proof_email, proof_phone
+        ) VALUES (
+          ${name.slice(0, 100)},
+          ${developer.slice(0, 100) || null},
+          ${version.slice(0, 50) || null},
+          ${category.slice(0, 100) || null},
+          ${description.slice(0, 2000) || null},
+          ${iconUrl},
+          ${apkPath},
+          ${apk.size},
+          'pending',
+          ${email},
+          ${proofEmail},
+          ${proofPhone.slice(0, 30)}
+        ) RETURNING id
+      `;
+      insertedId = (singleRow(rows) as { id: string }).id;
+    } catch (e) {
+      await deleteBlobByUrl(apkBlobUrl);
+      if (iconUrl) await deleteBlobByUrl(iconUrl);
+      throw e;
     }
 
     return NextResponse.json({
       ok: true,
-      id: (data as { id: string }).id,
+      id: insertedId,
       status: 'pending',
     });
   } catch (e) {
