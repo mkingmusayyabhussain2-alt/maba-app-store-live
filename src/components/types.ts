@@ -8,6 +8,8 @@ export type AppItem = {
   icon_url: string | null;
   apk_size: number | null;
   downloads: number;
+  /** Public screenshot URLs (3 per app, migration 0006). */
+  screenshots: string[];
   created_at: string;
 };
 
@@ -73,6 +75,51 @@ export type ReleaseItem = {
   submitter_email: string;
   proof_email: string;
   proof_phone: string;
+  /** Reject ki wajah (agar reject hui ho). */
+  rejection_note: string | null;
+  /** Screenshots (3 per app, migration 0006). */
+  screenshots: string[];
+  /** Update row ho to woh LIVE app jisay ye replace karegi. */
+  replaces_id: string | null;
+  replaces_name: string | null;
+  replaces_version: string | null;
+  created_at: string;
+};
+
+/**
+ * Developer ki apni app — GET /api/apps/mine ka jawab. Proof contact
+ * details kabhi nahi aati; status / rejection_note / replaces info aati hai
+ * taake developer ko apni apps ki haalat nazar aaye.
+ */
+export type MyAppItem = {
+  id: string;
+  name: string;
+  developer: string;
+  version: string;
+  category: string;
+  description: string;
+  icon_url: string | null;
+  screenshots: string[];
+  apk_size: number | null;
+  downloads: number;
+  status: string;
+  rejection_note: string | null;
+  replaces_id: string | null;
+  replaces_name: string | null;
+  replaces_version: string | null;
+  created_at: string;
+};
+
+/** Owner ke liye account review — GET /api/admin/accounts ka jawab. */
+export type AdminAccountItem = {
+  id: string;
+  email: string;
+  name: string | null;
+  place: string | null;
+  purpose: string | null;
+  status: string;
+  review_note: string | null;
+  reviewed_at: string | null;
   created_at: string;
 };
 
