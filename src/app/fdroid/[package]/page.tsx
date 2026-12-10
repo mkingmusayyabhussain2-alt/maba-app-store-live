@@ -141,6 +141,34 @@ export default function FdroidDetailPage({
         </div>
       </div>
 
+      {app.screenshots && app.screenshots.length > 0 ? (
+        <div className="glass mt-4 rounded-3xl p-5">
+          <h2 className="text-base font-extrabold text-emerald-50">
+            Screenshots
+          </h2>
+          <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+            {app.screenshots.map((src, i) => (
+              <a
+                key={src}
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Screenshot ${i + 1} bari mein dekho`}
+                className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/10"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={src}
+                  alt={`${app.name} screenshot ${i + 1}`}
+                  loading="lazy"
+                  className="h-64 w-auto object-cover"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="glass mt-4 rounded-3xl p-5">
         <h2 className="text-base font-extrabold text-emerald-50">
           App ke baare mein
@@ -154,12 +182,6 @@ export default function FdroidDetailPage({
             <dt className="text-emerald-100/50">Package</dt>
             <dd className="text-right font-semibold text-emerald-50 break-all">
               {app.package}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-emerald-100/50">Source</dt>
-            <dd className="text-right font-semibold text-emerald-50">
-              F-Droid
             </dd>
           </div>
         </dl>
