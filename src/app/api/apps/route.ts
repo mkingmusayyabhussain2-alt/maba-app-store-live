@@ -1,10 +1,19 @@
 import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabase';
+import { getSql, toNumber } from '@/lib/db';
 import { excludeBannedSubmitters } from '@/lib/auth';
 import { toPublicApp, type AppRow } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
+
+/** Neon HTTP driver bigint columns ko string bhi de sakta hai — number mein badlo. */
+function normalizeAppRow(row: AppRow): AppRow {
+  return {
+    ...row,
+    apk_size: toNumber(row.apk_size),
+    downloads: toNumber(row.downloads) ?? 0,
+  };
+}
 
 /**
  * GET /api/apps?search=&category=
@@ -20,29 +29,35 @@ export async function GET(req: Request) {
     const search = (searchParams.get('search') || '').trim().slice(0, 100);
     const category = (searchParams.get('category') || '').trim().slice(0, 100);
 
-    const db = getServiceClient();
-    let q = db
-      .from('apps')
-      .select('*')
-      .eq('status', 'approved')
-      .order('created_at', { ascending: false })
-      .limit(100);
+    const sql = getSql();
 
-    if (category) q = q.eq('category', category);
+    // Filters dynamic hain, is liye query sql.query(text, params) se banti
+    // hai — har value $1, $2… placeholder se parameterized hai, kabhi
+    // string-concatenated SQL nahi.
+    const params: unknown[] = ['approved'];
+    let text = 'SELECT * FROM apps WHERE status = $1';
+    let idx = 2;
+
+    if (category) {
+      text += ` AND category = $${idx}`;
+      params.push(category);
+      idx += 1;
+    }
     if (search) {
-      // Strip PostgREST filter syntax characters so a search term can never
-      // break out of the ilike pattern.
+      // ILIKE pattern ke liye % / \ / , hata do taake search term kabhi
+      // pattern se bahar na nikle.
       const safe = search.replace(/[%\\,]/g, '');
       if (safe) {
-        q = q.or(
-          `name.ilike.%${safe}%,developer.ilike.%${safe}%,description.ilike.%${safe}%`,
-        );
+        const pattern = `%${safe}%`;
+        text += ` AND (name ILIKE $${idx} OR developer ILIKE $${idx + 1} OR description ILIKE $${idx + 2})`;
+        params.push(pattern, pattern, pattern);
+        idx += 3;
       }
     }
 
-    const { data, error } = await q;
-    if (error) throw error;
-    const visible = await excludeBannedSubmitters((data ?? []) as AppRow[]);
+    text += ' ORDER BY created_at DESC LIMIT 100';
+    const rows = (await sql.query(text, params)) as AppRow[];
+    const visible = await excludeBannedSubmitters(rows.map(normalizeAppRow));
     const apps = visible.map(toPublicApp);
     return NextResponse.json({ apps });
   } catch (e) {
