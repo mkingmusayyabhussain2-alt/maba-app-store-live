@@ -26,6 +26,7 @@ const STATUS_LABEL: Record<string, string> = {
   pending: "Review mein",
   approved: "Approve ho gayi",
   rejected: "Reject ho gayi",
+  disabled: "Band hai",
 };
 
 export default function AdminPage() {
