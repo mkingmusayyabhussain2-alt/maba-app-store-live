@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "regen-snapshot": "node scripts/regen-snapshot.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
