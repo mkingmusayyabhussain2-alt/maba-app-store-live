@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getSql, firstRow, toNumber } from '@/lib/db';
 import { isSubmitterActivelyBanned } from '@/lib/auth';
+import {
+  availabilityKeyForApp,
+  getVisitorCountry,
+  isAllowedInCountry,
+} from '@/lib/availability';
 import { toPublicApp, type AppRow } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
@@ -16,9 +21,9 @@ function normalizeAppRow(row: AppRow): AppRow {
   };
 }
 
-/** GET /api/apps/[id] — app detail. Only APPROVED apps are visible (404 otherwise). A banned submitter's app is also hidden (404). */
+/** GET /api/apps/[id] — app detail. Only APPROVED apps are visible (404 otherwise). A banned submitter's app is also hidden (404). Visitor ke mulk mein na chalne wali app bhi 404 (chhupti hai, jaisa aaj hota hai). */
 export async function GET(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -33,6 +38,14 @@ export async function GET(
     if (!data) return err('App nahi mili.', 404);
     const appRow = normalizeAppRow(data);
     if (await isSubmitterActivelyBanned(appRow.submitter_email)) {
+      return err('App nahi mili.', 404);
+    }
+    if (
+      !(await isAllowedInCountry(
+        availabilityKeyForApp(appRow),
+        getVisitorCountry(req),
+      ))
+    ) {
       return err('App nahi mili.', 404);
     }
     return NextResponse.json({ app: toPublicApp(appRow) });
