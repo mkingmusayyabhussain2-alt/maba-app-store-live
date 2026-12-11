@@ -47,8 +47,9 @@ html.text-size-large {
 
 body {
   background:
-    radial-gradient(600px 300px at 15% -5%, rgba(122, 111, 240, 0.1), transparent 60%),
-    radial-gradient(500px 260px at 90% 0%, rgba(47, 47, 126, 0.08), transparent 60%),
+    radial-gradient(600px 300px at 15% -5%, rgba(150, 205, 250, 0.28), transparent 60%),
+    radial-gradient(500px 260px at 90% 0%, rgba(186, 225, 255, 0.32), transparent 60%),
+    radial-gradient(700px 340px at 50% 110%, rgba(255, 255, 255, 0.75), transparent 65%),
     #e9ebf7;
   background-attachment: fixed;
   color: var(--foreground);
@@ -244,5 +245,226 @@ body {
 select.field option {
   background: #ffffff;
   color: #1b1b40;
+}
+
+/* ================= WINTER HEAVY — har jagah barf jami hui =================
+   Snow caps (bumpy teh + drips), icicles, frost glow. Sab
+   pointer-events-none, text/taps bilkul nahi rukte. Emoji nahi —
+   sirf CSS shapes. */
+:root {
+  --snow: #ffffff;
+  --snow-shade: #d9ecff;
+  --ice: rgba(186, 225, 255, 0.95);
+  --ice-deep: rgba(125, 180, 235, 0.55);
+}
+
+/* Bumpy snow teh — radial ellipses ki qataar + neeche halki neeli shade */
+.snow-cap,
+.glass,
+.neo-chip,
+.neo-icon {
+  position: relative;
+}
+
+.snow-cap::before,
+.glass::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -10px;
+  height: 20px;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: 999px 999px 60% 60% / 999px 999px 100% 100%;
+  background:
+    radial-gradient(ellipse 34px 13px at 6% 88%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 44px 16px at 20% 92%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 30px 12px at 35% 86%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 48px 17px at 52% 94%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 32px 12px at 68% 87%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 44px 15px at 83% 92%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 30px 12px at 95% 88%, var(--snow) 62%, transparent 63%),
+    linear-gradient(180deg, #ffffff 30%, var(--snow-shade) 100%);
+  filter: drop-shadow(0 3px 3px var(--ice-deep));
+}
+
+/* Icicles — cap ke neeche latakti barf ki nokain */
+.snow-cap::after,
+.glass::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 6px;
+  height: 12px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(230, 246, 255, 0.95), rgba(150, 205, 250, 0.45));
+  clip-path: polygon(
+    0 0, 1.6% 100%, 3.2% 0, 5% 62%, 6.6% 0, 8.4% 88%, 10% 0,
+    12% 55%, 13.6% 0, 15.4% 100%, 17% 0, 19% 70%, 20.6% 0,
+    22.4% 92%, 24% 0, 26% 58%, 27.6% 0, 29.4% 100%, 31% 0,
+    33% 66%, 34.6% 0, 36.4% 90%, 38% 0, 40% 54%, 41.6% 0,
+    43.4% 100%, 45% 0, 47% 72%, 48.6% 0, 50.4% 94%, 52% 0,
+    54% 60%, 55.6% 0, 57.4% 100%, 59% 0, 61% 68%, 62.6% 0,
+    64.4% 90%, 66% 0, 68% 56%, 69.6% 0, 71.4% 100%, 73% 0,
+    75% 74%, 76.6% 0, 78.4% 92%, 80% 0, 82% 58%, 83.6% 0,
+    85.4% 100%, 87% 0, 89% 66%, 90.6% 0, 92.4% 88%, 94% 0,
+    96% 62%, 97.6% 0, 99.2% 100%, 100% 0
+  );
+}
+
+/* Chhoti cap — chips aur gol icon tiles ke liye */
+.neo-chip::before,
+.neo-icon::before,
+.snow-cap-sm::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: -6px;
+  height: 13px;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 20px 9px at 18% 90%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 26px 11px at 50% 95%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 20px 9px at 82% 90%, var(--snow) 62%, transparent 63%),
+    linear-gradient(180deg, #ffffff 35%, var(--snow-shade) 100%);
+  filter: drop-shadow(0 2px 2px var(--ice-deep));
+}
+
+.neo-icon::after,
+.snow-cap-sm::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 5px;
+  height: 9px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(230, 246, 255, 0.9), rgba(150, 205, 250, 0.4));
+  clip-path: polygon(
+    0 0, 6% 100%, 12% 0, 20% 65%, 27% 0, 35% 95%, 42% 0,
+    50% 60%, 57% 0, 65% 100%, 72% 0, 80% 70%, 87% 0, 94% 90%, 100% 0
+  );
+}
+
+.snow-cap-sm {
+  position: relative;
+}
+
+/* Frost — cards/panels par icy neeli chamak aur kinara */
+.glass,
+.glass-strong {
+  border-color: rgba(186, 225, 255, 0.85);
+  box-shadow:
+    var(--neo-shadow),
+    0 0 0 1px rgba(186, 225, 255, 0.55),
+    0 0 22px rgba(150, 205, 250, 0.35),
+    inset 0 10px 14px -8px rgba(255, 255, 255, 0.95);
+}
+
+.neo-icon,
+.neo-chip {
+  box-shadow:
+    var(--neo-shadow-sm),
+    0 0 14px rgba(150, 205, 250, 0.4),
+    inset 0 6px 8px -5px rgba(255, 255, 255, 0.95);
+}
+
+/* Section headings — oopar barf ki teh, frosty gradient text */
+.snow-heading {
+  position: relative;
+  display: inline-block;
+  padding-top: 0.35rem;
+  background: linear-gradient(180deg, #3d5a8a 0%, #1b1b40 55%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.snow-heading::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -4px;
+  height: 11px;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 22px 8px at 15% 90%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 30px 10px at 45% 95%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 22px 8px at 78% 90%, var(--snow) 62%, transparent 63%),
+    linear-gradient(180deg, #ffffff 35%, var(--snow-shade) 100%);
+  filter: drop-shadow(0 2px 2px var(--ice-deep));
+}
+
+/* Install / primary button — icy gradient + oopar jami barf */
+.btn-install {
+  position: relative;
+  background-image: linear-gradient(
+    135deg,
+    rgba(150, 205, 250, 0.55),
+    rgba(122, 111, 240, 0.45) 45%,
+    rgba(20, 20, 51, 0.25)
+  );
+  box-shadow:
+    0 8px 20px rgba(47, 47, 126, 0.35),
+    0 0 18px rgba(150, 205, 250, 0.45),
+    inset 0 7px 8px -4px rgba(255, 255, 255, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.btn-install::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -5px;
+  height: 11px;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 24px 9px at 20% 90%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 32px 11px at 52% 95%, var(--snow) 62%, transparent 63%),
+    radial-gradient(ellipse 24px 9px at 84% 90%, var(--snow) 62%, transparent 63%),
+    linear-gradient(180deg, #ffffff 35%, var(--snow-shade) 100%);
+  filter: drop-shadow(0 2px 2px var(--ice-deep));
+}
+
+/* Inputs — frosty kinara, oopar barf ki safed lakeer */
+.field {
+  border-color: rgba(186, 225, 255, 0.9);
+  box-shadow:
+    var(--neo-inset),
+    inset 0 8px 8px -6px rgba(255, 255, 255, 1),
+    0 0 12px rgba(150, 205, 250, 0.3);
+}
+
+.field:focus {
+  box-shadow:
+    var(--neo-inset),
+    inset 0 8px 8px -6px rgba(255, 255, 255, 1),
+    0 0 0 3px rgba(150, 205, 250, 0.45);
+}
+
+/* List rows — frosty divider */
+.snow-row {
+  border-bottom: 2px solid rgba(186, 225, 255, 0.9) !important;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Stat row / screenshot frame frost */
+.frost-frame {
+  border-color: rgba(186, 225, 255, 0.95) !important;
+  box-shadow:
+    0 0 16px rgba(150, 205, 250, 0.4),
+    inset 0 8px 10px -6px rgba(255, 255, 255, 0.9);
 }
 }
