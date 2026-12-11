@@ -75,6 +75,8 @@ export default function InstallButton({
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
   const [paused, setPaused] = useState(false);
+  /** Bridge flow: pehle bytes aane tak Play Store jesa "Pending…". */
+  const [pending, setPending] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<number | null>(null);
   /**
@@ -84,11 +86,20 @@ export default function InstallButton({
    * bar se retry ya band karne par page bhi saath badle.
    */
   const nativeSessionRef = useRef(false);
+  /** Mukammal hone par install prompt khud khule — sirf ek dafa. */
+  const autoInstallFiredRef = useRef(false);
+  /** Complete aa chuka hai — der se aaya progress event haalat na bigaare. */
+  const completedRef = useRef(false);
+  const expectedSizeRef = useRef(expectedSize);
   const onStateChangeRef = useRef(onStateChange);
 
   useEffect(() => {
     onStateChangeRef.current = onStateChange;
   }, [onStateChange]);
+
+  useEffect(() => {
+    expectedSizeRef.current = expectedSize;
+  }, [expectedSize]);
 
   useEffect(() => {
     onStateChangeRef.current?.({ status, progress });
@@ -103,32 +114,74 @@ export default function InstallButton({
   // MABA App ke download events — haalat ka asal sach yahi hai.
   useEffect(() => {
     function onProgress(e: Event) {
-      if (!nativeSessionRef.current) return;
-      const pct = (e as CustomEvent<{ pct?: number }>).detail?.pct;
-      if (typeof pct === "number") {
-        setPaused(false);
-        setError(null);
-        setStatus("downloading");
-        setProgress(Math.min(100, Math.max(0, pct)));
+      if (!nativeSessionRef.current || completedRef.current) return;
+      // App raw bytes bhejta hai: server Content-Length nahi deta, is
+      // liye total aksar -1 hota hai aur % maloom size (expectedSize)
+      // se nikaalte hain. Purani app sirf pct bhejti thi — woh bhi chale.
+      const detail = (
+        e as CustomEvent<{
+          pct?: number;
+          downloaded?: number;
+          total?: number;
+        }>
+      ).detail;
+      const downloaded =
+        typeof detail?.downloaded === "number" ? detail.downloaded : null;
+      const total =
+        typeof detail?.total === "number" && detail.total > 0
+          ? detail.total
+          : (expectedSizeRef.current ?? 0);
+      let pct: number | null = null;
+      if (downloaded !== null && downloaded > 0 && total > 0) {
+        pct = Math.floor((downloaded / total) * 100);
+      } else if (typeof detail?.pct === "number" && detail.pct >= 0) {
+        pct = detail.pct;
+      }
+      setPaused(false);
+      setError(null);
+      setStatus("downloading");
+      if (downloaded !== null && downloaded > 0) {
+        setPending(false);
+      }
+      if (pct !== null) {
+        setPending(false);
+        // 100 sirf complete event par — us se pehle zyada se zyada 99.
+        setProgress(Math.min(99, Math.max(0, pct)));
       }
     }
     function onComplete() {
       if (!nativeSessionRef.current) return;
+      completedRef.current = true;
       setPaused(false);
+      setPending(false);
       setError(null);
       setProgress(100);
       setStatus("done");
+      // Play Store ki tarah install prompt khud khul jaye — ek hi dafa.
+      // Band kar de to "Install karo" button wahi maujood hai.
+      if (!autoInstallFiredRef.current) {
+        autoInstallFiredRef.current = true;
+        try {
+          window.MabaApp?.installDownloaded();
+        } catch {
+          // Prompt na khule to button se ho jayega.
+        }
+      }
     }
     function onFailed() {
       if (!nativeSessionRef.current) return;
       setPaused(false);
+      setPending(false);
       setError("Download nahi ho saka.");
       setStatus("error");
     }
     function onCancelled() {
       if (!nativeSessionRef.current) return;
       nativeSessionRef.current = false;
+      completedRef.current = false;
+      autoInstallFiredRef.current = false;
       setPaused(false);
+      setPending(false);
       setProgress(null);
       setError(null);
       setStatus("idle");
@@ -188,6 +241,9 @@ export default function InstallButton({
     if (status === "downloading") return;
     setError(null);
     setPaused(false);
+    setPending(false);
+    completedRef.current = false;
+    autoInstallFiredRef.current = false;
     try {
       onInstallStart?.();
     } catch {
@@ -205,8 +261,10 @@ export default function InstallButton({
       setProgress(null);
       setStatus("downloading");
       if (bridge) {
-        // Nayi app: asli % aur mukammal/nakaam events se aayega.
+        // Nayi app: pehle "Pending…", phir asli bytes se % aayega,
+        // aur mukammal hote hi install prompt khud khul jayega.
         setMode("bridge");
+        setPending(true);
         nativeSessionRef.current = true;
       } else {
         // Purani app: page ko asli haalat maloom nahi — sach batao,
@@ -327,9 +385,11 @@ export default function InstallButton({
         <p className="text-center text-sm font-bold text-ink/80">
           {paused
             ? "Download ruk gaya hai…"
-            : mode === "legacy"
-              ? "Download neeche ho raha hai — mukammal hone par neeche Install dabana"
-              : "Download ho raha hai…"}
+            : pending
+              ? "Pending…"
+              : mode === "legacy"
+                ? "Download neeche ho raha hai — mukammal hone par neeche Install dabana"
+                : "Download ho raha hai…"}
         </p>
         {mode === "bridge" ? (
           <button
@@ -365,6 +425,7 @@ export default function InstallButton({
         <p className="text-sm font-extrabold text-ink">
           Download ho gaya
         </p>
+        <p className="text-xs font-bold text-ink/60">100% mukammal</p>
         {mode === "bridge" ? (
           <button
             type="button"
