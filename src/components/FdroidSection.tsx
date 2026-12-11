@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SnowflakeIcon } from "@/components/Snowfall";
 import Link from "next/link";
 import { apiJson, formatSize, initialsOf } from "@/components/types";
 import { ErrorBox, Spinner } from "@/components/ui";
@@ -757,7 +758,13 @@ export default function FdroidSection() {
       </div>
           {/* App of the Day — dark section ke andar gehra indigo card */}
           {showSections && appOfTheDay ? (
-        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#26265e] via-[#1d1d4e] to-navy-deep p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-1 ring-white/10 sm:p-6">
+        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#27306b] via-[#1d2a5e] to-navy-deep p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-1 ring-sky-200/20 sm:p-6">
+          {/* Winter: card ke oopar barf ki teh */}
+          <svg aria-hidden viewBox="0 0 400 26" preserveAspectRatio="none" className="pointer-events-none absolute left-0 top-0 h-5 w-full">
+            <path d="M0,0 H400 V6 C370,16 345,4 315,12 C285,20 260,6 230,13 C200,20 175,5 145,12 C115,19 90,6 60,12 C35,17 15,10 0,14 Z" fill="rgba(240,249,255,0.92)" />
+          </svg>
+          <SnowflakeIcon className="pointer-events-none absolute right-5 top-7 h-6 w-6 text-sky-200/35" />
+          <SnowflakeIcon className="pointer-events-none absolute bottom-16 right-24 h-4 w-4 text-sky-200/25" />
           {/* Naram violet chamak */}
           <div
             aria-hidden
@@ -767,8 +774,12 @@ export default function FdroidSection() {
             aria-hidden
             className="pointer-events-none absolute -bottom-20 -left-8 h-44 w-44 rounded-full bg-primary/40 blur-2xl"
           />
-          <p className="relative text-[11px] font-bold uppercase tracking-[0.18em] text-violet-soft">
+          <p className="relative flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-violet-soft">
             Aaj ki App
+            <span className="inline-flex items-center gap-1 rounded-full bg-sky-300/15 px-2.5 py-1 text-[10px] font-extrabold normal-case tracking-normal text-sky-200 ring-1 ring-sky-200/35">
+              <SnowflakeIcon className="h-3 w-3" />
+              Winter Special
+            </span>
           </p>
           <Link
             href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
