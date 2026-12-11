@@ -19,9 +19,9 @@ function ShotPreview({ file, index }: { file: File; index: number }) {
       <img
         src={url}
         alt={`Screenshot ${index + 1}`}
-        className="h-16 w-full rounded-xl object-cover"
+        className="h-16 w-full rounded-2xl object-cover"
       />
-      <span className="mt-1 line-clamp-1 text-[11px] font-semibold text-leaf">
+      <span className="mt-1 line-clamp-1 text-[11px] font-semibold text-primary">
         {file.name}
       </span>
     </>
@@ -187,10 +187,10 @@ export default function ReleasePage() {
 
   if (accountState === "none") {
     return (
-      <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl p-6 text-center">
+      <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] p-6 text-center">
         <div
           aria-hidden
-          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-leaf/15 text-leaf"
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary"
         >
           <svg
             className="h-7 w-7"
@@ -214,7 +214,7 @@ export default function ReleasePage() {
         </p>
         <Link
           href="/account"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Account Banao
         </Link>
@@ -224,7 +224,7 @@ export default function ReleasePage() {
 
   if (accountState === "pending") {
     return (
-      <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-amber-200 bg-amber-50 p-6 text-center">
+      <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] border-amber-200 bg-amber-50 p-6 text-center">
         <div
           aria-hidden
           className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600"
@@ -251,7 +251,7 @@ export default function ReleasePage() {
         </p>
         <Link
           href="/account"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Mera Account Dekho
         </Link>
@@ -261,7 +261,7 @@ export default function ReleasePage() {
 
   if (accountState === "rejected" || accountState === "banned") {
     return (
-      <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-red-200 bg-red-50 p-6 text-center">
+      <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] border-red-200 bg-red-50 p-6 text-center">
         <h1 className="mt-3 text-xl font-extrabold text-red-700">
           {accountState === "rejected"
             ? "Aap ka account reject kar diya gaya hai"
@@ -273,13 +273,13 @@ export default function ReleasePage() {
             : "Aap ka account ban hai — is liye app submit nahi kar sakte. Owner se rabta karen."}
         </p>
         {reviewNote ? (
-          <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm text-red-700/80">
+          <p className="mt-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-red-700/80">
             Wajah: {reviewNote}
           </p>
         ) : null}
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par jao
         </Link>
@@ -289,10 +289,10 @@ export default function ReleasePage() {
 
   if (submitted) {
     return (
-      <div className="glass glow-green animate-pop-in mx-auto max-w-lg rounded-3xl p-6 text-center">
+      <div className="glass glow-soft animate-pop-in mx-auto max-w-lg rounded-[2rem] p-6 text-center">
         <div
           aria-hidden
-          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-leaf/15 text-leaf"
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary"
         >
           <svg
             className="h-7 w-7"
@@ -320,14 +320,14 @@ export default function ReleasePage() {
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Link
             href="/account"
-            className="btn-install rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+            className="btn-install rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
           >
             Meri Apps Dekho
           </Link>
           <button
             type="button"
             onClick={resetForm}
-            className="rounded-full bg-white px-6 py-2.5 text-sm font-bold text-ink/85 hover:bg-mint-soft"
+            className="neo-chip rounded-full px-6 py-2.5 text-sm font-bold text-ink/85 hover:text-ink"
           >
             Aur App Submit Karo
           </button>
@@ -352,7 +352,7 @@ export default function ReleasePage() {
         </div>
       ) : null}
 
-      <form onSubmit={submit} className="glass mt-5 space-y-4 rounded-3xl p-5">
+      <form onSubmit={submit} className="glass mt-5 space-y-4 rounded-[2rem] p-5">
         <div>
           <label htmlFor="rel-name" className="text-sm font-semibold text-ink/75">App ka naam *</label>
           <input id="rel-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Meri App" required />
@@ -395,11 +395,11 @@ export default function ReleasePage() {
             type="file"
             accept=".apk,application/vnd.android.package-archive"
             required
-            className="mt-1 block w-full cursor-pointer rounded-xl border border-dashed border-leaf/40 bg-leaf/5 px-3 py-3 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-leaf file:px-4 file:py-2 file:text-sm file:font-bold file:text-white"
+            className="mt-1 block w-full cursor-pointer rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-3 py-3 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-bold file:text-white"
             onChange={(e) => setApk(e.target.files?.[0] ?? null)}
           />
           {apk ? (
-            <p className="mt-1 text-xs text-leaf/80">
+            <p className="mt-1 text-xs text-primary/80">
               {apk.name} — {(apk.size / (1024 * 1024)).toFixed(1)} MB
             </p>
           ) : (
@@ -416,10 +416,10 @@ export default function ReleasePage() {
             id="rel-icon"
             type="file"
             accept="image/*"
-            className="mt-1 block w-full cursor-pointer rounded-xl border border-dashed border-line bg-white px-3 py-3 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-mint-soft file:px-4 file:py-2 file:text-sm file:font-bold file:text-ink"
+            className="mt-1 block w-full cursor-pointer rounded-[1.25rem] border border-dashed border-lavender-soft bg-lavender/50 px-3 py-3 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-bold file:text-white"
             onChange={(e) => setIcon(e.target.files?.[0] ?? null)}
           />
-          {icon ? <p className="mt-1 text-xs text-leaf/80">{icon.name}</p> : null}
+          {icon ? <p className="mt-1 text-xs text-primary/80">{icon.name}</p> : null}
         </div>
 
         <div>
@@ -435,13 +435,13 @@ export default function ReleasePage() {
               <div key={i}>
                 <label
                   htmlFor={`rel-shot-${i + 1}`}
-                  className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-leaf/40 bg-leaf/5 px-2 text-center"
+                  className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-primary/40 bg-primary/5 px-2 text-center"
                 >
                   {shot ? (
                     <ShotPreview file={shot} index={i} />
                   ) : (
                     <>
-                      <span className="text-xl font-black text-leaf">+</span>
+                      <span className="text-xl font-black text-primary">+</span>
                       <span className="mt-1 text-[11px] font-semibold text-ink/60">
                         Screenshot {i + 1}
                       </span>
@@ -469,7 +469,7 @@ export default function ReleasePage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-white/[0.03] p-4">
+        <div className="neo-inset rounded-[1.75rem] p-4">
           <p className="text-sm font-bold text-ink">
             Proof — sirf ye do cheezein
           </p>
@@ -492,7 +492,7 @@ export default function ReleasePage() {
         <button
           type="submit"
           disabled={busy}
-          className="btn-install w-full rounded-full bg-leaf px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+          className="btn-install w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
         >
           {busy ? (progress ?? "Submit ho rahi hai…") : "App Submit Karo"}
         </button>
