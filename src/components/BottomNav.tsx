@@ -7,6 +7,7 @@ const NAV = [
   { href: "/", label: "Store", icon: "store" },
   { href: "/release", label: "Release", icon: "upload" },
   { href: "/account", label: "Account", icon: "user" },
+  { href: "/search", label: "Search", icon: "search" },
   { href: "/admin", label: "Admin", icon: "shield" },
 ] as const;
 
@@ -50,6 +51,14 @@ function NavIcon({ name }: { name: IconName }) {
       </svg>
     );
   }
+  if (name === "search") {
+    return (
+      <svg {...common}>
+        <circle cx="11" cy="11" r="7" />
+        <path d="M21 21l-4.3-4.3" />
+      </svg>
+    );
+  }
   return (
     <svg {...common}>
       <path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z" />
@@ -87,7 +96,7 @@ export function TopNav() {
 /**
  * Mobile bottom bar — halki soft floating bar, beech mein utha hua
  * gol Store button (reference design jesa). Release/Account left,
- * Admin right (wide slot) taake Store bilkul center mein rahe.
+ * Search/Admin right — paanch barabar slots, Store bilkul center mein.
  */
 export function BottomNav() {
   const pathname = usePathname();
@@ -96,16 +105,16 @@ export function BottomNav() {
   const side = NAV.filter((item) => item.href !== "/");
   const store = NAV[0];
 
-  const sideLink = (item: (typeof NAV)[number], wide = false) => {
+  const sideLink = (item: (typeof NAV)[number]) => {
     const active = isActive(item.href);
     return (
       <Link
         key={item.href}
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={`flex flex-col items-center gap-0.5 text-[11px] font-semibold transition ${
-          wide ? "col-span-2" : ""
-        } ${active ? "text-primary" : "text-ink/50 hover:text-ink"}`}
+        className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold transition ${
+          active ? "text-primary" : "text-ink/50 hover:text-ink"
+        }`}
       >
         <span
           aria-hidden
@@ -148,7 +157,8 @@ export function BottomNav() {
           </span>
           {store.label}
         </Link>
-        {sideLink(side[2], true)}
+        {sideLink(side[2])}
+        {sideLink(side[3])}
       </div>
     </nav>
   );

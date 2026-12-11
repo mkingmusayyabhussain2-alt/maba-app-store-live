@@ -846,7 +846,7 @@ export default function FdroidSection() {
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {trending.map((app, i) => (
-              <div key={app.package} className="w-40 shrink-0 sm:w-44">
+              <div key={app.package} className="w-24 shrink-0 sm:w-28">
                 <FdroidTile app={app} index={i} />
               </div>
             ))}
@@ -862,7 +862,7 @@ export default function FdroidSection() {
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {newApps.map((app, i) => (
-              <div key={app.package} className="w-40 shrink-0 sm:w-44">
+              <div key={app.package} className="w-24 shrink-0 sm:w-28">
                 <FdroidTile app={app} index={i} />
               </div>
             ))}
@@ -881,7 +881,7 @@ export default function FdroidSection() {
           </p>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {editorsChoice.map((app, i) => (
-              <div key={app.package} className="w-40 shrink-0 sm:w-44">
+              <div key={app.package} className="w-24 shrink-0 sm:w-28">
                 <FdroidTile app={app} index={i} />
               </div>
             ))}
@@ -898,7 +898,7 @@ export default function FdroidSection() {
               </h2>
               <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
                 {c.apps.map((app, i) => (
-                  <div key={app.package} className="w-40 shrink-0 sm:w-44">
+                  <div key={app.package} className="w-24 shrink-0 sm:w-28">
                     <FdroidTile app={app} index={i} />
                   </div>
                 ))}
@@ -915,7 +915,7 @@ export default function FdroidSection() {
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {recentApps.map((app, i) => (
-              <div key={app.package} className="w-40 shrink-0 sm:w-44">
+              <div key={app.package} className="w-24 shrink-0 sm:w-28">
                 <FdroidTile app={app} index={i} />
               </div>
             ))}
@@ -1132,7 +1132,7 @@ export default function FdroidSection() {
           <ErrorBox message={error} onRetry={() => void load()} />
         </div>
       ) : apps.length === 0 ? (
-        <p className="glass mt-4 rounded-[2rem] px-4 py-5 text-center text-sm text-ink/55">
+        <p className="mt-4 px-4 py-10 text-center text-sm text-ink/55">
           {wishlistMode
             ? "Wishlist khaali hai — kisi app par dil wale button se save karo."
             : downloadsMode
@@ -1142,7 +1142,7 @@ export default function FdroidSection() {
       ) : (
         <>
           {viewMode === "list" ? (
-            <div className="mt-4 flex flex-col gap-2">
+            <div className="mt-2 flex flex-col">
               {apps.map((app, i) => (
                 <FdroidTile
                   key={app.package}
@@ -1153,7 +1153,7 @@ export default function FdroidSection() {
               ))}
             </div>
           ) : (
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
               {apps.map((app, i) => (
                 <FdroidTile key={app.package} app={app} index={i} />
               ))}

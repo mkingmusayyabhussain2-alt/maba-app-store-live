@@ -45,22 +45,21 @@ export default function AppTile({
   return (
     <Link
       href={`/apps/${app.id}`}
-      className="tile glass animate-fade-up flex flex-col items-center rounded-[2rem] p-4 text-center"
+      className="animate-fade-up flex flex-col items-center px-1 py-2 text-center"
       style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
     >
-      <AppIcon app={app} />
-      <p className="mt-3 w-full truncate text-sm font-bold text-ink">
+      <span className="neo-icon flex items-center justify-center rounded-full p-2">
+        <AppIcon app={app} />
+      </span>
+      <p className="mt-2.5 w-full truncate text-[13px] font-extrabold leading-tight text-ink">
         {app.name}
       </p>
-      <p className="mt-0.5 w-full truncate text-xs text-ink/55">
+      <p className="mt-0.5 w-full truncate text-[11px] text-ink/55">
         {app.developer}
       </p>
       <p className="mt-1 text-[11px] text-ink/45">
         {formatDownloads(app.downloads)} downloads
       </p>
-      <span className="btn-install mt-3 inline-flex w-full items-center justify-center rounded-full bg-primary px-3 py-2 text-sm font-bold text-white">
-        Install
-      </span>
     </Link>
   );
 }
