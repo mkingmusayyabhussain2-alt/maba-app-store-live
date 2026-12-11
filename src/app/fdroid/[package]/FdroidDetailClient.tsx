@@ -363,6 +363,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
             fileName={app.apk}
             label="Install karo"
             expectedSize={app.size}
+            trackPackage={app.package}
             onInstallStart={() => pushDownloadHistory(app.package, app.name)}
             onStateChange={setDownloadState}
             className="min-w-0 flex-1"
