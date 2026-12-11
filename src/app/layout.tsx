@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import { BottomNav, TopNav } from "@/components/BottomNav";
 import { TextSizeInit } from "@/components/TextSizeControl";
+import { Snowfall, SnowflakeIcon } from "@/components/Snowfall";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <TextSizeInit />
+        <Snowfall />
         {/* Dark indigo-navy top section — neeche smooth wave se halki
             lavender surface mein milta hai. Homepage par search + hero
             card isi dark hisse mein aate hain (FdroidSection). */}
@@ -42,6 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             aria-hidden
             className="pointer-events-none absolute -left-20 top-0 h-44 w-44 rounded-full bg-primary/40 blur-3xl"
           />
+          <SnowflakeIcon className="pointer-events-none absolute right-[18%] top-4 h-5 w-5 text-sky-200/40" />
+          <SnowflakeIcon className="pointer-events-none absolute left-[42%] top-10 h-3.5 w-3.5 text-sky-200/30" />
+          <SnowflakeIcon className="pointer-events-none absolute right-[6%] top-14 h-4 w-4 text-sky-200/25" />
           <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-20 pt-5">
             <Link href="/" className="flex min-w-0 items-center gap-3">
               <img
@@ -53,8 +58,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span className="block truncate text-lg font-extrabold tracking-tight text-white">
                   MABA <span className="text-violet-soft">App Store</span>
                 </span>
-                <span className="block truncate text-[11px] text-white/60">
-                  Apni apps, apni store
+                <span className="flex items-center gap-1.5 text-[11px] text-white/60">
+                  <span className="truncate">Apni apps, apni store</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-300/15 px-2 py-0.5 text-[10px] font-bold text-sky-200 ring-1 ring-sky-200/30">
+                    <SnowflakeIcon className="h-3 w-3" />
+                    Winter
+                  </span>
                 </span>
               </span>
             </Link>
