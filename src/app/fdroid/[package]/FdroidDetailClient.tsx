@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import InstallButton from "@/components/InstallButton";
+import InstallButton, { type InstallState } from "@/components/InstallButton";
 import FdroidTile from "@/components/FdroidTile";
 import WishlistButton from "@/components/WishlistButton";
 import AppBadges from "@/components/AppBadges";
@@ -10,7 +10,7 @@ import { ErrorBox, Spinner } from "@/components/ui";
 import { apiJson, formatDate, formatSize, initialsOf } from "@/components/types";
 import { permissionLabel } from "@/lib/permissions";
 import { pushDownloadHistory, pushRecentlyViewed } from "@/lib/local-store";
-import type { FdroidApp } from "@/components/FdroidSection";
+import type { FdroidApp, FdroidVersion } from "@/components/FdroidSection";
 
 /** Share button — gol safed icon button; Web Share API ho to wahi, warna link copy karo. */
 function ShareButton({ app }: { app: FdroidApp }) {
@@ -95,6 +95,11 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
   const [similar, setSimilar] = useState<FdroidApp[]>([]);
   /** Version selector — chuni hui version ki details dikhata hai. */
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
+  /** Download ki haalat — icon ke gird Play Store jesa ring dikhane ke liye. */
+  const [downloadState, setDownloadState] = useState<InstallState>({
+    status: "idle",
+    progress: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -179,11 +184,34 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
     );
   }
 
+  // Versions ek hi label ke saath kai dafa aa sakti hain (ABI variants,
+  // masalan v2.25.3 teen dafa) — har label ki sab se nayi (sab se bara
+  // versionCode) rakho, baaki hata do. Ek hi label bache to selector
+  // aur history dono chhupa do.
+  const uniqueVersions: FdroidVersion[] = (() => {
+    if (!app.versions) return [];
+    const byLabel = new Map<string, FdroidVersion>();
+    for (const v of app.versions) {
+      const current = byLabel.get(v.version);
+      if (!current || v.versionCode > current.versionCode) {
+        byLabel.set(v.version, v);
+      }
+    }
+    return [...byLabel.values()].sort(
+      (a, b) => b.versionCode - a.versionCode,
+    );
+  })();
+
   // Chuni hui version (default: latest) — selector ke neeche details.
   const selectedVersionInfo =
-    app.versions?.find((v) => v.versionCode === selectedVersion) ??
-    app.versions?.[0] ??
+    uniqueVersions.find((v) => v.versionCode === selectedVersion) ??
+    uniqueVersions[0] ??
     null;
+
+  const downloading = downloadState.status === "downloading";
+  const ringPct = downloadState.progress;
+  const RING_R = 46;
+  const RING_C = 2 * Math.PI * RING_R;
 
   return (
     <div className="animate-fade-up">
@@ -210,23 +238,66 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       </div>
 
       <div className="glass glow-green mt-4 rounded-[2rem] p-5 sm:p-6">
-        {/* Bara icon — screenshot ki shoe photo jesa mint panel */}
-        <div className="flex items-center justify-center rounded-[1.75rem] bg-mint px-4 py-6">
-          {app.icon ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={app.icon}
-              alt={`${app.name} ka icon`}
-              className="h-32 w-32 rounded-[1.5rem] object-cover shadow-lg ring-1 ring-line"
-            />
-          ) : (
-            <div
-              className="flex h-32 w-32 items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-leaf to-leaf-deep text-5xl font-extrabold text-white shadow-lg ring-1 ring-line"
-              aria-hidden
-            >
-              {initialsOf(app.name)}
-            </div>
-          )}
+        {/* Bara icon — screenshot ki shoe photo jesa mint panel.
+            Download ke waqt icon chhota ho kar Play Store jesa gol
+            progress ring us ke gird asli % dikhata hai. */}
+        <div className="flex items-center justify-center rounded-[1.75rem] bg-mint px-4 py-4">
+          <div className="relative flex h-36 w-36 items-center justify-center">
+            {app.icon ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={app.icon}
+                alt={`${app.name} ka icon`}
+                className={`rounded-[1.5rem] object-cover shadow-lg ring-1 ring-line transition-all duration-300 ${
+                  downloading ? "h-24 w-24" : "h-32 w-32"
+                }`}
+              />
+            ) : (
+              <div
+                className={`flex items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-leaf to-leaf-deep font-extrabold text-white shadow-lg ring-1 ring-line transition-all duration-300 ${
+                  downloading ? "h-24 w-24 text-4xl" : "h-32 w-32 text-5xl"
+                }`}
+                aria-hidden
+              >
+                {initialsOf(app.name)}
+              </div>
+            )}
+            {downloading ? (
+              <svg
+                className="absolute inset-0 h-full w-full -rotate-90"
+                viewBox="0 0 100 100"
+                aria-hidden
+              >
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={RING_R}
+                  fill="none"
+                  strokeWidth="5"
+                  className="stroke-leaf/25"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={RING_R}
+                  fill="none"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  className={
+                    ringPct === null
+                      ? "animate-spin stroke-leaf [transform-origin:center]"
+                      : "stroke-leaf transition-[stroke-dashoffset] duration-200"
+                  }
+                  strokeDasharray={RING_C}
+                  strokeDashoffset={
+                    ringPct === null
+                      ? RING_C * 0.75
+                      : RING_C * (1 - ringPct / 100)
+                  }
+                />
+              </svg>
+            ) : null}
+          </div>
         </div>
 
         <h1 className="mt-4 text-2xl font-black text-ink sm:text-3xl">
@@ -244,11 +315,11 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         <AppBadges align="left" />
 
         {/* Version chuno — size selector jesi pills (asli versions) */}
-        {app.versions && app.versions.length > 1 ? (
+        {uniqueVersions.length > 1 ? (
           <div className="mt-5">
             <p className="text-sm font-bold text-ink">Version chuno</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {app.versions.map((v) => {
+              {uniqueVersions.map((v) => {
                 const active =
                   selectedVersionInfo?.versionCode === v.versionCode;
                 return (
@@ -293,6 +364,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
             label="Install karo"
             expectedSize={app.size}
             onInstallStart={() => pushDownloadHistory(app.package, app.name)}
+            onStateChange={setDownloadState}
             className="min-w-0 flex-1"
           />
         </div>
@@ -424,13 +496,13 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         </div>
       ) : null}
 
-      {app.versions && app.versions.length > 1 ? (
+      {uniqueVersions.length > 1 ? (
         <div className="glass mt-4 rounded-3xl p-5">
           <h2 className="text-base font-extrabold text-ink">
             Version history
           </h2>
           <ul className="mt-3 space-y-2">
-            {app.versions.map((v, i) => (
+            {uniqueVersions.map((v, i) => (
               <li
                 key={v.versionCode}
                 className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-sm ring-1 ring-line"
