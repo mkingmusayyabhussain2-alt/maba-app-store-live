@@ -158,7 +158,7 @@ export default function SearchPage() {
                 e.preventDefault();
                 setDebouncedSearch(search.trim());
               }}
-              className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-1 ring-white/40"
+              className="snow-cap flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-2 ring-sky-200/70"
             >
               <svg
                 aria-hidden
@@ -290,6 +290,7 @@ export default function SearchPage() {
             d="M0,80 L0,46 C240,78 480,8 720,26 C960,44 1200,76 1440,38 L1440,80 Z"
             fill="#e9ebf7"
           />
+          <path d="M0,52 C240,84 480,14 720,32 C960,50 1200,82 1440,44 L1440,30 C1200,68 960,36 720,18 C480,0 240,70 0,38 Z" fill="rgba(255,255,255,0.96)" />
         </svg>
       </div>
 
