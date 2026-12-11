@@ -375,7 +375,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-4 divide-x divide-line border-y border-line py-4">
+      <div className="frost-frame mt-6 grid grid-cols-4 divide-x divide-sky-200 border-y-2 py-4">
         <div className="px-2 text-center">
           <p className="text-base font-extrabold tracking-tight text-ink">
             {app.version}
@@ -410,7 +410,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {app.screenshots && app.screenshots.length > 0 ? (
         <div className="mt-8 px-1">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Screenshots
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -421,7 +421,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Screenshot ${i + 1} bari mein dekho`}
-                className="shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-1 ring-white"
+                className="frost-frame shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-2 ring-sky-200"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -437,7 +437,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       ) : null}
 
       <div className="mt-8 px-1">
-        <h2 className="text-base font-extrabold tracking-tight text-ink">
+        <h2 className="snow-heading text-base font-extrabold tracking-tight">
           App ke baare mein
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
@@ -478,7 +478,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {app.permissions && app.permissions.length > 0 ? (
         <div className="mt-8 px-1">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Permissions
           </h2>
           <p className="mt-1 text-xs text-ink/50">
@@ -499,7 +499,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {uniqueVersions.length > 1 ? (
         <div className="mt-8 px-1">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Version history
           </h2>
           <ul className="mt-3 space-y-2">
@@ -530,7 +530,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {similar.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Is jaisi aur apps
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
