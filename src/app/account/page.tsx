@@ -30,8 +30,8 @@ function StepDots({ step }: { step: Step }) {
           key={n}
           className={`h-2 flex-1 rounded-full transition ${
             n <= step
-              ? "bg-leaf shadow-[0_0_10px_rgba(11,107,63,0.35)]"
-              : "bg-white"
+              ? "bg-gradient-to-r from-violet to-primary shadow-[0_2px_8px_rgba(47,47,126,0.35)]"
+              : "bg-lavender-soft"
           }`}
         />
       ))}
@@ -542,7 +542,7 @@ export default function AccountPage() {
   // ---- Banned email ----
   if (bannedEmail) {
     return (
-      <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-red-200 bg-red-50 p-6 text-center">
+      <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] border-red-200 bg-red-50 p-6 text-center">
         <div
           aria-hidden
           className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600"
@@ -567,7 +567,7 @@ export default function AccountPage() {
         </p>
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par jao
         </Link>
@@ -578,7 +578,7 @@ export default function AccountPage() {
   // ---- Account review mein hai (naya account, abhi approve nahi hua) ----
   if (pendingNotice) {
     return (
-      <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-amber-200 bg-amber-50 p-6 text-center">
+      <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] border-amber-200 bg-amber-50 p-6 text-center">
         <div
           aria-hidden
           className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600"
@@ -606,7 +606,7 @@ export default function AccountPage() {
         </p>
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par jao
         </Link>
@@ -631,7 +631,7 @@ export default function AccountPage() {
   if (account && account.name && account.status && account.status !== "approved") {
     const rejected = account.status === "rejected";
     return (
-      <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-amber-200 bg-amber-50 p-6 text-center">
+      <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] border-amber-200 bg-amber-50 p-6 text-center">
         <div
           aria-hidden
           className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
@@ -676,13 +676,13 @@ export default function AccountPage() {
             : "Store ka owner 1 din ke andar aap ka account approve karega. Approve hote hi aap login kar sakenge."}
         </p>
         {rejected && account.review_note ? (
-          <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm text-amber-700/80">
+          <p className="mt-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-amber-700/80">
             Wajah: {account.review_note}
           </p>
         ) : null}
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par jao
         </Link>
@@ -696,22 +696,22 @@ export default function AccountPage() {
       <div className="animate-fade-up mx-auto max-w-lg space-y-4">
         <h1 className="text-xl font-extrabold text-ink">Mera Account</h1>
         {info ? (
-          <p className="glass animate-pop-in rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
+          <p className="glass animate-pop-in rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
             {info}
           </p>
         ) : null}
         {error ? <ErrorBox message={error} /> : null}
 
-        <div className="glass glow-green rounded-3xl p-6 text-center">
+        <div className="glass glow-soft rounded-[2rem] p-6 text-center">
           {account.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={account.avatar_url}
               alt="Profile photo"
-              className="mx-auto h-24 w-24 rounded-full object-cover ring-4 ring-leaf shadow-[0_0_28px_rgba(11,107,63,0.25)]"
+              className="mx-auto h-24 w-24 rounded-full object-cover ring-4 ring-primary shadow-[0_0_28px_rgba(47,47,126,0.25)]"
             />
           ) : (
-            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-leaf to-leaf-deep text-3xl font-black text-white ring-4 ring-leaf shadow-[0_0_28px_rgba(11,107,63,0.25)]">
+            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-primary to-navy-deep text-3xl font-black text-white ring-4 ring-primary shadow-[0_0_28px_rgba(47,47,126,0.25)]">
               {initialsOf(account.name, account.email)}
             </div>
           )}
@@ -737,7 +737,7 @@ export default function AccountPage() {
               type="button"
               disabled={photoBusy}
               onClick={() => fileRef.current?.click()}
-              className="btn-install rounded-full bg-leaf px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+              className="btn-install rounded-full bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
             >
               {photoBusy
                 ? "Upload ho rahi hai…"
@@ -750,7 +750,7 @@ export default function AccountPage() {
                 type="button"
                 disabled={photoBusy}
                 onClick={() => void removePhoto()}
-                className="rounded-full bg-white px-4 py-2 text-sm font-bold text-ink/85 hover:bg-mint-soft disabled:opacity-50"
+                className="neo-chip rounded-full px-4 py-2 text-sm font-bold text-ink/85 hover:text-ink disabled:opacity-50"
               >
                 Photo Hatao
               </button>
@@ -759,8 +759,8 @@ export default function AccountPage() {
         </div>
 
         {editing ? (
-          <form onSubmit={updateProfile} className="glass rounded-3xl p-5">
-            <h3 className="text-base font-extrabold text-ink">
+          <form onSubmit={updateProfile} className="glass rounded-[2rem] p-5">
+            <h3 className="text-base font-extrabold tracking-tight text-ink">
               Details edit karo
             </h3>
             <div className="mt-4 space-y-3">
@@ -790,16 +790,16 @@ export default function AccountPage() {
               </div>
             </div>
             <div className="mt-4 flex gap-2">
-              <button type="submit" disabled={busy} className="btn-install flex-1 rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+              <button type="submit" disabled={busy} className="btn-install flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
                 {busy ? "Save ho raha hai…" : "Save karo"}
               </button>
-              <button type="button" onClick={() => setEditing(false)} className="rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink/85 hover:bg-mint-soft">
+              <button type="button" onClick={() => setEditing(false)} className="neo-chip rounded-full px-4 py-2.5 text-sm font-bold text-ink/85 hover:text-ink">
                 Cancel
               </button>
             </div>
           </form>
         ) : (
-          <div className="glass rounded-3xl p-5">
+          <div className="glass rounded-[2rem] p-5">
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-ink/50">Naam</dt><dd className="font-semibold text-ink">{account.name}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-ink/50">Email</dt><dd className="break-all font-semibold text-ink">{account.email}</dd></div>
@@ -813,7 +813,7 @@ export default function AccountPage() {
                 setEditing(true);
                 setError(null);
               }}
-              className="btn-install mt-5 w-full rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white"
+              className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white"
             >
               Details Edit Karo
             </button>
@@ -824,8 +824,8 @@ export default function AccountPage() {
         <MyAppsSection email={account.email} />
 
         {/* Username / password — dobara Gmail code ke baghair login ke liye */}
-        <div className="glass rounded-3xl p-5">
-          <h3 className="text-base font-extrabold text-ink">
+        <div className="glass rounded-[2rem] p-5">
+          <h3 className="text-base font-extrabold tracking-tight text-ink">
             Login Details
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-ink/60">
@@ -895,14 +895,14 @@ export default function AccountPage() {
             </div>
             {credErr ? <ErrorBox message={credErr} /> : null}
             {credMsg ? (
-              <p className="glass animate-pop-in rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
+              <p className="glass animate-pop-in rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
                 {credMsg}
               </p>
             ) : null}
             <button
               type="submit"
               disabled={credBusy}
-              className="btn-install w-full rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+              className="btn-install w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
             >
               {credBusy ? "Save ho raha hai…" : "Username / Password Save Karo"}
             </button>
@@ -910,8 +910,8 @@ export default function AccountPage() {
         </div>
 
         {/* Settings — text size (is phone/browser mein save hota hai) */}
-        <div className="glass rounded-3xl p-5">
-          <h3 className="text-base font-extrabold text-ink">
+        <div className="glass rounded-[2rem] p-5">
+          <h3 className="text-base font-extrabold tracking-tight text-ink">
             Settings
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-ink/60">
@@ -923,7 +923,7 @@ export default function AccountPage() {
         </div>
 
         {/* Permanent log out */}
-        <div className="glass rounded-3xl border-red-200 bg-red-50 p-5">
+        <div className="glass rounded-[2rem] border-red-200 bg-red-50 p-5">
           <h3 className="text-base font-extrabold text-red-600">
             Permanent Log Out
           </h3>
@@ -933,7 +933,7 @@ export default function AccountPage() {
             karo — ye wapas nahi hoga.
           </p>
           {logoutDone ? (
-            <p className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            <p className="mt-3 rounded-3xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
               Account hamesha ke liye band kar diya gaya.
             </p>
           ) : (
@@ -998,7 +998,7 @@ export default function AccountPage() {
         </p>
 
         {info ? (
-          <p className="glass animate-pop-in mt-4 rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
+          <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
             {info}
           </p>
         ) : null}
@@ -1008,7 +1008,7 @@ export default function AccountPage() {
           </div>
         ) : null}
 
-        <form onSubmit={loginWithPassword} className="glass mt-4 rounded-3xl p-5">
+        <form onSubmit={loginWithPassword} className="glass mt-4 rounded-[2rem] p-5">
           <div>
             <label htmlFor="login-id" className="text-sm font-semibold text-ink/75">Username ya Email</label>
             <input
@@ -1037,7 +1037,7 @@ export default function AccountPage() {
           <button
             type="submit"
             disabled={busy || !loginId.trim() || !loginPassword}
-            className="btn-install mt-5 w-full rounded-full bg-leaf px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+            className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy ? "Check ho raha hai…" : "Login Karo"}
           </button>
@@ -1050,7 +1050,7 @@ export default function AccountPage() {
               setInfo(null);
               setLoginMode("forgot");
             }}
-            className="mt-3 w-full text-sm font-semibold text-leaf/80 hover:text-leaf"
+            className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
           >
             Password bhool gaye?
           </button>
@@ -1062,7 +1062,7 @@ export default function AccountPage() {
               setInfo(null);
               setLoginMode("code");
             }}
-            className="mt-1 w-full text-sm font-semibold text-leaf/80 hover:text-leaf"
+            className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary"
           >
             Code se login karo →
           </button>
@@ -1087,7 +1087,7 @@ export default function AccountPage() {
         </p>
 
         {info ? (
-          <p className="glass animate-pop-in mt-4 rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
+          <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
             {info}
           </p>
         ) : null}
@@ -1098,7 +1098,7 @@ export default function AccountPage() {
         ) : null}
 
         {forgotStep === 1 ? (
-          <form onSubmit={forgotPassword} className="glass mt-4 rounded-3xl p-5">
+          <form onSubmit={forgotPassword} className="glass mt-4 rounded-[2rem] p-5">
             <label htmlFor="forgot-email" className="block text-sm font-semibold text-ink/75">
               Email
             </label>
@@ -1115,7 +1115,7 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={busy || !forgotEmail.trim()}
-              className="btn-install mt-4 w-full rounded-full bg-leaf px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+              className="btn-install mt-4 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
               {busy ? "Bhej rahe hain…" : "Code Bhejo"}
             </button>
@@ -1126,15 +1126,15 @@ export default function AccountPage() {
                 setInfo(null);
                 setLoginMode("password");
               }}
-              className="mt-3 w-full text-sm font-semibold text-leaf/80 hover:text-leaf"
+              className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
             >
               ← Wapas login karo
             </button>
           </form>
         ) : (
-          <form onSubmit={resetPassword} className="glass mt-4 rounded-3xl p-5">
+          <form onSubmit={resetPassword} className="glass mt-4 rounded-[2rem] p-5">
             <p className="text-sm text-ink/60">
-              Code <strong className="text-leaf">{forgotEmail}</strong> par
+              Code <strong className="text-primary">{forgotEmail}</strong> par
               bhej diya gaya hai — apna inbox (aur spam folder bhi) check karo.
             </p>
             <label htmlFor="forgot-code" className="mt-4 block text-sm font-semibold text-ink/75">
@@ -1184,7 +1184,7 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={busy || forgotCode.length !== 6 || newPassword.length < 6}
-              className="btn-install mt-5 w-full rounded-full bg-leaf px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+              className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
               {busy ? "Save ho raha hai…" : "Naya Password Save Karo"}
             </button>
@@ -1192,7 +1192,7 @@ export default function AccountPage() {
               type="button"
               disabled={busy}
               onClick={() => void forgotPassword()}
-              className="mt-3 w-full text-sm font-semibold text-leaf/80 hover:text-leaf disabled:opacity-50"
+              className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary disabled:opacity-50"
             >
               Code dobara bhejo
             </button>
@@ -1203,7 +1203,7 @@ export default function AccountPage() {
                 setError(null);
                 setInfo(null);
               }}
-              className="mt-1 w-full text-sm font-semibold text-leaf/80 hover:text-leaf"
+              className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary"
             >
               ← Email badlo
             </button>
@@ -1232,7 +1232,7 @@ export default function AccountPage() {
       </div>
 
       {info ? (
-        <p className="glass animate-pop-in mt-4 rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
+        <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
           {info}
         </p>
       ) : null}
@@ -1243,8 +1243,8 @@ export default function AccountPage() {
       ) : null}
 
       {effectiveStep === 1 && (
-        <form onSubmit={requestCode} className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-ink">
+        <form onSubmit={requestCode} className="glass mt-4 rounded-[2rem] p-5">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Step 1 — Apni email likho
           </h2>
           <label htmlFor="acc-email" className="mt-4 block text-sm font-semibold text-ink/75">
@@ -1267,7 +1267,7 @@ export default function AccountPage() {
           <button
             type="submit"
             disabled={busy || !email.trim()}
-            className="btn-install mt-4 w-full rounded-full bg-leaf px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+            className="btn-install mt-4 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy ? "Bhej rahe hain…" : "Code Bhejo"}
           </button>
@@ -1278,7 +1278,7 @@ export default function AccountPage() {
               setInfo(null);
               setLoginMode("password");
             }}
-            className="mt-3 w-full text-sm font-semibold text-leaf/80 hover:text-leaf"
+            className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
           >
             ← Username/password se login karo
           </button>
@@ -1286,12 +1286,12 @@ export default function AccountPage() {
       )}
 
       {effectiveStep === 2 && (
-        <form onSubmit={verifyCode} className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-ink">
+        <form onSubmit={verifyCode} className="glass mt-4 rounded-[2rem] p-5">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Step 2 — Code likho
           </h2>
           <p className="mt-1 text-sm text-ink/60">
-            Code <strong className="text-leaf">{email}</strong> par bhej
+            Code <strong className="text-primary">{email}</strong> par bhej
             diya gaya hai — apna inbox (aur spam folder bhi) check karo.
           </p>
           <label htmlFor="acc-code" className="mt-4 block text-sm font-semibold text-ink/75">
@@ -1313,7 +1313,7 @@ export default function AccountPage() {
           <button
             type="submit"
             disabled={busy || code.length !== 6}
-            className="btn-install mt-4 w-full rounded-full bg-leaf px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+            className="btn-install mt-4 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy ? "Check ho raha hai…" : "Verify Karo"}
           </button>
@@ -1324,7 +1324,7 @@ export default function AccountPage() {
               setError(null);
               setInfo(null);
             }}
-            className="mt-3 w-full text-sm font-semibold text-leaf/80 hover:text-leaf"
+            className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
           >
             ← Email badlo
           </button>
@@ -1332,7 +1332,7 @@ export default function AccountPage() {
             type="button"
             disabled={busy}
             onClick={() => void requestCode()}
-            className="mt-1 w-full text-sm font-semibold text-leaf/80 hover:text-leaf disabled:opacity-50"
+            className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary disabled:opacity-50"
           >
             Code dobara bhejo
           </button>
@@ -1340,8 +1340,8 @@ export default function AccountPage() {
       )}
 
       {effectiveStep === 3 && (
-        <form onSubmit={completeProfile} className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-ink">
+        <form onSubmit={completeProfile} className="glass mt-4 rounded-[2rem] p-5">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Step 3 — Apni details bharo
           </h2>
           <div className="mt-4 space-y-3">
@@ -1377,7 +1377,7 @@ export default function AccountPage() {
           <button
             type="submit"
             disabled={busy}
-            className="btn-install mt-5 w-full rounded-full bg-leaf px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+            className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy ? "Save ho raha hai…" : "Account Poora Karo"}
           </button>
@@ -1470,7 +1470,7 @@ function BanAppealBox({
   const banOver = !banned && status !== null;
 
   return (
-    <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl border-red-200 bg-red-50 p-6 text-center">
+    <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] border-red-200 bg-red-50 p-6 text-center">
       <div
         aria-hidden
         className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600"
@@ -1497,7 +1497,7 @@ function BanAppealBox({
             : "Aap ka account permanently ban hai. Is account se ab login, download ya release nahi ho sakta."}
       </p>
       {note ? (
-        <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm text-red-700/80">
+        <p className="mt-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-red-700/80">
           Wajah: {note}
         </p>
       ) : null}
@@ -1508,7 +1508,7 @@ function BanAppealBox({
         </div>
       ) : null}
       {info ? (
-        <p className="glass animate-pop-in mt-4 rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-left text-sm text-leaf">
+        <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-left text-sm text-primary">
           {info}
         </p>
       ) : null}
@@ -1525,12 +1525,12 @@ function BanAppealBox({
             if (onBack) onBack();
             else window.location.reload();
           }}
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Dobara Login Karo
         </Link>
       ) : appeal?.status === "pending" ? (
-        <div className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-left">
+        <div className="mt-4 rounded-3xl bg-amber-50 px-4 py-3 text-left">
           <p className="text-sm font-bold text-amber-700">
             Aap ki appeal review mein hai
           </p>
@@ -1543,18 +1543,18 @@ function BanAppealBox({
           </p>
         </div>
       ) : appeal?.status === "approved" ? (
-        <div className="mt-4 rounded-2xl bg-leaf/10 px-4 py-3 text-left">
-          <p className="text-sm font-bold text-leaf">
+        <div className="mt-4 rounded-3xl bg-primary/10 px-4 py-3 text-left">
+          <p className="text-sm font-bold text-primary">
             Aap ki appeal approve ho gayi — account unblock ho gaya hai.
           </p>
-          <p className="mt-1 text-sm text-leaf/80">
+          <p className="mt-1 text-sm text-primary/80">
             Ab dobara login kar sakte ho.
           </p>
         </div>
       ) : (
         <form onSubmit={submitAppeal} className="mt-4 text-left">
           {appeal?.status === "rejected" ? (
-            <p className="mb-3 rounded-2xl bg-white px-4 py-3 text-sm text-red-700/80">
+            <p className="mb-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-red-700/80">
               Pehli appeal reject ho gayi thi
               {appeal.decided_note ? ` — ${appeal.decided_note}` : ""}. Nayi
               appeal bhej sakte ho.
@@ -1579,7 +1579,7 @@ function BanAppealBox({
           <button
             type="submit"
             disabled={busy || msg.trim().length < 10}
-            className="btn-install mt-3 w-full rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            className="btn-install mt-3 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy ? "Bhej rahe hain…" : "Appeal Bhejo"}
           </button>
@@ -1597,7 +1597,7 @@ function BanAppealBox({
       ) : (
         <Link
           href="/"
-          className="mt-6 inline-flex rounded-full bg-white px-6 py-2.5 text-sm font-bold text-ink/85 hover:bg-mint-soft"
+          className="mt-6 inline-flex neo-chip rounded-full px-6 py-2.5 text-sm font-bold text-ink/85 hover:text-ink"
         >
           Store par jao
         </Link>
