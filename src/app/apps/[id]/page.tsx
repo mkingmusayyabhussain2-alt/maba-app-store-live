@@ -53,7 +53,7 @@ export default function AppDetailPage({
   if (error) return <ErrorBox message={error} />;
   if (!app) {
     return (
-      <div className="glass animate-pop-in rounded-[2rem] px-6 py-12 text-center">
+      <div className="animate-pop-in px-6 py-16 text-center">
         <p className="text-lg font-bold text-ink">App nahi mili</p>
         <p className="mt-2 text-sm text-ink/60">
           Ye app shayad hata di gayi hai ya link ghalat hai.
@@ -86,9 +86,11 @@ export default function AppDetailPage({
         ← Store par wapas
       </Link>
 
-      <div className="glass glow-soft mt-4 rounded-[2rem] p-5 sm:p-6">
-        <div className="neo-inset flex items-center justify-center rounded-[2rem] px-4 py-6">
-          <AppIcon app={app} size="xl" />
+      <div className="mt-2 px-1">
+        <div className="flex items-center justify-center py-4">
+          <span className="neo-icon flex items-center justify-center rounded-full p-2">
+            <AppIcon app={app} size="xl" />
+          </span>
         </div>
         <h1 className="mt-4 text-2xl font-black tracking-tight text-ink">{app.name}</h1>
         <p className="mt-0.5 text-sm text-ink/60">
@@ -117,7 +119,7 @@ export default function AppDetailPage({
       </div>
 
       {app.screenshots && app.screenshots.length > 0 ? (
-        <div className="glass mt-4 rounded-[2rem] p-5">
+        <div className="mt-8 px-1">
           <h2 className="text-base font-extrabold tracking-tight text-ink">
             Screenshots
           </h2>
@@ -144,16 +146,16 @@ export default function AppDetailPage({
         </div>
       ) : null}
 
-      <div className="mt-4 grid grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-3 divide-x divide-line border-y border-line py-4">
         {stats.slice(0, 3).map((s) => (
-          <div key={s.label} className="glass rounded-[1.75rem] px-3 py-4 text-center">
+          <div key={s.label} className="px-2 text-center">
             <p className="text-base font-extrabold tracking-tight text-ink">{s.value}</p>
             <p className="mt-0.5 text-[11px] text-ink/50">{s.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="glass mt-4 rounded-[2rem] p-5">
+      <div className="mt-8 px-1">
         <h2 className="text-base font-extrabold tracking-tight text-ink">
           App ke baare mein
         </h2>
