@@ -169,7 +169,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
   if (error) return <ErrorBox message={error} />;
   if (!app) {
     return (
-      <div className="glass animate-pop-in rounded-[2rem] px-6 py-12 text-center">
+      <div className="animate-pop-in px-6 py-16 text-center">
         <p className="text-lg font-bold text-ink">App nahi mili</p>
         <p className="mt-2 text-sm text-ink/60">
           Ye app shayad hata di gayi hai ya link ghalat hai.
@@ -237,12 +237,12 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         <ShareButton app={app} />
       </div>
 
-      <div className="glass glow-soft mt-4 rounded-[2rem] p-5 sm:p-6">
+      <div className="mt-2 px-1">
         {/* Bara icon — naram lavender inset panel par gol icon.
             Download ke waqt icon chhota ho kar Play Store jesa gol
             progress ring us ke gird asli % dikhata hai. */}
-        <div className="neo-inset flex items-center justify-center rounded-[2rem] px-4 py-5">
-          <div className="relative flex h-36 w-36 items-center justify-center">
+        <div className="flex items-center justify-center py-4">
+          <div className="neo-icon relative flex h-36 w-36 items-center justify-center rounded-full">
             {app.icon ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -374,20 +374,20 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         </p>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+      <div className="mt-6 grid grid-cols-4 divide-x divide-line border-y border-line py-4">
+        <div className="px-2 text-center">
           <p className="text-base font-extrabold tracking-tight text-ink">
             {app.version}
           </p>
           <p className="mt-0.5 text-[11px] text-ink/50">Version</p>
         </div>
-        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+        <div className="px-2 text-center">
           <p className="text-base font-extrabold tracking-tight text-ink">
             {formatSize(app.size)}
           </p>
           <p className="mt-0.5 text-[11px] text-ink/50">Size</p>
         </div>
-        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+        <div className="px-2 text-center">
           <p className="truncate text-base font-extrabold tracking-tight text-ink">
             {app.lastUpdated
               ? formatDate(new Date(app.lastUpdated).toISOString())
@@ -397,7 +397,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
             Aakhri update
           </p>
         </div>
-        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+        <div className="px-2 text-center">
           <p className="text-base font-extrabold tracking-tight text-ink">
             Free
           </p>
@@ -408,7 +408,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       </div>
 
       {app.screenshots && app.screenshots.length > 0 ? (
-        <div className="glass mt-4 rounded-[2rem] p-5">
+        <div className="mt-8 px-1">
           <h2 className="text-base font-extrabold tracking-tight text-ink">
             Screenshots
           </h2>
@@ -435,7 +435,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         </div>
       ) : null}
 
-      <div className="glass mt-4 rounded-[2rem] p-5">
+      <div className="mt-8 px-1">
         <h2 className="text-base font-extrabold tracking-tight text-ink">
           App ke baare mein
         </h2>
@@ -476,7 +476,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       </div>
 
       {app.permissions && app.permissions.length > 0 ? (
-        <div className="glass mt-4 rounded-[2rem] p-5">
+        <div className="mt-8 px-1">
           <h2 className="text-base font-extrabold tracking-tight text-ink">
             Permissions
           </h2>
@@ -497,7 +497,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       ) : null}
 
       {uniqueVersions.length > 1 ? (
-        <div className="glass mt-4 rounded-[2rem] p-5">
+        <div className="mt-8 px-1">
           <h2 className="text-base font-extrabold tracking-tight text-ink">
             Version history
           </h2>
@@ -505,7 +505,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
             {uniqueVersions.map((v, i) => (
               <li
                 key={v.versionCode}
-                className="neo-inset flex items-center justify-between gap-3 rounded-[1.5rem] px-4 py-2.5 text-sm"
+                className="flex items-center justify-between gap-3 border-b border-line/70 px-1 py-2.5 text-sm last:border-b-0"
               >
                 <span className="font-bold text-ink">
                   v{v.version}
@@ -534,7 +534,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {similar.map((a, i) => (
-              <div key={a.package} className="w-40 shrink-0 sm:w-44">
+              <div key={a.package} className="w-24 shrink-0 sm:w-28">
                 <FdroidTile app={a} index={i} />
               </div>
             ))}
