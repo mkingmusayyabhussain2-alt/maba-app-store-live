@@ -121,7 +121,7 @@ export default function AppDetailPage({
 
       {app.screenshots && app.screenshots.length > 0 ? (
         <div className="mt-8 px-1">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Screenshots
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -132,7 +132,7 @@ export default function AppDetailPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Screenshot ${i + 1} bari mein dekho`}
-                className="shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-1 ring-white"
+                className="frost-frame shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-2 ring-sky-200"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -157,7 +157,7 @@ export default function AppDetailPage({
       </div>
 
       <div className="mt-8 px-1">
-        <h2 className="text-base font-extrabold tracking-tight text-ink">
+        <h2 className="snow-heading text-base font-extrabold tracking-tight">
           App ke baare mein
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
