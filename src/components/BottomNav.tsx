@@ -72,8 +72,8 @@ export function TopNav() {
             aria-current={active ? "page" : undefined}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               active
-                ? "bg-leaf/20 text-leaf shadow-[0_0_16px_rgba(11,107,63,0.18)]"
-                : "text-ink/70 hover:bg-white hover:text-ink"
+                ? "bg-white text-navy shadow-[0_6px_16px_rgba(8,8,32,0.35)]"
+                : "text-white/70 hover:bg-white/10 hover:text-white"
             }`}
           >
             {item.label}
@@ -84,44 +84,71 @@ export function TopNav() {
   );
 }
 
+/**
+ * Mobile bottom bar — halki soft floating bar, beech mein utha hua
+ * gol Store button (reference design jesa). Release/Account left,
+ * Admin right (wide slot) taake Store bilkul center mein rahe.
+ */
 export function BottomNav() {
   const pathname = usePathname();
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const side = NAV.filter((item) => item.href !== "/");
+  const store = NAV[0];
+
+  const sideLink = (item: (typeof NAV)[number], wide = false) => {
+    const active = isActive(item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={`flex flex-col items-center gap-0.5 text-[11px] font-semibold transition ${
+          wide ? "col-span-2" : ""
+        } ${active ? "text-primary" : "text-ink/50 hover:text-ink"}`}
+      >
+        <span
+          aria-hidden
+          className={`flex h-10 w-10 items-center justify-center rounded-full leading-none transition ${
+            active ? "neo-inset text-primary" : "text-ink/50"
+          }`}
+        >
+          <NavIcon name={item.icon} />
+        </span>
+        {item.label}
+      </Link>
+    );
+  };
+
+  const storeActive = isActive(store.href);
   return (
     <nav
-      className="glass-strong fixed inset-x-0 bottom-0 z-50 border-t border-line md:hidden"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 md:hidden"
       aria-label="Bottom navigation"
     >
-      <div className="mx-auto grid max-w-md grid-cols-4">
-        {NAV.map((item) => {
-          const active =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition ${
-                active
-                  ? "text-leaf"
-                  : "text-ink/55 hover:text-ink"
-              }`}
-            >
-              <span
-                aria-hidden
-                className={`flex h-9 w-9 items-center justify-center rounded-full leading-none transition ${
-                  active
-                    ? "bg-leaf text-white shadow-[0_4px_12px_rgba(11,107,63,0.35)]"
-                    : "text-ink/55"
-                }`}
-              >
-                <NavIcon name={item.icon} />
-              </span>
-              {item.label}
-            </Link>
-          );
-        })}
+      <div className="glass-strong mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] px-2 pb-2.5 pt-2">
+        {sideLink(side[0])}
+        {sideLink(side[1])}
+        <Link
+          href={store.href}
+          aria-current={storeActive ? "page" : undefined}
+          className={`flex flex-col items-center gap-1 text-[11px] font-bold transition ${
+            storeActive ? "text-primary" : "text-ink/60 hover:text-ink"
+          }`}
+        >
+          <span
+            aria-hidden
+            className={`-mt-9 flex h-16 w-16 items-center justify-center rounded-full leading-none ring-[6px] ring-[#e9ebf7] transition ${
+              storeActive
+                ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_10px_24px_rgba(47,47,126,0.45)]"
+                : "neo-icon text-primary"
+            }`}
+          >
+            <NavIcon name={store.icon} />
+          </span>
+          {store.label}
+        </Link>
+        {sideLink(side[2], true)}
       </div>
     </nav>
   );

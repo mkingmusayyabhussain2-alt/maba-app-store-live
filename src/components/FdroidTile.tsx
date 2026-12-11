@@ -30,25 +30,25 @@ export default function FdroidTile({
   if (layout === "list") {
     return (
       <div
-        className="tile glass animate-fade-up relative flex items-center gap-3 rounded-3xl p-3"
+        className="tile glass animate-fade-up relative flex items-center gap-3 rounded-[2rem] p-3"
         style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
       >
         <Link
           href={`/fdroid/${encodeURIComponent(app.package)}`}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-mint">
+          <span className="neo-inset flex h-14 w-14 shrink-0 items-center justify-center rounded-full">
             {app.icon ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={app.icon}
                 alt={`${app.name} ka icon`}
                 loading="lazy"
-                className="h-12 w-12 rounded-lg object-cover shadow-sm ring-1 ring-line"
+                className="h-12 w-12 rounded-full object-cover shadow-sm ring-2 ring-white"
               />
             ) : (
               <div
-                className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-leaf to-leaf-deep text-lg font-extrabold text-white shadow-sm ring-1 ring-line"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-violet to-primary text-lg font-extrabold text-white shadow-sm ring-2 ring-white"
                 aria-hidden
               >
                 {initialsOf(app.name)}
@@ -67,7 +67,7 @@ export default function FdroidTile({
             </span>
             <AppBadges align="left" />
           </span>
-          <span className="btn-install inline-flex shrink-0 items-center justify-center rounded-full bg-leaf px-4 py-2 text-sm font-bold text-white">
+          <span className="btn-install inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-white">
             Install
           </span>
         </Link>
@@ -83,26 +83,26 @@ export default function FdroidTile({
 
   return (
     <div
-      className="tile glass animate-fade-up relative rounded-[1.75rem] p-3"
+      className="tile glass animate-fade-up relative rounded-[2rem] p-3.5"
       style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
     >
       <Link
         href={`/fdroid/${encodeURIComponent(app.package)}`}
-        className="block rounded-[1.5rem] text-left"
+        className="block rounded-[1.75rem] text-left"
       >
-        {/* Icon panel — screenshot ki shoe wali mint background jesa */}
-        <span className="flex items-center justify-center rounded-2xl bg-mint px-3 py-4">
+        {/* Icon panel — naram lavender inset, gol icon */}
+        <span className="neo-inset flex items-center justify-center rounded-[1.75rem] px-3 py-4">
           {app.icon ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={app.icon}
               alt={`${app.name} ka icon`}
               loading="lazy"
-              className="h-20 w-20 rounded-2xl object-cover shadow-md ring-1 ring-line"
+              className="h-20 w-20 rounded-full object-cover shadow-md ring-4 ring-white"
             />
           ) : (
             <div
-              className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-leaf to-leaf-deep text-2xl font-extrabold text-white shadow-md ring-1 ring-line"
+              className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-violet to-primary text-2xl font-extrabold text-white shadow-md ring-4 ring-white"
               aria-hidden
             >
               {initialsOf(app.name)}
@@ -119,7 +119,7 @@ export default function FdroidTile({
           <AppBadges align="left" />
           <span className="mt-2.5 flex items-end justify-between gap-2">
             <span className="min-w-0">
-              <span className="block text-base font-extrabold leading-none text-leaf">
+              <span className="block text-base font-extrabold leading-none text-primary">
                 {formatSize(app.size)}
               </span>
               <span className="mt-1 block text-[11px] text-ink/45">
@@ -128,7 +128,7 @@ export default function FdroidTile({
             </span>
             <span
               aria-hidden
-              className="btn-install flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf text-xl font-bold leading-none text-white shadow-[0_4px_12px_rgba(11,107,63,0.35)]"
+              className="btn-install flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold leading-none text-white"
             >
               +
             </span>

@@ -74,7 +74,7 @@ export default function TextSizeControl() {
 
   return (
     <div
-      className="inline-flex rounded-full bg-white p-1 ring-1 ring-line"
+      className="neo-inset inline-flex rounded-full p-1"
       role="group"
       aria-label="Text size"
     >
@@ -89,8 +89,8 @@ export default function TextSizeControl() {
           aria-pressed={size === o.value}
           className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
             size === o.value
-              ? "bg-leaf text-white shadow-[0_0_16px_rgba(11,107,63,0.22)]"
-              : "text-ink/75 hover:bg-mint-soft"
+              ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_6px_16px_rgba(47,47,126,0.35)]"
+              : "text-ink/60 hover:text-ink"
           }`}
         >
           {o.label}

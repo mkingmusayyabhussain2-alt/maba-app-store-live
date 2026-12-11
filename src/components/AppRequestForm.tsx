@@ -33,8 +33,8 @@ export default function AppRequestForm() {
   }
 
   return (
-    <div className="glass rounded-3xl p-5">
-      <h2 className="text-base font-extrabold text-ink">
+    <div className="glass rounded-[2rem] p-5">
+      <h2 className="text-base font-extrabold tracking-tight text-ink">
         App Request karo
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-ink/55">
@@ -76,20 +76,20 @@ export default function AppRequestForm() {
         <button
           type="submit"
           disabled={!appName.trim()}
-          className="btn-install w-full rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+          className="btn-install w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
         >
           Email se request bhejo
         </button>
       </form>
       {opened ? (
-        <div className="mt-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-line">
+        <div className="neo-inset mt-3 rounded-[1.5rem] px-4 py-3">
           <p className="text-sm text-ink/75">
             Email app khul gayi hogi — wahan Send dabao. Agar email app nahi
             khuli to:
           </p>
           <a
             href={mailto}
-            className="btn-install mt-3 inline-flex rounded-full bg-leaf px-5 py-2 text-sm font-bold text-white"
+            className="btn-install mt-3 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-white"
           >
             Email kholo
           </a>

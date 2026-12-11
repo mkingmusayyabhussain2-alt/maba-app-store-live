@@ -358,7 +358,7 @@ export default function InstallButton({
               r={RING_R}
               fill="none"
               strokeWidth="5"
-              className="stroke-leaf/25"
+              className="stroke-primary/25"
             />
             <circle
               cx="28"
@@ -369,8 +369,8 @@ export default function InstallButton({
               strokeLinecap="round"
               className={
                 progress === null
-                  ? "animate-spin stroke-leaf [transform-origin:center]"
-                  : "stroke-leaf transition-[stroke-dashoffset] duration-200"
+                  ? "animate-spin stroke-primary [transform-origin:center]"
+                  : "stroke-primary transition-[stroke-dashoffset] duration-200"
               }
               strokeDasharray={RING_C}
               strokeDashoffset={
@@ -395,7 +395,7 @@ export default function InstallButton({
           <button
             type="button"
             onClick={cancelNative}
-            className="rounded-full bg-white px-5 py-2 text-sm font-bold text-ink/75 ring-1 ring-line transition hover:bg-mint-soft"
+            className="rounded-full bg-white px-5 py-2 text-sm font-bold text-ink/75 ring-1 ring-line transition hover:bg-lavender-soft"
           >
             Cancel karo
           </button>
@@ -407,7 +407,7 @@ export default function InstallButton({
               setMode(null);
               setStatus("idle");
             }}
-            className="text-xs font-bold text-leaf underline-offset-2 hover:underline"
+            className="text-xs font-bold text-primary underline-offset-2 hover:underline"
           >
             Dobara try karo
           </button>
@@ -419,7 +419,7 @@ export default function InstallButton({
   if (status === "done") {
     return (
       <div className={`flex flex-col items-center gap-2 py-2 ${className}`}>
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-leaf text-xl font-black text-white">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-xl font-black text-white">
           ✓
         </span>
         <p className="text-sm font-extrabold text-ink">
@@ -430,7 +430,7 @@ export default function InstallButton({
           <button
             type="button"
             onClick={installNative}
-            className="btn-install flex items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3 text-base font-extrabold text-white"
+            className="btn-install flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-extrabold text-white"
           >
             <svg
               aria-hidden
@@ -462,7 +462,7 @@ export default function InstallButton({
         <button
           type="button"
           onClick={() => void start()}
-          className="btn-install rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Dobara try karo
         </button>
@@ -474,7 +474,7 @@ export default function InstallButton({
     <button
       type="button"
       onClick={() => void start()}
-      className={`btn-install flex items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3.5 text-base font-extrabold text-white ${className}`}
+      className={`btn-install flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-base font-extrabold text-white ${className}`}
     >
       <svg
         aria-hidden

@@ -26,7 +26,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 function statusBadge(status: string): string {
-  if (status === "approved") return "bg-leaf/15 text-leaf";
+  if (status === "approved") return "bg-primary/15 text-primary";
   if (status === "rejected") return "bg-red-50 text-red-600";
   if (status === "disabled") return "bg-red-50 text-red-600";
   return "bg-amber-50 text-amber-600";
@@ -42,9 +42,9 @@ function ShotPreview({ file, index }: { file: File; index: number }) {
       <img
         src={url}
         alt={`Screenshot ${index + 1}`}
-        className="h-16 w-full rounded-xl object-cover"
+        className="h-16 w-full rounded-2xl object-cover"
       />
-      <span className="mt-1 line-clamp-1 text-[11px] font-semibold text-leaf">
+      <span className="mt-1 line-clamp-1 text-[11px] font-semibold text-primary">
         {file.name}
       </span>
     </>
@@ -75,13 +75,13 @@ function ShotPicker({
           <div key={i}>
             <label
               htmlFor={`myapp-shot-${i + 1}`}
-              className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-leaf/40 bg-leaf/5 px-2 text-center"
+              className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-primary/40 bg-primary/5 px-2 text-center"
             >
               {shot ? (
                 <ShotPreview file={shot} index={i} />
               ) : (
                 <>
-                  <span className="text-xl font-black text-leaf">+</span>
+                  <span className="text-xl font-black text-primary">+</span>
                   <span className="mt-1 text-[11px] font-semibold text-ink/60">
                     Screenshot {i + 1}
                   </span>
@@ -313,26 +313,26 @@ export default function MyAppsSection({ email }: { email: string }) {
   }
 
   return (
-    <div className="glass rounded-3xl p-5">
+    <div className="glass rounded-[2rem] p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-extrabold text-ink">Meri Apps</h3>
+          <h3 className="text-base font-extrabold tracking-tight text-ink">Meri Apps</h3>
           <p className="mt-1 text-sm leading-relaxed text-ink/60">
-            Account: <strong className="text-leaf">Approved</strong> — aap
+            Account: <strong className="text-primary">Approved</strong> — aap
             apps submit kar sakte hain. Yahan apni apps ki haalat dekho,
             details edit karo, aur live app ki nai update bhejo.
           </p>
         </div>
         <Link
           href="/release"
-          className="btn-install shrink-0 rounded-full bg-leaf px-4 py-2 text-sm font-bold text-white"
+          className="btn-install shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white"
         >
           Nai App Submit Karo
         </Link>
       </div>
 
       {info ? (
-        <p className="glass animate-pop-in mt-4 rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
+        <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
           {info}
         </p>
       ) : null}
@@ -347,7 +347,7 @@ export default function MyAppsSection({ email }: { email: string }) {
           <Spinner label="Aap ki apps load ho rahi hain…" />
         </div>
       ) : apps.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-dashed border-line bg-white/[0.03] px-4 py-8 text-center">
+        <div className="mt-4 rounded-[1.75rem] border border-dashed border-lavender-soft bg-lavender/50 px-4 py-8 text-center">
           <p className="font-bold text-ink">Abhi koi app submit nahi ki</p>
           <p className="mt-1 text-sm text-ink/55">
             Apni pehli app submit karo — "Nai App Submit Karo" dabao.
@@ -358,7 +358,7 @@ export default function MyAppsSection({ email }: { email: string }) {
           {apps.map((app) => (
             <li
               key={app.id}
-              className="rounded-2xl border border-line bg-white/[0.03] p-4"
+              className="neo-inset rounded-[1.75rem] p-4"
             >
               <div className="flex items-start gap-3">
                 <AppIcon app={app} size="sm" />
@@ -383,18 +383,18 @@ export default function MyAppsSection({ email }: { email: string }) {
                     </span>
                   </div>
                   {app.replaces_id ? (
-                    <p className="mt-1.5 rounded-xl bg-leaf/10 px-3 py-1.5 text-xs font-semibold text-leaf">
+                    <p className="mt-1.5 rounded-2xl bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
                       Ye {app.replaces_name ?? "app"} v{app.replaces_version ?? "—"} ki
                       update hai — approve hote hi purani version badal jayegi.
                     </p>
                   ) : null}
                   {app.status === "rejected" && app.rejection_note ? (
-                    <p className="mt-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-700">
+                    <p className="mt-1.5 rounded-2xl bg-red-50 px-3 py-1.5 text-xs text-red-700">
                       Wajah: {app.rejection_note}
                     </p>
                   ) : null}
                   {app.status === "disabled" && app.disabled_note ? (
-                    <p className="mt-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-700">
+                    <p className="mt-1.5 rounded-2xl bg-red-50 px-3 py-1.5 text-xs text-red-700">
                       Wajah: {app.disabled_note}
                     </p>
                   ) : null}
@@ -407,7 +407,7 @@ export default function MyAppsSection({ email }: { email: string }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Screenshot ${i + 1} bari mein dekho`}
-                          className="shrink-0 overflow-hidden rounded-xl ring-1 ring-line"
+                          className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-line"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -428,7 +428,7 @@ export default function MyAppsSection({ email }: { email: string }) {
                   <>
                     <Link
                       href={`/apps/${app.id}`}
-                      className="rounded-full bg-white px-4 py-2 text-sm font-bold text-ink/85 hover:bg-mint-soft"
+                      className="neo-chip rounded-full px-4 py-2 text-sm font-bold text-ink/85 hover:text-ink"
                     >
                       Store Mein Dekho
                     </Link>
@@ -439,7 +439,7 @@ export default function MyAppsSection({ email }: { email: string }) {
                           ? setUpdatingId(null)
                           : openUpdate(app)
                       }
-                      className="btn-install rounded-full bg-leaf px-4 py-2 text-sm font-bold text-white"
+                      className="btn-install rounded-full bg-primary px-4 py-2 text-sm font-bold text-white"
                     >
                       {updatingId === app.id ? "Cancel" : "Nai Update Do"}
                     </button>
@@ -451,7 +451,7 @@ export default function MyAppsSection({ email }: { email: string }) {
                     onClick={() =>
                       editingId === app.id ? setEditingId(null) : openEdit(app)
                     }
-                    className="btn-install rounded-full bg-leaf px-4 py-2 text-sm font-bold text-white"
+                    className="btn-install rounded-full bg-primary px-4 py-2 text-sm font-bold text-white"
                   >
                     {editingId === app.id ? "Cancel" : "Details Edit Karo"}
                   </button>
@@ -467,7 +467,7 @@ export default function MyAppsSection({ email }: { email: string }) {
               {editingId === app.id ? (
                 <form
                   onSubmit={(e) => void submitEdit(e, app)}
-                  className="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4"
+                  className="neo-inset mt-4 space-y-3 rounded-[1.75rem] p-4"
                 >
                   <p className="text-sm font-extrabold text-ink">
                     Details edit karo
@@ -504,16 +504,16 @@ export default function MyAppsSection({ email }: { email: string }) {
                       id={`edit-icon-${app.id}`}
                       type="file"
                       accept="image/*"
-                      className="mt-1 block w-full cursor-pointer rounded-xl border border-dashed border-line bg-white px-3 py-2.5 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-mint-soft file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-ink"
+                      className="mt-1 block w-full cursor-pointer rounded-[1.25rem] border border-dashed border-lavender-soft bg-lavender/50 px-3 py-2.5 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
                       onChange={(e) => setEIcon(e.target.files?.[0] ?? null)}
                     />
-                    {eIcon ? <p className="mt-1 text-xs text-leaf/80">{eIcon.name}</p> : null}
+                    {eIcon ? <p className="mt-1 text-xs text-primary/80">{eIcon.name}</p> : null}
                   </div>
                   <ShotPicker shots={eShots} onChange={setEShots} required={false} />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="btn-install w-full rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                    className="btn-install w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                   >
                     {busy ? (progress ?? "Save ho raha hai…") : "Save Karo"}
                   </button>
@@ -523,7 +523,7 @@ export default function MyAppsSection({ email }: { email: string }) {
               {updatingId === app.id ? (
                 <form
                   onSubmit={(e) => void submitUpdate(e, app)}
-                  className="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4"
+                  className="neo-inset mt-4 space-y-3 rounded-[1.75rem] p-4"
                 >
                   <p className="text-sm font-extrabold text-ink">
                     Nai update do — {app.name} v{app.version || "—"} se
@@ -550,11 +550,11 @@ export default function MyAppsSection({ email }: { email: string }) {
                       type="file"
                       accept=".apk,application/vnd.android.package-archive"
                       required
-                      className="mt-1 block w-full cursor-pointer rounded-xl border border-dashed border-leaf/40 bg-leaf/5 px-3 py-2.5 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-leaf file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
+                      className="mt-1 block w-full cursor-pointer rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-3 py-2.5 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
                       onChange={(e) => setUApk(e.target.files?.[0] ?? null)}
                     />
                     {uApk ? (
-                      <p className="mt-1 text-xs text-leaf/80">
+                      <p className="mt-1 text-xs text-primary/80">
                         {uApk.name} — {formatSize(uApk.size)}
                       </p>
                     ) : null}
@@ -565,10 +565,10 @@ export default function MyAppsSection({ email }: { email: string }) {
                       id={`upd-icon-${app.id}`}
                       type="file"
                       accept="image/*"
-                      className="mt-1 block w-full cursor-pointer rounded-xl border border-dashed border-line bg-white px-3 py-2.5 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-mint-soft file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-ink"
+                      className="mt-1 block w-full cursor-pointer rounded-[1.25rem] border border-dashed border-lavender-soft bg-lavender/50 px-3 py-2.5 text-sm text-ink/80 file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
                       onChange={(e) => setUIcon(e.target.files?.[0] ?? null)}
                     />
-                    {uIcon ? <p className="mt-1 text-xs text-leaf/80">{uIcon.name}</p> : null}
+                    {uIcon ? <p className="mt-1 text-xs text-primary/80">{uIcon.name}</p> : null}
                   </div>
                   <ShotPicker shots={uShots} onChange={setUShots} required={false} />
                   <p className="text-xs text-ink/45">
@@ -577,7 +577,7 @@ export default function MyAppsSection({ email }: { email: string }) {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="btn-install w-full rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                    className="btn-install w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                   >
                     {busy ? (progress ?? "Submit ho rahi hai…") : "Update Submit Karo"}
                   </button>

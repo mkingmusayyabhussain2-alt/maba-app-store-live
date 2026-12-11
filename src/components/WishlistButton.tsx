@@ -40,10 +40,10 @@ export default function WishlistButton({
       aria-label={saved ? "Wishlist se hatao" : "Wishlist mein save karo"}
       aria-pressed={saved}
       title={label ?? (saved ? "Wishlist se hatao" : "Wishlist mein save karo")}
-      className={`flex h-8 w-8 items-center justify-center rounded-full shadow-lg ring-1 transition ${
+      className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
         saved
-          ? "bg-leaf text-white ring-leaf"
-          : "bg-white text-ink/80 ring-line backdrop-blur hover:bg-mint-soft hover:text-leaf"
+          ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_6px_16px_rgba(47,47,126,0.4)]"
+          : "neo-icon text-ink/70 hover:text-primary"
       } ${className}`}
     >
       <svg

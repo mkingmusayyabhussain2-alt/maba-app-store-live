@@ -3,7 +3,7 @@ export function Spinner({ label = "Load ho raha hai…" }: { label?: string }) {
     <div className="flex flex-col items-center justify-center gap-3 py-14 text-ink/70">
       <span
         aria-hidden
-        className="h-8 w-8 rounded-full border-2 border-leaf/30 border-t-leaf animate-spin"
+        className="h-8 w-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin"
       />
       <p className="text-sm">{label}</p>
     </div>
@@ -18,7 +18,7 @@ export function ErrorBox({
   onRetry?: () => void;
 }) {
   return (
-    <div className="glass animate-pop-in rounded-2xl border-red-200 bg-red-50 p-4 text-sm text-red-700">
+    <div className="glass animate-pop-in rounded-[2rem] border-red-200 bg-red-50 p-5 text-sm text-red-700">
       <p className="font-semibold">Kuch ghalat ho gaya</p>
       <p className="mt-1 opacity-90">{message}</p>
       {onRetry ? (
@@ -44,8 +44,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="glass animate-fade-up rounded-3xl px-6 py-12 text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-leaf/15 text-leaf shadow-[0_0_30px_rgba(11,107,63,0.18)]">
+    <div className="glass animate-fade-up rounded-[2rem] px-6 py-12 text-center">
+      <div className="neo-inset mx-auto flex h-16 w-16 items-center justify-center rounded-full text-primary">
         <svg
           aria-hidden
           className="h-8 w-8"

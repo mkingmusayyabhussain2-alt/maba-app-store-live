@@ -14,7 +14,7 @@ export default function AppBadges({
         align === "center" ? "justify-center" : "justify-start"
       }`}
     >
-      <span className="inline-flex items-center gap-1 rounded-full bg-leaf/15 px-2 py-0.5 text-[10px] font-bold text-leaf">
+      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary shadow-[inset_2px_2px_5px_rgba(163,168,205,0.35),inset_-2px_-2px_5px_rgba(255,255,255,0.9)]">
         <svg
           aria-hidden
           className="h-3 w-3"
@@ -29,7 +29,7 @@ export default function AppBadges({
         </svg>
         Verified
       </span>
-      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-ink/70 ring-1 ring-line">
+      <span className="neo-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-ink/70">
         <svg
           aria-hidden
           className="h-3 w-3"
