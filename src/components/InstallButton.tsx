@@ -4,18 +4,51 @@ import { useEffect, useRef, useState } from "react";
 
 type Status = "idle" | "downloading" | "done" | "error";
 
+/**
+ * Download kis raaste se ho rahi hai:
+ *  - browser: aam browser — fetch se asli % ke saath.
+ *  - bridge:  MABA App v1.4.0+ — app asli %/haalat CustomEvents se
+ *             bhejta hai, page aur neeche wali bar ek hi baat kehte hain.
+ *  - legacy:  purani MABA App (bridge nahi) — page ko asli haalat maloom
+ *             nahi, is liye jhoota "Download ho gaya" kabhi nahi dikhata.
+ */
+type Mode = "browser" | "bridge" | "legacy";
+
+/** Detail page ko icon ring ke liye download ki haalat. */
+export type InstallState = { status: Status; progress: number | null };
+
+declare global {
+  interface Window {
+    /** MABA App (v1.4.0+) ka bridge — purani app mein nahi hota. */
+    MabaApp?: {
+      cancelDownload: () => void;
+      installDownloaded: () => void;
+    };
+  }
+}
+
 const RING_R = 24;
 const RING_C = 2 * Math.PI * RING_R;
 
 /**
  * Play Store jesa Install button — gol progress ring ke saath.
  * Download HAMARE domain se hota hai (downloadUrl hamesha apna API route
- * hona chahiye, koi bahar ka link nahi). Asli progress Content-Length se
- * milti hai; Vercel streaming par Content-Length hata deta hai, is liye
- * detail page se maloom APK size `expectedSize` ke tor par diya jata hai
- * aur wohi % ka total banta hai. Length bilkul na mile to indeterminate
- * spinner + seedha anchor download; network/CORS fail ho to bhi anchor
- * fallback; HTTP error (404 waghera) par error + retry.
+ * hona chahiye, koi bahar ka link nahi).
+ *
+ * Browser mein asli progress Content-Length se milti hai; Vercel streaming
+ * par Content-Length hata deta hai, is liye detail page se maloom APK size
+ * `expectedSize` ke tor par diya jata hai aur wohi % ka total banta hai.
+ * Length bilkul na mile to indeterminate spinner + seedha anchor download;
+ * network/CORS fail ho to bhi anchor fallback; HTTP error (404 waghera)
+ * par error + retry.
+ *
+ * MABA App ke andar blob download kaam nahi karta — seedha real URL anchor
+ * download hota hai aur app ka DownloadManager use pakarta hai. Nayi app
+ * (bridge wali) asli % aur mukammal/nakaam/cancel ki khabar CustomEvents
+ * se deti hai: ring asli % dikhata hai, Cancel button download rokta hai,
+ * aur "Download ho gaya" sirf tab aata hai jab download waqai mukammal ho
+ * — phir wahi se Install bhi ho jata hai. Purani app mein bridge nahi,
+ * is liye page sirf sach batata hai: download neeche ho rahi hai.
  */
 export default function InstallButton({
   downloadUrl,
@@ -24,6 +57,7 @@ export default function InstallButton({
   expectedSize,
   className = "",
   onInstallStart,
+  onStateChange,
 }: {
   downloadUrl: string;
   fileName: string;
@@ -33,16 +67,87 @@ export default function InstallButton({
   className?: string;
   /** Install dabate hi call hota hai — download flow ko nahi chherta. */
   onInstallStart?: () => void;
+  /** Haalat badalte hi call hota hai — detail page icon ring ke liye. */
+  onStateChange?: (state: InstallState) => void;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [paused, setPaused] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<number | null>(null);
+  /**
+   * Is button ne app wali download shuru ki hai — sirf tabhi app ke
+   * events par react karo (page par doosra button ho to woh na hile).
+   * Cancel par band hota hai; mukammal/nakaam ke baad bhi rehta hai taake
+   * bar se retry ya band karne par page bhi saath badle.
+   */
+  const nativeSessionRef = useRef(false);
+  const onStateChangeRef = useRef(onStateChange);
+
+  useEffect(() => {
+    onStateChangeRef.current = onStateChange;
+  }, [onStateChange]);
+
+  useEffect(() => {
+    onStateChangeRef.current?.({ status, progress });
+  }, [status, progress]);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  // MABA App ke download events — haalat ka asal sach yahi hai.
+  useEffect(() => {
+    function onProgress(e: Event) {
+      if (!nativeSessionRef.current) return;
+      const pct = (e as CustomEvent<{ pct?: number }>).detail?.pct;
+      if (typeof pct === "number") {
+        setPaused(false);
+        setError(null);
+        setStatus("downloading");
+        setProgress(Math.min(100, Math.max(0, pct)));
+      }
+    }
+    function onComplete() {
+      if (!nativeSessionRef.current) return;
+      setPaused(false);
+      setError(null);
+      setProgress(100);
+      setStatus("done");
+    }
+    function onFailed() {
+      if (!nativeSessionRef.current) return;
+      setPaused(false);
+      setError("Download nahi ho saka.");
+      setStatus("error");
+    }
+    function onCancelled() {
+      if (!nativeSessionRef.current) return;
+      nativeSessionRef.current = false;
+      setPaused(false);
+      setProgress(null);
+      setError(null);
+      setStatus("idle");
+    }
+    function onPaused() {
+      if (!nativeSessionRef.current) return;
+      setPaused(true);
+    }
+    window.addEventListener("maba-download-progress", onProgress);
+    window.addEventListener("maba-download-complete", onComplete);
+    window.addEventListener("maba-download-failed", onFailed);
+    window.addEventListener("maba-download-cancelled", onCancelled);
+    window.addEventListener("maba-download-paused", onPaused);
+    return () => {
+      window.removeEventListener("maba-download-progress", onProgress);
+      window.removeEventListener("maba-download-complete", onComplete);
+      window.removeEventListener("maba-download-failed", onFailed);
+      window.removeEventListener("maba-download-cancelled", onCancelled);
+      window.removeEventListener("maba-download-paused", onPaused);
     };
   }, []);
 
@@ -60,10 +165,29 @@ export default function InstallButton({
     a.remove();
   }
 
+  /** App wali download roko — haalat cancelled event se reset hogi. */
+  function cancelNative() {
+    try {
+      window.MabaApp?.cancelDownload();
+    } catch {
+      // Bridge na chale to bar se band ho jayegi.
+    }
+  }
+
+  /** Download ho chuki APK ka install prompt kholo. */
+  function installNative() {
+    try {
+      window.MabaApp?.installDownloaded();
+    } catch {
+      // Install prompt na khule to neeche wali bar se ho jayega.
+    }
+  }
+
   async function start() {
+    // Double-tap se do downloads na shuru hon.
+    if (status === "downloading") return;
     setError(null);
-    setStatus("downloading");
-    setProgress(null);
+    setPaused(false);
     try {
       onInstallStart?.();
     } catch {
@@ -76,10 +200,25 @@ export default function InstallButton({
       typeof navigator !== "undefined" &&
       navigator.userAgent.includes("MABAAppStore")
     ) {
+      const bridge =
+        typeof window !== "undefined" ? window.MabaApp : undefined;
+      setProgress(null);
+      setStatus("downloading");
+      if (bridge) {
+        // Nayi app: asli % aur mukammal/nakaam events se aayega.
+        setMode("bridge");
+        nativeSessionRef.current = true;
+      } else {
+        // Purani app: page ko asli haalat maloom nahi — sach batao,
+        // "Download ho gaya" kabhi mat kaho.
+        setMode("legacy");
+      }
       triggerBrowserDownload(downloadUrl, fileName);
-      finishViaAnchor();
       return;
     }
+    setMode("browser");
+    setStatus("downloading");
+    setProgress(null);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     let responded = false;
@@ -185,9 +324,34 @@ export default function InstallButton({
             {progress === null ? "…" : `${pct}%`}
           </span>
         </div>
-        <p className="text-sm font-bold text-ink/80">
-          Download ho raha hai…
+        <p className="text-center text-sm font-bold text-ink/80">
+          {paused
+            ? "Download ruk gaya hai…"
+            : mode === "legacy"
+              ? "Download neeche ho raha hai — mukammal hone par neeche Install dabana"
+              : "Download ho raha hai…"}
         </p>
+        {mode === "bridge" ? (
+          <button
+            type="button"
+            onClick={cancelNative}
+            className="rounded-full bg-white px-5 py-2 text-sm font-bold text-ink/75 ring-1 ring-line transition hover:bg-mint-soft"
+          >
+            Cancel karo
+          </button>
+        ) : null}
+        {mode === "legacy" ? (
+          <button
+            type="button"
+            onClick={() => {
+              setMode(null);
+              setStatus("idle");
+            }}
+            className="text-xs font-bold text-leaf underline-offset-2 hover:underline"
+          >
+            Dobara try karo
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -201,6 +365,29 @@ export default function InstallButton({
         <p className="text-sm font-extrabold text-ink">
           Download ho gaya
         </p>
+        {mode === "bridge" ? (
+          <button
+            type="button"
+            onClick={installNative}
+            className="btn-install flex items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3 text-base font-extrabold text-white"
+          >
+            <svg
+              aria-hidden
+              className="h-5 w-5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 4v12" />
+              <path d="M6 10l6 6 6-6" />
+              <path d="M4 20h16" />
+            </svg>
+            Install karo
+          </button>
+        ) : null}
       </div>
     );
   }
