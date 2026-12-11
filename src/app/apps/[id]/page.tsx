@@ -109,6 +109,7 @@ export default function AppDetailPage({
             fileName={`${app.name || "app"}.apk`}
             label="Install karo"
             expectedSize={app.apk_size ?? undefined}
+            trackPackage={app.package_name ?? app.id}
             className="w-full"
           />
         </div>
