@@ -15,6 +15,36 @@ import {
 type ReleasesResponse = { releases: ReleaseItem[] };
 type AccountsResponse = { accounts: AdminAccountItem[] };
 
+type SourceTotals = {
+  today: number;
+  last7: number;
+  last30: number;
+  all: number;
+};
+type StatsResponse = {
+  totals: Record<string, SourceTotals>;
+  topPackages: { package: string; count: number }[];
+  daily: {
+    date: string;
+    downloadSite: number;
+    storeInstall: number;
+    total: number;
+  }[];
+};
+
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+/** 'YYYY-MM-DD' ko '12 Dec' jesa chhota label banao. */
+function dayLabel(date: string): string {
+  const parts = date.split("-");
+  if (parts.length !== 3) return date;
+  const month = MONTHS[Number(parts[1]) - 1] ?? parts[1];
+  return `${Number(parts[2])} ${month}`;
+}
+
 const ACCOUNT_STATUS_LABEL: Record<string, string> = {
   pending: "Review mein",
   approved: "Approved",
@@ -47,6 +77,11 @@ export default function AdminPage() {
   const [rejectingAccount, setRejectingAccount] = useState<string | null>(null);
   const [accountRejectNote, setAccountRejectNote] = useState("");
   const [accountActing, setAccountActing] = useState<string | null>(null);
+
+  // Downloads ka hisaab — website downloads + store installs ki ginati.
+  const [stats, setStats] = useState<StatsResponse | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
   const fetchReleases = useCallback(async (): Promise<ReleaseItem[]> => {
     const res = await fetch("/api/admin/releases", {
@@ -117,6 +152,28 @@ export default function AdminPage() {
   useEffect(() => {
     void loadAccounts();
   }, [loadAccounts]);
+
+  const loadStats = useCallback(async () => {
+    setStatsLoading(true);
+    setStatsError(null);
+    try {
+      const data = await apiJson<StatsResponse>(
+        await fetch("/api/admin/stats", { credentials: "same-origin" }),
+        "Downloads ka hisaab load nahi ho saka.",
+      );
+      setStats(data);
+    } catch (e) {
+      setStatsError(
+        e instanceof Error ? e.message : "Downloads ka hisaab load nahi ho saka.",
+      );
+    } finally {
+      setStatsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadStats();
+  }, [loadStats]);
 
   async function actAccount(
     targetEmail: string,
@@ -245,6 +302,11 @@ export default function AdminPage() {
       ? releases.filter((r) => r.status === "pending")
       : releases;
 
+  const emptyTotals: SourceTotals = { today: 0, last7: 0, last30: 0, all: 0 };
+  const websiteTotals = stats?.totals["download-site"] ?? emptyTotals;
+  const storeTotals = stats?.totals["store-install"] ?? emptyTotals;
+  const maxDaily = Math.max(1, ...(stats?.daily.map((d) => d.total) ?? [1]));
+
   return (
     <div className="animate-fade-up mx-auto max-w-2xl">
       <h1 className="text-xl font-extrabold text-ink">Admin — Review</h1>
@@ -252,6 +314,119 @@ export default function AdminPage() {
         Nayi apps yahan review karo. Approve karne par app store mein public ho
         jayegi.
       </p>
+
+      {/* Downloads ka hisaab — kisi ne download kiya bhi hai ke nahi */}
+      <section className="glass mt-5 rounded-[2rem] p-5">
+        <h2 className="text-lg font-extrabold text-ink">Downloads ka hisaab</h2>
+        <p className="mt-0.5 text-xs text-ink/55">
+          Website se store APK ke downloads aur store ke andar apps ke
+          mukammal downloads ki ginati.
+        </p>
+
+        {statsLoading ? (
+          <div className="mt-4">
+            <Spinner label="Hisaab load ho raha hai…" />
+          </div>
+        ) : statsError ? (
+          <div className="mt-4">
+            <ErrorBox message={statsError} onRetry={() => void loadStats()} />
+          </div>
+        ) : (
+          <>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  { title: "Website se downloads", totals: websiteTotals },
+                  { title: "Store mein installs", totals: storeTotals },
+                ] as const
+              ).map(({ title, totals }) => (
+                <div key={title} className="neo-inset rounded-[1.75rem] p-4">
+                  <p className="text-sm font-bold text-ink/70">{title}</p>
+                  <p className="mt-1 text-4xl font-black tracking-tight text-primary">
+                    {totals.all.toLocaleString("en-US")}
+                  </p>
+                  <p className="text-xs font-semibold text-ink/50">Kul</p>
+                  <div className="mt-3 grid grid-cols-3 divide-x divide-line border-t border-line pt-3 text-center">
+                    {(
+                      [
+                        { label: "Aaj", value: totals.today },
+                        { label: "7 din", value: totals.last7 },
+                        { label: "30 din", value: totals.last30 },
+                      ] as const
+                    ).map(({ label, value }) => (
+                      <div key={label} className="px-1">
+                        <p className="text-base font-extrabold text-ink">
+                          {value.toLocaleString("en-US")}
+                        </p>
+                        <p className="text-[11px] text-ink/50">{label}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <h3 className="mt-5 text-sm font-extrabold text-ink">
+              Sab se zyada download hone wali apps
+              <span className="ml-1 font-semibold text-ink/45">
+                (pichhle 30 din)
+              </span>
+            </h3>
+            {stats && stats.topPackages.length > 0 ? (
+              <ul className="mt-2 divide-y divide-line">
+                {stats.topPackages.map((row, i) => (
+                  <li
+                    key={row.package}
+                    className="flex items-center gap-3 py-2 text-sm"
+                  >
+                    <span className="w-6 shrink-0 text-center font-extrabold text-primary">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-semibold text-ink">
+                      {row.package}
+                    </span>
+                    <span className="shrink-0 font-extrabold text-ink">
+                      {row.count.toLocaleString("en-US")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-ink/55">
+                Abhi store ke andar koi download record nahi hua.
+              </p>
+            )}
+
+            <h3 className="mt-5 text-sm font-extrabold text-ink">
+              Pichhle 14 din
+            </h3>
+            <ul className="mt-2 space-y-1.5">
+              {(stats?.daily ?? []).map((day) => (
+                <li key={day.date} className="flex items-center gap-3 text-xs">
+                  <span className="w-14 shrink-0 font-bold text-ink/60">
+                    {dayLabel(day.date)}
+                  </span>
+                  <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-primary/10">
+                    <span
+                      className="block h-full rounded-full bg-primary transition-[width] duration-300"
+                      style={{
+                        width: `${Math.round((day.total / maxDaily) * 100)}%`,
+                      }}
+                    />
+                  </span>
+                  <span className="w-24 shrink-0 text-right font-semibold text-ink/70">
+                    {day.total.toLocaleString("en-US")}
+                    <span className="text-ink/45">
+                      {" "}
+                      ({day.downloadSite} web / {day.storeInstall} store)
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       {info ? (
         <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
