@@ -118,7 +118,7 @@ export function BottomNav() {
       >
         <span
           aria-hidden
-          className={`flex h-10 w-10 items-center justify-center rounded-full leading-none transition ${
+          className={`snow-cap-sm flex h-10 w-10 items-center justify-center rounded-full leading-none transition ${
             active ? "neo-inset text-primary" : "text-ink/50"
           }`}
         >
@@ -135,7 +135,7 @@ export function BottomNav() {
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 md:hidden"
       aria-label="Bottom navigation"
     >
-      <div className="glass-strong mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] px-2 pb-2.5 pt-2">
+      <div className="glass-strong snow-cap mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] px-2 pb-2.5 pt-3">
         {sideLink(side[0])}
         {sideLink(side[1])}
         <Link
@@ -147,7 +147,7 @@ export function BottomNav() {
         >
           <span
             aria-hidden
-            className={`-mt-9 flex h-16 w-16 items-center justify-center rounded-full leading-none ring-[6px] ring-[#e9ebf7] transition ${
+            className={`snow-cap-sm -mt-9 flex h-16 w-16 items-center justify-center rounded-full leading-none ring-[6px] ring-[#e9ebf7] transition ${
               storeActive
                 ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_10px_24px_rgba(47,47,126,0.45)]"
                 : "neo-icon text-primary"

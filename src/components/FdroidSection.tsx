@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SnowflakeIcon } from "@/components/Snowfall";
+import { Icicles, SnowflakeIcon } from "@/components/Snowfall";
 import Link from "next/link";
 import { apiJson, formatSize, initialsOf } from "@/components/types";
 import { ErrorBox, Spinner } from "@/components/ui";
@@ -173,7 +173,7 @@ const catBtnClass = (active: boolean) =>
     active ? "text-primary" : "text-ink/60 hover:text-ink"
   }`;
 const catIconClass = (active: boolean) =>
-  `flex h-14 w-14 items-center justify-center rounded-full transition ${
+  `snow-cap-sm flex h-14 w-14 items-center justify-center rounded-full transition ${
     active
       ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_10px_22px_rgba(47,47,126,0.4)]"
       : "neo-icon text-primary"
@@ -645,7 +645,7 @@ export default function FdroidSection() {
         <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-1">
       {/* App search */}
       <div className="relative z-30">
-        <div className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-1 ring-white/40">
+        <div className="snow-cap flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-2 ring-sky-200/70">
           <svg
             aria-hidden
             className="h-5 w-5 shrink-0 text-primary"
@@ -758,11 +758,13 @@ export default function FdroidSection() {
       </div>
           {/* App of the Day — dark section ke andar gehra indigo card */}
           {showSections && appOfTheDay ? (
-        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#27306b] via-[#1d2a5e] to-navy-deep p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-1 ring-sky-200/20 sm:p-6">
+        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#27306b] via-[#1d2a5e] to-navy-deep p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-sky-200/50 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
           {/* Winter: card ke oopar barf ki teh */}
-          <svg aria-hidden viewBox="0 0 400 26" preserveAspectRatio="none" className="pointer-events-none absolute left-0 top-0 h-5 w-full">
-            <path d="M0,0 H400 V6 C370,16 345,4 315,12 C285,20 260,6 230,13 C200,20 175,5 145,12 C115,19 90,6 60,12 C35,17 15,10 0,14 Z" fill="rgba(240,249,255,0.92)" />
+          <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="pointer-events-none absolute left-0 top-0 h-10 w-full">
+            <path d="M0,0 H400 V10 C375,26 350,8 320,20 C290,32 262,10 232,22 C202,34 176,9 146,20 C116,31 90,10 60,20 C36,28 16,16 0,24 Z" fill="rgba(255,255,255,0.97)" />
+            <path d="M0,0 H400 V5 C360,14 320,4 280,10 C240,16 200,5 160,11 C120,17 80,6 40,11 C22,13 10,10 0,12 Z" fill="rgba(217,236,255,0.8)" />
           </svg>
+          <Icicles className="absolute left-0 top-6 h-7 w-full opacity-95" />
           <SnowflakeIcon className="pointer-events-none absolute right-5 top-7 h-6 w-6 text-sky-200/35" />
           <SnowflakeIcon className="pointer-events-none absolute bottom-16 right-24 h-4 w-4 text-sky-200/25" />
           {/* Naram violet chamak */}
@@ -803,15 +805,17 @@ export default function FdroidSection() {
               </span>
             </span>
             {appOfTheDay.icon ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={appOfTheDay.icon}
-                alt={`${appOfTheDay.name} ka icon`}
-                className="h-24 w-24 shrink-0 rounded-[1.5rem] bg-white/10 object-cover p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-1 ring-white/25 sm:h-28 sm:w-28"
-              />
+              <span className="snow-cap shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={appOfTheDay.icon}
+                  alt={`${appOfTheDay.name} ka icon`}
+                  className="block h-24 w-24 rounded-[1.5rem] bg-white/10 object-cover p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-2 ring-sky-200/60 sm:h-28 sm:w-28"
+                />
+              </span>
             ) : (
               <div
-                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[1.5rem] bg-white/10 text-3xl font-extrabold text-white shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-1 ring-white/25 sm:h-28 sm:w-28"
+                className="snow-cap flex h-24 w-24 shrink-0 items-center justify-center rounded-[1.5rem] bg-white/10 text-3xl font-extrabold text-white shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-2 ring-sky-200/60 sm:h-28 sm:w-28"
                 aria-hidden
               >
                 {initialsOf(appOfTheDay.name)}
@@ -846,13 +850,17 @@ export default function FdroidSection() {
             d="M0,80 L0,46 C240,78 480,8 720,26 C960,44 1200,76 1440,38 L1440,80 Z"
             fill="#e9ebf7"
           />
+          <path
+            d="M0,52 C240,84 480,14 720,32 C960,50 1200,82 1440,44 L1440,30 C1200,68 960,36 720,18 C480,0 240,70 0,38 Z"
+            fill="rgba(255,255,255,0.96)"
+          />
         </svg>
       </div>
 
       {/* Aaj ki Trending */}
       {showSections && trending.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Aaj ki Trending
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -868,7 +876,7 @@ export default function FdroidSection() {
       {/* Nayi Apps */}
       {showSections && newApps.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Nayi Apps
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -884,7 +892,7 @@ export default function FdroidSection() {
       {/* MABA ki Pasand — Editor's Choice */}
       {showSections && editorsChoice.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             MABA ki Pasand
           </h2>
           <p className="mt-0.5 text-xs text-ink/50">
@@ -904,7 +912,7 @@ export default function FdroidSection() {
       {showSections
         ? collections.map((c) => (
             <div key={c.title} className="mt-8">
-              <h2 className="text-base font-extrabold tracking-tight text-ink">
+              <h2 className="snow-heading text-base font-extrabold tracking-tight">
                 {c.title}
               </h2>
               <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -921,7 +929,7 @@ export default function FdroidSection() {
       {/* Haal hi mein dekhi */}
       {showSections && recentApps.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Haal hi mein dekhi
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -936,7 +944,7 @@ export default function FdroidSection() {
 
       {/* Category row — gol neumorphic icon tiles, neeche label */}
       <div
-        className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-3 pt-2"
+        className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-3 pt-4"
         role="group"
         aria-label="Categories"
       >
@@ -1193,7 +1201,7 @@ export default function FdroidSection() {
       {/* Settings + App Request */}
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         <div className="glass rounded-[2rem] p-5">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
+          <h2 className="snow-heading text-base font-extrabold tracking-tight">
             Settings
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-ink/55">

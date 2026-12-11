@@ -51,7 +51,7 @@ export default function FdroidTile({
   if (layout === "list") {
     return (
       <div
-        className="animate-fade-up relative flex items-center gap-3 border-b border-line/70 py-3 last:border-b-0"
+        className="snow-row animate-fade-up relative flex items-center gap-3 border-b border-line/70 py-3 last:border-b-0"
         style={delay}
       >
         <Link
