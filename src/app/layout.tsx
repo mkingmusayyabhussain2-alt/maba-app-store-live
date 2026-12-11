@@ -30,28 +30,51 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <TextSizeInit />
-        <header className="glass-strong sticky top-0 z-40 border-b border-line">
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        {/* Dark indigo-navy top section — neeche smooth wave se halki
+            lavender surface mein milta hai. Homepage par search + hero
+            card isi dark hisse mein aate hain (FdroidSection). */}
+        <header className="dark-top relative">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-violet/25 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -left-20 top-0 h-44 w-44 rounded-full bg-primary/40 blur-3xl"
+          />
+          <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-20 pt-5">
             <Link href="/" className="flex min-w-0 items-center gap-3">
               <img
                 src="/maba-icon.png"
                 alt="MABA App Store"
-                className="h-10 w-10 shrink-0 rounded-2xl object-cover shadow-[0_0_22px_rgba(11,107,63,0.25)]"
+                className="h-11 w-11 shrink-0 rounded-[1.1rem] object-cover shadow-[0_8px_20px_rgba(8,8,32,0.45)] ring-1 ring-white/25"
               />
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-base font-extrabold tracking-tight text-ink">
-                  MABA <span className="text-leaf">App Store</span>
+                <span className="block truncate text-lg font-extrabold tracking-tight text-white">
+                  MABA <span className="text-violet-soft">App Store</span>
                 </span>
-                <span className="block truncate text-[11px] text-ink/55">
+                <span className="block truncate text-[11px] text-white/60">
                   Apni apps, apni store
                 </span>
               </span>
             </Link>
             <TopNav />
           </div>
+          {/* Wave divider — lavender surface navy ke oopar behti hai */}
+          <svg
+            aria-hidden
+            className="wave-divider absolute bottom-0 left-0 h-14"
+            viewBox="0 0 1440 80"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0,80 L0,46 C240,78 480,8 720,26 C960,44 1200,76 1440,38 L1440,80 Z"
+              fill="#e9ebf7"
+            />
+          </svg>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:pb-12">
+        <main className="relative z-10 mx-auto -mt-5 w-full max-w-5xl px-4 pb-32 pt-0 md:pb-12">
           {children}
         </main>
 

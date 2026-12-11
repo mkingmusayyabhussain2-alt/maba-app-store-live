@@ -1,23 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  /* Shoe-store reference palette — light mint + dark green */
-  --color-leaf: #0b6b3f;
-  --color-leaf-deep: #14532d;
-  --color-leaf-bright: #16a34a;
-  --color-mint: #e6f4ec;
-  --color-mint-soft: #d9eee2;
-  --color-mint-card: #f2faf5;
-  --color-ink: #0c2318;
-  --color-line: #d3e4d8;
-  --color-maba: #0b6b3f;
-  --color-maba-dark: #14532d;
+  /* Soft neumorphic reference palette — deep indigo-navy + lavender */
+  --color-navy: #1e1e45;
+  --color-navy-deep: #141433;
+  --color-primary: #2f2f7e;
+  --color-violet: #7a6ff0;
+  --color-violet-soft: #b3aaff;
+  --color-lavender: #e3e6f9;
+  --color-lavender-soft: #d5daf3;
+  --color-card: #fbfbff;
+  --color-ink: #1b1b40;
+  --color-line: #d9dcf2;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --background: #e6f4ec;
-  --foreground: #0c2318;
+  --background: #e9ebf7;
+  --foreground: #1b1b40;
+  /* Neumorphic dual soft shadows — highlight top-left, indigo-grey
+     shadow bottom-right. */
+  --neo-shadow:
+    7px 7px 18px rgba(163, 168, 205, 0.42),
+    -7px -7px 18px rgba(255, 255, 255, 0.9);
+  --neo-shadow-sm:
+    4px 4px 12px rgba(163, 168, 205, 0.4),
+    -4px -4px 12px rgba(255, 255, 255, 0.9);
+  --neo-inset:
+    inset 4px 4px 10px rgba(163, 168, 205, 0.45),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.95);
 }
 
 html,
@@ -36,40 +47,75 @@ html.text-size-large {
 
 body {
   background:
-    radial-gradient(600px 300px at 15% -5%, rgba(11, 107, 63, 0.08), transparent 60%),
-    radial-gradient(500px 260px at 90% 0%, rgba(22, 163, 74, 0.07), transparent 60%),
-    #e6f4ec;
+    radial-gradient(600px 300px at 15% -5%, rgba(122, 111, 240, 0.1), transparent 60%),
+    radial-gradient(500px 260px at 90% 0%, rgba(47, 47, 126, 0.08), transparent 60%),
+    #e9ebf7;
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   min-height: 100vh;
 }
 
-/* ---------- Cards — safed card, naram shadow ---------- */
+@layer components {
+/* ---------- Dark indigo top section (header + homepage panel) ---------- */
+.dark-top {
+  background: linear-gradient(180deg, #20204e 0%, #1a1a42 55%, #17173c 100%);
+}
+
+.dark-panel {
+  background: linear-gradient(180deg, #1a1a42 0%, #141433 70%, #1b1b47 100%);
+}
+
+/* Wave divider — halki lavender surface gehri navy ke oopar behti hai,
+   curve ke saath naram shadow. */
+.wave-divider {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 -8px 14px rgba(10, 10, 40, 0.35));
+}
+
+/* ---------- Cards — safed neumorphic card, dual soft shadows ---------- */
 .glass {
-  background: #ffffff;
-  border: 1px solid #dce9df;
-  box-shadow:
-    0 1px 3px rgba(12, 35, 24, 0.06),
-    0 8px 24px rgba(12, 35, 24, 0.05);
+  background: linear-gradient(145deg, #ffffff, #f4f5fd);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: var(--neo-shadow);
 }
 
 .glass-strong {
-  /* Poori tarah opaque — sticky header / fixed bottom nav ke neeche se
+  /* Poori tarah opaque — fixed bottom nav / dropdown ke neeche se
      scroll hota hua content nazar nahi aana chahiye. */
-  background: #ffffff;
-  border: 1px solid #dce9df;
-  box-shadow: 0 1px 3px rgba(12, 35, 24, 0.06);
+  background: linear-gradient(145deg, #ffffff, #eef0fa);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 -6px 24px rgba(163, 168, 205, 0.35),
+    6px 6px 18px rgba(163, 168, 205, 0.35),
+    -6px -6px 18px rgba(255, 255, 255, 0.9);
 }
 
-.glow-green {
+.glow-soft {
   box-shadow:
-    0 1px 3px rgba(12, 35, 24, 0.06),
-    0 12px 32px rgba(11, 107, 63, 0.14);
+    10px 12px 30px rgba(122, 127, 180, 0.45),
+    -8px -8px 22px rgba(255, 255, 255, 0.95);
 }
 
 .text-glow {
   text-shadow: none;
+}
+
+/* ---------- Neumorphic icon tiles / chips / panels ---------- */
+.neo-icon {
+  background: linear-gradient(145deg, #ffffff, #e6e9f8);
+  box-shadow: var(--neo-shadow-sm);
+}
+
+.neo-inset {
+  background: #e6e9f8;
+  box-shadow: var(--neo-inset);
+}
+
+.neo-chip {
+  background: #eef0fa;
+  box-shadow: var(--neo-shadow-sm);
 }
 
 /* ---------- Entrance animation ---------- */
@@ -118,33 +164,47 @@ body {
 
 /* ---------- Tile hover / press ---------- */
 .tile {
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tile:hover {
   transform: translateY(-4px);
-  border-color: rgba(11, 107, 63, 0.35);
   box-shadow:
-    0 10px 28px rgba(12, 35, 24, 0.1),
-    0 0 20px rgba(11, 107, 63, 0.1);
+    10px 12px 26px rgba(139, 145, 195, 0.5),
+    -8px -8px 22px rgba(255, 255, 255, 0.95);
 }
 
 .tile:active {
   transform: translateY(-1px) scale(0.98);
-  box-shadow: 0 0 0 2px rgba(11, 107, 63, 0.25), 0 0 22px rgba(11, 107, 63, 0.18);
+  box-shadow:
+    inset 4px 4px 12px rgba(163, 168, 205, 0.5),
+    inset -4px -4px 12px rgba(255, 255, 255, 0.95);
 }
 
+/* Primary CTA — deep indigo par violet sheen, naram indigo shadow. */
 .btn-install {
+  background-image: linear-gradient(
+    135deg,
+    rgba(122, 111, 240, 0.5),
+    rgba(20, 20, 51, 0.22)
+  );
+  box-shadow:
+    0 8px 20px rgba(47, 47, 126, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .btn-install:hover {
-  box-shadow: 0 6px 18px rgba(11, 107, 63, 0.35);
+  box-shadow:
+    0 10px 26px rgba(47, 47, 126, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .btn-install:active {
   transform: scale(0.96);
-  box-shadow: 0 0 0 3px rgba(11, 107, 63, 0.25), 0 0 24px rgba(11, 107, 63, 0.3);
+  box-shadow:
+    0 0 0 3px rgba(122, 111, 240, 0.3),
+    0 6px 18px rgba(47, 47, 126, 0.4);
 }
 
 /* ---------- Scrollbar for chip row ---------- */
@@ -157,29 +217,32 @@ body {
   scrollbar-width: none;
 }
 
-/* ---------- Inputs ---------- */
+/* ---------- Inputs — inset neumorphic fields ---------- */
 .field {
   width: 100%;
-  border-radius: 0.9rem;
-  border: 1px solid #d3e4d8;
-  background: #ffffff;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: #eef0fa;
+  box-shadow: var(--neo-inset);
   padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
-  color: #0c2318;
+  color: #1b1b40;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease;
 }
 
 .field::placeholder {
-  color: rgba(12, 35, 24, 0.4);
+  color: rgba(27, 27, 64, 0.4);
 }
 
 .field:focus {
-  border-color: rgba(11, 107, 63, 0.6);
-  box-shadow: 0 0 0 3px rgba(11, 107, 63, 0.14);
+  box-shadow:
+    var(--neo-inset),
+    0 0 0 3px rgba(122, 111, 240, 0.28);
 }
 
 select.field option {
   background: #ffffff;
-  color: #0c2318;
+  color: #1b1b40;
+}
 }
