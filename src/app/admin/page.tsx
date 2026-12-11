@@ -203,10 +203,10 @@ export default function AdminPage() {
 
   if (forbidden) {
     return (
-      <div className="glass animate-pop-in mx-auto max-w-lg rounded-3xl p-6 text-center">
+      <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] p-6 text-center">
         <div
           aria-hidden
-          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-leaf/15 text-leaf"
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary"
         >
           <svg
             className="h-7 w-7"
@@ -230,7 +230,7 @@ export default function AdminPage() {
         </p>
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par jao
         </Link>
@@ -254,7 +254,7 @@ export default function AdminPage() {
       </p>
 
       {info ? (
-        <p className="glass animate-pop-in mt-4 rounded-2xl border-leaf/30 bg-leaf/10 px-4 py-3 text-sm text-leaf">
+        <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
           {info}
         </p>
       ) : null}
@@ -268,8 +268,8 @@ export default function AdminPage() {
             aria-pressed={filter === f}
             className={`rounded-full px-4 py-2 text-sm font-bold transition ${
               filter === f
-                ? "bg-leaf text-white shadow-[0_0_18px_rgba(11,107,63,0.28)]"
-                : "glass text-ink/75 hover:text-ink"
+                ? "bg-primary text-white shadow-[0_0_18px_rgba(47,47,126,0.28)]"
+                : "neo-chip text-ink/75 hover:text-ink"
             }`}
           >
             {f === "pending" ? "Pending" : "Sab"}
@@ -281,10 +281,10 @@ export default function AdminPage() {
       </div>
 
       {visible.length === 0 ? (
-        <div className="glass mt-4 rounded-3xl px-6 py-12 text-center">
+        <div className="glass mt-4 rounded-[2rem] px-6 py-12 text-center">
           <div
             aria-hidden
-            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-leaf/15 text-leaf"
+            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary"
           >
             <svg
               className="h-7 w-7"
@@ -314,7 +314,7 @@ export default function AdminPage() {
           {visible.map((r, i) => (
             <li
               key={r.id}
-              className="glass animate-fade-up rounded-3xl p-5"
+              className="glass animate-fade-up rounded-[2rem] p-5"
               style={{ animationDelay: `${Math.min(i, 11) * 55}ms` }}
             >
               <div className="flex items-start justify-between gap-3">
@@ -324,7 +324,7 @@ export default function AdminPage() {
                     {r.developer} • Version {r.version} • {r.category}
                   </p>
                   {r.replaces_id ? (
-                    <p className="mt-1.5 inline-block rounded-full bg-leaf/10 px-3 py-1 text-[11px] font-bold text-leaf">
+                    <p className="mt-1.5 inline-block rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
                       Update — {r.replaces_name ?? "app"} v{r.replaces_version ?? "—"} ki
                       nai version (approve hote hi purani badal jayegi)
                     </p>
@@ -335,7 +335,7 @@ export default function AdminPage() {
                     r.status === "pending"
                       ? "bg-amber-50 text-amber-600"
                       : r.status === "approved"
-                        ? "bg-leaf/15 text-leaf"
+                        ? "bg-primary/15 text-primary"
                         : "bg-red-50 text-red-600"
                   }`}
                 >
@@ -373,7 +373,7 @@ export default function AdminPage() {
               {r.status === "pending" ? (
                 <div className="mt-4">
                   {rejectingId === r.id ? (
-                    <div className="animate-pop-in rounded-2xl border border-line bg-white/[0.03] p-3">
+                    <div className="neo-inset animate-pop-in rounded-[1.75rem] p-3">
                       <label htmlFor={`reject-note-${r.id}`} className="text-sm font-semibold text-ink/75">
                         Reject ki wajah (optional)
                       </label>
@@ -399,7 +399,7 @@ export default function AdminPage() {
                             setRejectingId(null);
                             setRejectNote("");
                           }}
-                          className="rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink/85"
+                          className="neo-chip rounded-full px-4 py-2.5 text-sm font-bold text-ink/85 hover:text-ink"
                         >
                           Cancel
                         </button>
@@ -411,7 +411,7 @@ export default function AdminPage() {
                         type="button"
                         disabled={actingId === r.id}
                         onClick={() => void act(r.id, "approve")}
-                        className="btn-install flex-1 rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                        className="btn-install flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                       >
                         {actingId === r.id ? "Ho raha hai…" : "Approve"}
                       </button>
@@ -449,7 +449,7 @@ export default function AdminPage() {
           <ErrorBox message={accountsError} onRetry={() => void loadAccounts()} />
         </div>
       ) : accounts.length === 0 ? (
-        <div className="glass mt-4 rounded-3xl px-6 py-8 text-center">
+        <div className="glass mt-4 rounded-[2rem] px-6 py-8 text-center">
           <p className="font-bold text-ink">Abhi koi account nahi hai</p>
           <p className="mt-1 text-sm text-ink/55">
             Naya account bante hi yahan nazar aayega.
@@ -458,7 +458,7 @@ export default function AdminPage() {
       ) : (
         <ul className="mt-4 space-y-3">
           {accounts.map((a) => (
-            <li key={a.id} className="glass rounded-3xl p-5">
+            <li key={a.id} className="glass rounded-[2rem] p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-extrabold text-ink">
@@ -482,7 +482,7 @@ export default function AdminPage() {
                     a.status === "pending"
                       ? "bg-amber-50 text-amber-600"
                       : a.status === "approved"
-                        ? "bg-leaf/15 text-leaf"
+                        ? "bg-primary/15 text-primary"
                         : a.status === "rejected"
                           ? "bg-red-50 text-red-600"
                           : "bg-red-50 text-red-600"
@@ -495,7 +495,7 @@ export default function AdminPage() {
               {a.status === "pending" || a.status === "rejected" ? (
                 <div className="mt-4">
                   {rejectingAccount === a.email ? (
-                    <div className="animate-pop-in rounded-2xl border border-line bg-white/[0.03] p-3">
+                    <div className="neo-inset animate-pop-in rounded-[1.75rem] p-3">
                       <label
                         htmlFor={`account-reject-note-${a.id}`}
                         className="text-sm font-semibold text-ink/75"
@@ -532,7 +532,7 @@ export default function AdminPage() {
                             setRejectingAccount(null);
                             setAccountRejectNote("");
                           }}
-                          className="rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink/85"
+                          className="neo-chip rounded-full px-4 py-2.5 text-sm font-bold text-ink/85 hover:text-ink"
                         >
                           Cancel
                         </button>
@@ -544,7 +544,7 @@ export default function AdminPage() {
                         type="button"
                         disabled={accountActing === a.email}
                         onClick={() => void actAccount(a.email, "approve")}
-                        className="btn-install flex-1 rounded-full bg-leaf px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                        className="btn-install flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                       >
                         {accountActing === a.email
                           ? "Ho raha hai…"
