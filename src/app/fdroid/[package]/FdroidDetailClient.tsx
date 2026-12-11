@@ -45,12 +45,12 @@ function ShareButton({ app }: { app: FdroidApp }) {
       }}
       aria-label={copied ? "Link copied" : "Share karo"}
       title={copied ? "Link copied" : "Share karo"}
-      className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-sm ring-1 ring-line transition hover:bg-mint-soft"
+      className="neo-icon flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:text-primary"
     >
       {copied ? (
         <svg
           aria-hidden
-          className="h-5 w-5 text-leaf"
+          className="h-5 w-5 text-primary"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -169,14 +169,14 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
   if (error) return <ErrorBox message={error} />;
   if (!app) {
     return (
-      <div className="glass animate-pop-in rounded-3xl px-6 py-12 text-center">
+      <div className="glass animate-pop-in rounded-[2rem] px-6 py-12 text-center">
         <p className="text-lg font-bold text-ink">App nahi mili</p>
         <p className="mt-2 text-sm text-ink/60">
           Ye app shayad hata di gayi hai ya link ghalat hai.
         </p>
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par wapas jao
         </Link>
@@ -219,7 +219,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         <Link
           href="/"
           aria-label="Store par wapas"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-sm ring-1 ring-line transition hover:bg-mint-soft"
+          className="neo-icon flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:text-primary"
         >
           <svg
             aria-hidden
@@ -237,24 +237,24 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         <ShareButton app={app} />
       </div>
 
-      <div className="glass glow-green mt-4 rounded-[2rem] p-5 sm:p-6">
-        {/* Bara icon — screenshot ki shoe photo jesa mint panel.
+      <div className="glass glow-soft mt-4 rounded-[2rem] p-5 sm:p-6">
+        {/* Bara icon — naram lavender inset panel par gol icon.
             Download ke waqt icon chhota ho kar Play Store jesa gol
             progress ring us ke gird asli % dikhata hai. */}
-        <div className="flex items-center justify-center rounded-[1.75rem] bg-mint px-4 py-4">
+        <div className="neo-inset flex items-center justify-center rounded-[2rem] px-4 py-5">
           <div className="relative flex h-36 w-36 items-center justify-center">
             {app.icon ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={app.icon}
                 alt={`${app.name} ka icon`}
-                className={`rounded-[1.5rem] object-cover shadow-lg ring-1 ring-line transition-all duration-300 ${
+                className={`rounded-full object-cover shadow-lg ring-4 ring-white transition-all duration-300 ${
                   downloading ? "h-24 w-24" : "h-32 w-32"
                 }`}
               />
             ) : (
               <div
-                className={`flex items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-leaf to-leaf-deep font-extrabold text-white shadow-lg ring-1 ring-line transition-all duration-300 ${
+                className={`flex items-center justify-center rounded-full bg-gradient-to-br from-violet to-primary font-extrabold text-white shadow-lg ring-4 ring-white transition-all duration-300 ${
                   downloading ? "h-24 w-24 text-4xl" : "h-32 w-32 text-5xl"
                 }`}
                 aria-hidden
@@ -274,7 +274,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                   r={RING_R}
                   fill="none"
                   strokeWidth="5"
-                  className="stroke-leaf/25"
+                  className="stroke-primary/25"
                 />
                 <circle
                   cx="50"
@@ -285,8 +285,8 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                   strokeLinecap="round"
                   className={
                     ringPct === null
-                      ? "animate-spin stroke-leaf [transform-origin:center]"
-                      : "stroke-leaf transition-[stroke-dashoffset] duration-200"
+                      ? "animate-spin stroke-primary [transform-origin:center]"
+                      : "stroke-primary transition-[stroke-dashoffset] duration-200"
                   }
                   strokeDasharray={RING_C}
                   strokeDashoffset={
@@ -300,13 +300,13 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
           </div>
         </div>
 
-        <h1 className="mt-4 text-2xl font-black text-ink sm:text-3xl">
+        <h1 className="mt-4 text-2xl font-black tracking-tight text-ink sm:text-3xl">
           {app.name}
         </h1>
         <p className="mt-0.5 text-sm text-ink/60">
           {app.categories?.[0] ?? "App"}
         </p>
-        <p className="mt-2 text-2xl font-extrabold text-leaf">
+        <p className="mt-2 text-2xl font-extrabold text-primary">
           {formatSize(app.size)}{" "}
           <span className="text-sm font-bold text-ink/45">
             v{app.version} • Free
@@ -328,10 +328,10 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                     type="button"
                     onClick={() => setSelectedVersion(v.versionCode)}
                     aria-pressed={active}
-                    className={`rounded-xl px-3.5 py-2 text-sm font-bold transition ${
+                    className={`rounded-full px-4 py-2 text-sm font-bold transition ${
                       active
-                        ? "bg-leaf text-white shadow-[0_4px_12px_rgba(11,107,63,0.35)]"
-                        : "bg-white text-ink/75 ring-1 ring-line hover:bg-mint-soft"
+                        ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_6px_16px_rgba(47,47,126,0.35)]"
+                        : "neo-chip text-ink/75 hover:text-ink"
                     }`}
                   >
                     v{v.version}
@@ -375,20 +375,20 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="text-base font-extrabold text-ink">
+        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+          <p className="text-base font-extrabold tracking-tight text-ink">
             {app.version}
           </p>
           <p className="mt-0.5 text-[11px] text-ink/50">Version</p>
         </div>
-        <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="text-base font-extrabold text-ink">
+        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+          <p className="text-base font-extrabold tracking-tight text-ink">
             {formatSize(app.size)}
           </p>
           <p className="mt-0.5 text-[11px] text-ink/50">Size</p>
         </div>
-        <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="truncate text-base font-extrabold text-ink">
+        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+          <p className="truncate text-base font-extrabold tracking-tight text-ink">
             {app.lastUpdated
               ? formatDate(new Date(app.lastUpdated).toISOString())
               : "—"}
@@ -397,8 +397,8 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
             Aakhri update
           </p>
         </div>
-        <div className="glass rounded-2xl px-3 py-4 text-center">
-          <p className="text-base font-extrabold text-ink">
+        <div className="glass rounded-[1.75rem] px-3 py-4 text-center">
+          <p className="text-base font-extrabold tracking-tight text-ink">
             Free
           </p>
           <p className="mt-0.5 text-[11px] text-ink/50">
@@ -408,8 +408,8 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       </div>
 
       {app.screenshots && app.screenshots.length > 0 ? (
-        <div className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-ink">
+        <div className="glass mt-4 rounded-[2rem] p-5">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Screenshots
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -420,7 +420,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Screenshot ${i + 1} bari mein dekho`}
-                className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-line"
+                className="shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-1 ring-white"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -435,8 +435,8 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         </div>
       ) : null}
 
-      <div className="glass mt-4 rounded-3xl p-5">
-        <h2 className="text-base font-extrabold text-ink">
+      <div className="glass mt-4 rounded-[2rem] p-5">
+        <h2 className="text-base font-extrabold tracking-tight text-ink">
           App ke baare mein
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
@@ -476,8 +476,8 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       </div>
 
       {app.permissions && app.permissions.length > 0 ? (
-        <div className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-ink">
+        <div className="glass mt-4 rounded-[2rem] p-5">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Permissions
           </h2>
           <p className="mt-1 text-xs text-ink/50">
@@ -487,7 +487,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
             {app.permissions.map((p) => (
               <span
                 key={p}
-                className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 ring-1 ring-line"
+                className="neo-chip rounded-full px-3.5 py-1.5 text-xs font-semibold text-ink/80"
               >
                 {permissionLabel(p)}
               </span>
@@ -497,20 +497,20 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       ) : null}
 
       {uniqueVersions.length > 1 ? (
-        <div className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-ink">
+        <div className="glass mt-4 rounded-[2rem] p-5">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Version history
           </h2>
           <ul className="mt-3 space-y-2">
             {uniqueVersions.map((v, i) => (
               <li
                 key={v.versionCode}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-sm ring-1 ring-line"
+                className="neo-inset flex items-center justify-between gap-3 rounded-[1.5rem] px-4 py-2.5 text-sm"
               >
                 <span className="font-bold text-ink">
                   v{v.version}
                   {i === 0 ? (
-                    <span className="ml-2 rounded-full bg-leaf/20 px-2 py-0.5 text-[11px] font-bold text-leaf">
+                    <span className="ml-2 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
                       Latest
                     </span>
                   ) : null}
@@ -529,7 +529,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       {similar.length > 0 ? (
         <div className="mt-8">
-          <h2 className="text-base font-extrabold text-ink">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Is jaisi aur apps
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
