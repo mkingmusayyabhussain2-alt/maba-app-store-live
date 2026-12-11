@@ -53,14 +53,14 @@ export default function AppDetailPage({
   if (error) return <ErrorBox message={error} />;
   if (!app) {
     return (
-      <div className="glass animate-pop-in rounded-3xl px-6 py-12 text-center">
+      <div className="glass animate-pop-in rounded-[2rem] px-6 py-12 text-center">
         <p className="text-lg font-bold text-ink">App nahi mili</p>
         <p className="mt-2 text-sm text-ink/60">
           Ye app shayad hata di gayi hai ya link ghalat hai.
         </p>
         <Link
           href="/"
-          className="btn-install mt-6 inline-flex rounded-full bg-leaf px-6 py-2.5 text-sm font-bold text-white"
+          className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
           Store par wapas jao
         </Link>
@@ -81,20 +81,20 @@ export default function AppDetailPage({
     <div className="animate-fade-up">
       <Link
         href="/"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-leaf/80 hover:text-leaf"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-primary/80 hover:text-primary"
       >
         ← Store par wapas
       </Link>
 
-      <div className="glass glow-green mt-4 rounded-[2rem] p-5 sm:p-6">
-        <div className="flex items-center justify-center rounded-[1.75rem] bg-mint px-4 py-6">
+      <div className="glass glow-soft mt-4 rounded-[2rem] p-5 sm:p-6">
+        <div className="neo-inset flex items-center justify-center rounded-[2rem] px-4 py-6">
           <AppIcon app={app} size="xl" />
         </div>
-        <h1 className="mt-4 text-2xl font-black text-ink">{app.name}</h1>
+        <h1 className="mt-4 text-2xl font-black tracking-tight text-ink">{app.name}</h1>
         <p className="mt-0.5 text-sm text-ink/60">
           {app.category || "App"} • {app.developer}
         </p>
-        <p className="mt-2 text-2xl font-extrabold text-leaf">
+        <p className="mt-2 text-2xl font-extrabold text-primary">
           {formatSize(app.apk_size)}{" "}
           <span className="text-sm font-bold text-ink/45">
             v{app.version || "—"}
@@ -117,8 +117,8 @@ export default function AppDetailPage({
       </div>
 
       {app.screenshots && app.screenshots.length > 0 ? (
-        <div className="glass mt-4 rounded-3xl p-5">
-          <h2 className="text-base font-extrabold text-ink">
+        <div className="glass mt-4 rounded-[2rem] p-5">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Screenshots
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -129,7 +129,7 @@ export default function AppDetailPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Screenshot ${i + 1} bari mein dekho`}
-                className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-line"
+                className="shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-1 ring-white"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -146,15 +146,15 @@ export default function AppDetailPage({
 
       <div className="mt-4 grid grid-cols-3 gap-3">
         {stats.slice(0, 3).map((s) => (
-          <div key={s.label} className="glass rounded-2xl px-3 py-4 text-center">
-            <p className="text-base font-extrabold text-ink">{s.value}</p>
+          <div key={s.label} className="glass rounded-[1.75rem] px-3 py-4 text-center">
+            <p className="text-base font-extrabold tracking-tight text-ink">{s.value}</p>
             <p className="mt-0.5 text-[11px] text-ink/50">{s.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="glass mt-4 rounded-3xl p-5">
-        <h2 className="text-base font-extrabold text-ink">
+      <div className="glass mt-4 rounded-[2rem] p-5">
+        <h2 className="text-base font-extrabold tracking-tight text-ink">
           App ke baare mein
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
