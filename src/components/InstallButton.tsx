@@ -55,6 +55,7 @@ export default function InstallButton({
   fileName,
   label = "Install karo",
   expectedSize,
+  trackPackage,
   className = "",
   onInstallStart,
   onStateChange,
@@ -64,6 +65,11 @@ export default function InstallButton({
   label?: string;
   /** APK ka maloom size (bytes) — Content-Length na mile to % isi se. */
   expectedSize?: number;
+  /**
+   * Hisaab ke liye app ka package name — download mukammal hone par
+   * /api/track-download ko aik ping jata hai (owner ka hisaab).
+   */
+  trackPackage?: string;
   className?: string;
   /** Install dabate hi call hota hai — download flow ko nahi chherta. */
   onInstallStart?: () => void;
@@ -92,6 +98,9 @@ export default function InstallButton({
   const completedRef = useRef(false);
   const expectedSizeRef = useRef(expectedSize);
   const onStateChangeRef = useRef(onStateChange);
+  const trackPackageRef = useRef(trackPackage);
+  /** Hisaab ping is download ke liye ja chuka hai — dobara nahi. */
+  const trackedRef = useRef(false);
 
   useEffect(() => {
     onStateChangeRef.current = onStateChange;
@@ -100,6 +109,33 @@ export default function InstallButton({
   useEffect(() => {
     expectedSizeRef.current = expectedSize;
   }, [expectedSize]);
+
+  useEffect(() => {
+    trackPackageRef.current = trackPackage;
+  }, [trackPackage]);
+
+  /**
+   * Download mukammal hone par owner ke hisaab ke liye aik ping.
+   * Fire-and-forget: fail ho jaye to download/install par koi asar
+   * nahi. Aik download par sirf aik dafa (trackedRef guard).
+   */
+  function pingDownloadHisaab() {
+    if (trackedRef.current) return;
+    trackedRef.current = true;
+    try {
+      void fetch("/api/track-download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "store-install",
+          package: trackPackageRef.current,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Hisaab na bhi bane to koi baat nahi.
+    }
+  }
 
   useEffect(() => {
     onStateChangeRef.current?.({ status, progress });
@@ -152,6 +188,7 @@ export default function InstallButton({
     function onComplete() {
       if (!nativeSessionRef.current) return;
       completedRef.current = true;
+      pingDownloadHisaab();
       setPaused(false);
       setPending(false);
       setError(null);
@@ -180,6 +217,7 @@ export default function InstallButton({
       nativeSessionRef.current = false;
       completedRef.current = false;
       autoInstallFiredRef.current = false;
+      trackedRef.current = false;
       setPaused(false);
       setPending(false);
       setProgress(null);
@@ -206,7 +244,10 @@ export default function InstallButton({
 
   /** Anchor download ke baad ring thori der dikhao, phir "done" karo. */
   function finishViaAnchor() {
-    timerRef.current = window.setTimeout(() => setStatus("done"), 1500);
+    timerRef.current = window.setTimeout(() => {
+      pingDownloadHisaab();
+      setStatus("done");
+    }, 1500);
   }
 
   function triggerBrowserDownload(href: string, name: string) {
@@ -244,6 +285,7 @@ export default function InstallButton({
     setPending(false);
     completedRef.current = false;
     autoInstallFiredRef.current = false;
+    trackedRef.current = false;
     try {
       onInstallStart?.();
     } catch {
@@ -321,6 +363,7 @@ export default function InstallButton({
       const url = URL.createObjectURL(blob);
       triggerBrowserDownload(url, fileName);
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      pingDownloadHisaab();
       setProgress(100);
       setStatus("done");
     } catch (e) {

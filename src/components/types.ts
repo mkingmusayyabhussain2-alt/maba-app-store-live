@@ -8,6 +8,8 @@ export type AppItem = {
   icon_url: string | null;
   apk_size: number | null;
   downloads: number;
+  /** Android package name, optional (migration 0007) — hisaab ping ke liye. */
+  package_name: string | null;
   /** Public screenshot URLs (3 per app, migration 0006). */
   screenshots: string[];
   created_at: string;
