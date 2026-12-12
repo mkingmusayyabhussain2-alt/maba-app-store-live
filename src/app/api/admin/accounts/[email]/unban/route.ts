@@ -46,12 +46,24 @@ export async function POST(
     }
 
     const now = new Date().toISOString();
-    await sql`
-      UPDATE profiles
-      SET status = 'approved', banned_at = NULL, ban_until = NULL,
-          review_note = NULL, reviewed_at = ${now}
-      WHERE email = ${target} AND status = 'banned'
-    `;
+    try {
+      // Auto-ban bhi yahin se khulta hai — nishan + ginati dono saaf,
+      // taake user ko poori 4 koshishein dobara milen.
+      await sql`
+        UPDATE profiles
+        SET status = 'approved', banned_at = NULL, ban_until = NULL,
+            review_note = NULL, auto_banned = false,
+            failed_login_count = 0, reviewed_at = ${now}
+        WHERE email = ${target} AND status = 'banned'
+      `;
+    } catch {
+      await sql`
+        UPDATE profiles
+        SET status = 'approved', banned_at = NULL, ban_until = NULL,
+            review_note = NULL, reviewed_at = ${now}
+        WHERE email = ${target} AND status = 'banned'
+      `;
+    }
     try {
       await sendMail(
         target,
