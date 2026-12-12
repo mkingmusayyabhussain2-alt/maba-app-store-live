@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/lib/i18n";
 import Link from "next/link";
 import InstallButton, { type InstallState } from "@/components/InstallButton";
 import FdroidTile from "@/components/FdroidTile";
@@ -14,6 +15,7 @@ import type { FdroidApp, FdroidVersion } from "@/components/FdroidSection";
 
 /** Share button — gol safed icon button; Web Share API ho to wahi, warna link copy karo. */
 function ShareButton({ app }: { app: FdroidApp }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -23,7 +25,7 @@ function ShareButton({ app }: { app: FdroidApp }) {
           typeof window !== "undefined"
             ? window.location.href
             : `https://maba-app-store-live.vercel.app/fdroid/${encodeURIComponent(app.package)}`;
-        const text = `${app.name} — MABA App Store se free download karo`;
+        const text = t("detail.shareText", { name: app.name });
         try {
           if (
             typeof navigator !== "undefined" &&
@@ -43,8 +45,8 @@ function ShareButton({ app }: { app: FdroidApp }) {
           }
         }
       }}
-      aria-label={copied ? "Link copied" : "Share karo"}
-      title={copied ? "Link copied" : "Share karo"}
+      aria-label={copied ? t("detail.linkCopied") : t("detail.share")}
+      title={copied ? t("detail.linkCopied") : t("detail.share")}
       className="neo-icon flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:text-primary"
     >
       {copied ? (
@@ -89,6 +91,9 @@ function ShareButton({ app }: { app: FdroidApp }) {
  * Server wrapper (page.tsx) SEO metadata deta hai.
  */
 export default function FdroidDetailClient({ pkg }: { pkg: string }) {
+  const { t } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [app, setApp] = useState<FdroidApp | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +114,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       try {
         const data = await apiJson<{ app: FdroidApp }>(
           await fetch(`/api/fdroid?package=${encodeURIComponent(pkg)}`),
-          "App ki details load nahi ho sakein.",
+          tRef.current("detail.loadDetailsFailed"),
         );
         if (!cancelled) {
           setApp(data.app ?? null);
@@ -117,7 +122,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         }
       } catch (e) {
         if (!cancelled)
-          setError(e instanceof Error ? e.message : "App load nahi ho saki.");
+          setError(e instanceof Error ? e.message : tRef.current("detail.loadFailed"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -146,7 +151,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       try {
         const data = await apiJson<{ apps: FdroidApp[] }>(
           await fetch(similarUrl),
-          "Is jaisi apps load nahi ho sakein.",
+          tRef.current("detail.similarLoadFailed"),
         );
         if (!cancelled && Array.isArray(data.apps)) {
           setSimilar(
@@ -165,20 +170,18 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
     };
   }, [app]);
 
-  if (loading) return <Spinner label="App load ho rahi hai…" />;
+  if (loading) return <Spinner label={t("detail.loadingApp")} />;
   if (error) return <ErrorBox message={error} />;
   if (!app) {
     return (
       <div className="animate-pop-in px-6 py-16 text-center">
-        <p className="text-lg font-bold text-ink">App nahi mili</p>
-        <p className="mt-2 text-sm text-ink/60">
-          Ye app shayad hata di gayi hai ya link ghalat hai.
-        </p>
+        <p className="text-lg font-bold text-ink">{t("detail.notFoundTitle")}</p>
+        <p className="mt-2 text-sm text-ink/60">{t("detail.notFoundBody")}</p>
         <Link
           href="/"
           className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
-          Store par wapas jao
+          {t("detail.backToStore")}
         </Link>
       </div>
     );
@@ -218,7 +221,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          aria-label="Store par wapas"
+          aria-label={t("detail.backToStoreAria")}
           className="neo-icon flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:text-primary"
         >
           <svg
@@ -247,7 +250,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={app.icon}
-                alt={`${app.name} ka icon`}
+                alt={t("detail.iconAlt", { name: app.name })}
                 className={`rounded-full object-cover shadow-lg ring-4 ring-white transition-all duration-300 ${
                   downloading ? "h-24 w-24" : "h-32 w-32"
                 }`}
@@ -304,12 +307,12 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
           {app.name}
         </h1>
         <p className="mt-0.5 text-sm text-ink/60">
-          {app.categories?.[0] ?? "App"}
+          {app.categories?.[0] ?? t("detail.app")}
         </p>
         <p className="mt-2 text-2xl font-extrabold text-primary">
           {formatSize(app.size)}{" "}
           <span className="text-sm font-bold text-ink/45">
-            v{app.version} • Free
+            {t("detail.versionFree", { version: app.version })}
           </span>
         </p>
         <AppBadges align="left" />
@@ -317,7 +320,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
         {/* Version chuno — size selector jesi pills (asli versions) */}
         {uniqueVersions.length > 1 ? (
           <div className="mt-5">
-            <p className="text-sm font-bold text-ink">Version chuno</p>
+            <p className="text-sm font-bold text-ink">{t("detail.chooseVersion")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {uniqueVersions.map((v) => {
                 const active =
@@ -356,12 +359,11 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
           <WishlistButton
             pkg={app.package}
             className="relative right-auto top-auto h-[3.25rem] w-[3.25rem] shrink-0"
-            label="Wishlist mein save karo"
+            label={t("detail.wishlistSave")}
           />
           <InstallButton
             downloadUrl={`/api/fdroid-download?apk=${encodeURIComponent(app.apk)}`}
             fileName={app.apk}
-            label="Install karo"
             expectedSize={app.size}
             trackPackage={app.package}
             onInstallStart={() => pushDownloadHistory(app.package, app.name)}
@@ -370,8 +372,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
           />
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-ink/55">
-          APK download hogi, phir Android install ki permission mangega —
-          auto-install nahi hai.
+          {t("detail.installNote")}
         </p>
       </div>
 
@@ -380,13 +381,13 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
           <p className="text-base font-extrabold tracking-tight text-ink">
             {app.version}
           </p>
-          <p className="mt-0.5 text-[11px] text-ink/50">Version</p>
+          <p className="mt-0.5 text-[11px] text-ink/50">{t("detail.statVersion")}</p>
         </div>
         <div className="px-2 text-center">
           <p className="text-base font-extrabold tracking-tight text-ink">
             {formatSize(app.size)}
           </p>
-          <p className="mt-0.5 text-[11px] text-ink/50">Size</p>
+          <p className="mt-0.5 text-[11px] text-ink/50">{t("detail.statSize")}</p>
         </div>
         <div className="px-2 text-center">
           <p className="truncate text-base font-extrabold tracking-tight text-ink">
@@ -395,15 +396,15 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
               : "—"}
           </p>
           <p className="mt-0.5 text-[11px] text-ink/50">
-            Aakhri update
+            {t("detail.statLastUpdate")}
           </p>
         </div>
         <div className="px-2 text-center">
           <p className="text-base font-extrabold tracking-tight text-ink">
-            Free
+            {t("detail.free")}
           </p>
           <p className="mt-0.5 text-[11px] text-ink/50">
-            Open-source
+            {t("detail.openSource")}
           </p>
         </div>
       </div>
@@ -411,7 +412,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       {app.screenshots && app.screenshots.length > 0 ? (
         <div className="mt-8 px-1">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Screenshots
+            {t("detail.screenshots")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {app.screenshots.map((src, i) => (
@@ -420,13 +421,13 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                 href={src}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Screenshot ${i + 1} bari mein dekho`}
+                aria-label={t("detail.screenshotView", { n: i + 1 })}
                 className="frost-frame shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-2 ring-sky-200"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={src}
-                  alt={`${app.name} screenshot ${i + 1}`}
+                  alt={t("detail.screenshotAlt", { name: app.name, n: i + 1 })}
                   loading="lazy"
                   className="h-64 w-auto object-cover"
                 />
@@ -438,35 +439,34 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
 
       <div className="mt-8 px-1">
         <h2 className="snow-heading text-base font-extrabold tracking-tight">
-          App ke baare mein
+          {t("detail.about")}
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
-          {app.summary?.trim() ||
-            "Is app ki koi description nahi di gayi."}
+          {app.summary?.trim() || t("detail.noDescription")}
         </p>
         <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-ink/50">Package</dt>
+            <dt className="text-ink/50">{t("detail.package")}</dt>
             <dd className="text-right font-semibold text-ink break-all">
               {app.package}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-ink/50">Version code</dt>
+            <dt className="text-ink/50">{t("detail.versionCode")}</dt>
             <dd className="text-right font-semibold text-ink">
               {app.versionCode}
             </dd>
           </div>
           {app.categories && app.categories.length > 0 ? (
             <div className="flex justify-between gap-4">
-              <dt className="text-ink/50">Category</dt>
+              <dt className="text-ink/50">{t("detail.category")}</dt>
               <dd className="text-right font-semibold text-ink">
                 {app.categories.join(" • ")}
               </dd>
             </div>
           ) : null}
           <div className="flex justify-between gap-4">
-            <dt className="text-ink/50">Aakhri update</dt>
+            <dt className="text-ink/50">{t("detail.statLastUpdate")}</dt>
             <dd className="text-right font-semibold text-ink">
               {app.lastUpdated
                 ? formatDate(new Date(app.lastUpdated).toISOString())
@@ -479,10 +479,10 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       {app.permissions && app.permissions.length > 0 ? (
         <div className="mt-8 px-1">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Permissions
+            {t("detail.permissions")}
           </h2>
           <p className="mt-1 text-xs text-ink/50">
-            Ye app install ke baad in cheezon ki ijazat mang sakti hai:
+            {t("detail.permissionsNote")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {app.permissions.map((p) => (
@@ -490,7 +490,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                 key={p}
                 className="neo-chip rounded-full px-3.5 py-1.5 text-xs font-semibold text-ink/80"
               >
-                {permissionLabel(p)}
+                {permissionLabel(p, t)}
               </span>
             ))}
           </div>
@@ -500,7 +500,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       {uniqueVersions.length > 1 ? (
         <div className="mt-8 px-1">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Version history
+            {t("detail.versionHistory")}
           </h2>
           <ul className="mt-3 space-y-2">
             {uniqueVersions.map((v, i) => (
@@ -512,7 +512,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                   v{v.version}
                   {i === 0 ? (
                     <span className="ml-2 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                      Latest
+                      {t("detail.latest")}
                     </span>
                   ) : null}
                 </span>
@@ -531,7 +531,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
       {similar.length > 0 ? (
         <div className="mt-8">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Is jaisi aur apps
+            {t("detail.similarApps")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {similar.map((a, i) => (
