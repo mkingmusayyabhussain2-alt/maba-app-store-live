@@ -41,6 +41,92 @@ function StepDots({ step }: { step: Step }) {
   );
 }
 
+type UsernameState = "idle" | "checking" | "available" | "taken" | "invalid" | "reserved";
+
+/** Username live check — likhte hi server se poochta hai (debounce ke saath). */
+function useUsernameAvailability(value: string, enabled: boolean): UsernameState {
+  const [state, setState] = useState<UsernameState>("idle");
+  useEffect(() => {
+    const u = value.trim();
+    if (!enabled || !u) {
+      setState("idle");
+      return;
+    }
+    if (!/^[a-zA-Z0-9_.]{3,20}$/.test(u) || /^[._]/.test(u) || /[._]$/.test(u) || u.includes("..")) {
+      setState("invalid");
+      return;
+    }
+    setState("checking");
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/auth/username-available?username=${encodeURIComponent(u)}`,
+          { credentials: "same-origin" },
+        );
+        const data = (await res.json()) as { available?: boolean; reason?: string };
+        if (cancelled) return;
+        if (data.available) setState("available");
+        else if (data.reason === "reserved") setState("reserved");
+        else if (data.reason === "invalid") setState("invalid");
+        else setState("taken");
+      } catch {
+        if (!cancelled) setState("idle");
+      }
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [value, enabled]);
+  return state;
+}
+
+function UsernameHint({ state }: { state: UsernameState }) {
+  const { t } = useLanguage();
+  if (state === "idle") return null;
+  const text =
+    state === "checking"
+      ? t("account.usernameChecking")
+      : state === "available"
+        ? t("account.usernameAvailable")
+        : state === "taken"
+          ? t("account.usernameTaken")
+          : state === "reserved"
+            ? t("account.usernameReserved")
+            : t("account.usernameInvalid");
+  return (
+    <p className={`mt-1 text-xs font-semibold ${state === "available" ? "text-emerald-600" : state === "checking" ? "text-ink/45" : "text-red-600"}`}>
+      {text}
+    </p>
+  );
+}
+
+/** Login | Account Banao tabs — auth ke oopar. */
+function AuthTabs({
+  mode,
+  onChange,
+}: {
+  mode: "password" | "signup" | "forgot" | "old";
+  onChange: (m: "password" | "signup") => void;
+}) {
+  const { t } = useLanguage();
+  const tab = (active: boolean) =>
+    `flex-1 rounded-full px-4 py-2.5 text-sm font-bold transition ${
+      active ? "bg-primary text-white shadow-[0_4px_14px_rgba(47,47,126,0.35)]" : "text-ink/60 hover:text-ink"
+    }`;
+  return (
+    <div className="glass mt-4 flex gap-1 rounded-full p-1" role="tablist">
+      <button type="button" role="tab" aria-selected={mode === "password"} className={tab(mode === "password")} onClick={() => onChange("password")}>
+        {t("account.login")}
+      </button>
+      <button type="button" role="tab" aria-selected={mode === "signup"} className={tab(mode === "signup")} onClick={() => onChange("signup")}>
+        {t("account.createAccountTitle")}
+      </button>
+    </div>
+  );
+}
+
 export default function AccountPage() {
   const { t } = useLanguage();
   const [meLoading, setMeLoading] = useState(true);
@@ -57,9 +143,10 @@ export default function AccountPage() {
   // Naya account review mein gaya ho to ye notice dikhta hai (session nahi milta).
   const [pendingNotice, setPendingNotice] = useState(false);
 
-  // Login mode: password (default — username/email + password),
-  // code (purana email-code flow), forgot (password reset).
-  const [loginMode, setLoginMode] = useState<"password" | "code" | "forgot">("password");
+  // Login mode: password (default — sirf username + password),
+  // signup (naya account, aik baar OTP), old (purana account —
+  // username set karna), forgot (password reset).
+  const [loginMode, setLoginMode] = useState<"password" | "signup" | "forgot" | "old">("password");
   // Ban notice + appeal — login karte waqt ban mile to ye panel dikhta hai.
   const [banPanel, setBanPanel] = useState<{
     email: string;
@@ -77,6 +164,9 @@ export default function AccountPage() {
   const [forgotCode, setForgotCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
+  const [forgotUsername, setForgotUsername] = useState("");
+  const [forgotNeedsUsername, setForgotNeedsUsername] = useState(false);
+  const forgotUsernameState = useUsernameAvailability(forgotUsername, forgotNeedsUsername);
 
   // Username/password set karna (profile view mein)
   const [credUsername, setCredUsername] = useState("");
@@ -85,6 +175,12 @@ export default function AccountPage() {
   const [credBusy, setCredBusy] = useState(false);
   const [credMsg, setCredMsg] = useState<string | null>(null);
   const [credErr, setCredErr] = useState<string | null>(null);
+
+  // Signup / purana account — username + password (step 3)
+  const [signupUsername, setSignupUsername] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [signupConfirm, setSignupConfirm] = useState("");
+  const usernameState = useUsernameAvailability(signupUsername, step === 3 || Boolean(account && !account.name));
 
   // Details form
   const [name, setName] = useState("");
@@ -105,6 +201,36 @@ export default function AccountPage() {
     upload: t("account.purposeUpload"),
     both: t("account.purposeBoth"),
   };
+
+  /** Server ke error code ko user ki zuban mein badlo. */
+  const mapErrorCode = useCallback(
+    (data: { code?: string; retry_after_seconds?: number; error?: string } | null, fallback: string): string => {
+      const minutes = Math.max(1, Math.ceil((data?.retry_after_seconds ?? 300) / 60));
+      switch (data?.code) {
+        case "use_password":
+          return t("account.usePasswordLogin");
+        case "otp_cooldown":
+          return t("account.otpCooldown", { minutes });
+        case "login_locked":
+          return t("account.loginLocked", { minutes });
+        case "wrong_credentials":
+          return t("account.wrongCredentials");
+        case "username_taken":
+          return t("account.usernameTaken");
+        case "username_invalid":
+          return t("account.usernameInvalid");
+        case "username_reserved":
+          return t("account.usernameReserved");
+        case "password_too_short":
+          return t("account.passwordTooShort");
+        case "username_required":
+          return t("account.forgotUsernameNeeded");
+        default:
+          return data?.error ?? fallback;
+      }
+    },
+    [t],
+  );
 
   const applyMe = useCallback((data: MeResponse) => {
     setBannedEmail(data.bannedEmail ?? null);
@@ -190,6 +316,9 @@ export default function AccountPage() {
           ban_until?: string | null;
           review_note?: string | null;
           email?: string;
+          code?: string;
+          retry_after_seconds?: number;
+          error?: string;
         } | null;
         if (b?.banned) {
           setBanPanel({
@@ -201,10 +330,18 @@ export default function AccountPage() {
           setInfo(null);
           return;
         }
-        throw new Error(
-          await apiErrorMessage(res, t("account.codeSendFailedRetry")),
-        );
+        if (b?.code === "use_password") {
+          // Username/password set hai — OTP login band, login tab par bhejo.
+          setLoginMode("password");
+          setInfo(t("account.usePasswordLogin"));
+          setError(null);
+          return;
+        }
+        throw new Error(mapErrorCode(b, t("account.codeSendFailedRetry")));
       }
+      const data = (await res.json().catch(() => ({}))) as { existing_account?: boolean };
+      // Purana account nikla to migration wala rasta, naya hai to signup.
+      setLoginMode(data.existing_account ? "old" : "signup");
       setInfo(t("account.codeSentInbox"));
       setStep(2);
     } catch (err) {
@@ -264,6 +401,9 @@ export default function AccountPage() {
           ban_until?: string | null;
           review_note?: string | null;
           email?: string;
+          code?: string;
+          retry_after_seconds?: number;
+          error?: string;
         } | null;
         if (b?.banned) {
           setBanPanel({
@@ -275,9 +415,7 @@ export default function AccountPage() {
           setLoginPassword("");
           return;
         }
-        throw new Error(
-          await apiErrorMessage(res, t("account.loginFailedRetry")),
-        );
+        throw new Error(mapErrorCode(b, t("account.loginFailedRetry")));
       }
       setInfo(t("account.loginWelcome"));
       setLoginPassword("");
@@ -324,7 +462,10 @@ export default function AccountPage() {
           return;
         }
         throw new Error(
-          await apiErrorMessage(res, t("account.codeSendFailedRetry")),
+          mapErrorCode(
+            banData as { code?: string; retry_after_seconds?: number; error?: string } | null,
+            t("account.codeSendFailedRetry"),
+          ),
         );
       }
       setInfo(t("account.codeSentIfAccount"));
@@ -354,18 +495,31 @@ export default function AccountPage() {
           email: forgotEmail.trim(),
           code: forgotCode.trim(),
           new_password: newPassword,
+          ...(forgotNeedsUsername ? { username: forgotUsername.trim() } : {}),
         }),
       });
-      if (!res.ok)
-        throw new Error(
-          await apiErrorMessage(res, t("account.passwordChangeFailed")),
-        );
+      if (!res.ok) {
+        const data = (await res.clone().json().catch(() => null)) as {
+          code?: string;
+          error?: string;
+        } | null;
+        if (data?.code === "username_required") {
+          // Purana account hai, username set nahi — wahi code chalega.
+          setForgotNeedsUsername(true);
+          setError(t("account.forgotUsernameNeeded"));
+          return;
+        }
+        throw new Error(mapErrorCode(data, t("account.passwordChangeFailed")));
+      }
+      const data = (await res.json().catch(() => ({}))) as { username?: string | null };
       setInfo(t("account.passwordChanged"));
-      setLoginId(forgotEmail.trim());
+      setLoginId(data.username ?? "");
       setNewPassword("");
       setNewPasswordConfirm("");
       setForgotCode("");
       setForgotStep(1);
+      setForgotNeedsUsername(false);
+      setForgotUsername("");
       setLoginMode("password");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("account.passwordChangeFailed"));
@@ -390,10 +544,13 @@ export default function AccountPage() {
         credentials: "same-origin",
         body: JSON.stringify({ username: credUsername.trim(), password: credPassword }),
       });
-      if (!res.ok)
-        throw new Error(
-          await apiErrorMessage(res, t("account.credentialsSaveFailed")),
-        );
+      if (!res.ok) {
+        const data = (await res.clone().json().catch(() => null)) as {
+          code?: string;
+          error?: string;
+        } | null;
+        throw new Error(mapErrorCode(data, t("account.credentialsSaveFailed")));
+      }
       setCredMsg(t("account.credentialsSaved"));
       setCredPassword("");
       setCredConfirm("");
@@ -407,6 +564,10 @@ export default function AccountPage() {
 
   async function completeProfile(e: FormEvent) {
     e.preventDefault();
+    if (signupPassword !== signupConfirm) {
+      setError(t("account.passwordsMismatch"));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -419,12 +580,23 @@ export default function AccountPage() {
           place: place.trim(),
           purpose,
           language,
+          username: signupUsername.trim(),
+          password: signupPassword,
         }),
       });
-      if (!res.ok)
-        throw new Error(
-          await apiErrorMessage(res, t("account.profileSaveFailed")),
-        );
+      if (!res.ok) {
+        const data = (await res.clone().json().catch(() => null)) as {
+          code?: string;
+          error?: string;
+        } | null;
+        if (data?.code === "use_password") {
+          setLoginMode("password");
+          setInfo(t("account.usePasswordLogin"));
+          setError(null);
+          return;
+        }
+        throw new Error(mapErrorCode(data, t("account.profileSaveFailed")));
+      }
       const data = (await res.json()) as {
         status?: string;
         account?: unknown;
@@ -435,7 +607,9 @@ export default function AccountPage() {
         setInfo(null);
         return;
       }
-      setInfo(t("account.accountCreated"));
+      setInfo(loginMode === "old" ? t("account.usernameSetDone") : t("account.accountCreated"));
+      setSignupPassword("");
+      setSignupConfirm("");
       await loadMe();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("account.profileSaveFailed"));
@@ -868,7 +1042,7 @@ export default function AccountPage() {
                 placeholder={t("account.minPasswordPlaceholder")}
                 autoComplete="new-password"
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
             <div>
@@ -882,7 +1056,7 @@ export default function AccountPage() {
                 placeholder={t("account.repeatPassword")}
                 autoComplete="new-password"
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
             {credErr ? <ErrorBox message={credErr} /> : null}
@@ -985,6 +1159,15 @@ export default function AccountPage() {
         <p className="mt-1 text-sm text-ink/55">
           {t("account.loginSubtitle")}
         </p>
+        <AuthTabs
+          mode={loginMode}
+          onChange={(m) => {
+            setStep(1);
+            setError(null);
+            setInfo(null);
+            setLoginMode(m);
+          }}
+        />
 
         {info ? (
           <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
@@ -999,13 +1182,13 @@ export default function AccountPage() {
 
         <form onSubmit={loginWithPassword} className="glass mt-4 rounded-[2rem] p-5">
           <div>
-            <label htmlFor="login-id" className="text-sm font-semibold text-ink/75">{t("account.usernameOrEmail")}</label>
+            <label htmlFor="login-id" className="text-sm font-semibold text-ink/75">{t("account.username")}</label>
             <input
               id="login-id"
               className={inputCls}
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}
-              placeholder={t("account.usernameOrEmailPlaceholder")}
+              placeholder={t("account.usernamePlaceholder")}
               autoComplete="username"
               required
             />
@@ -1033,7 +1216,7 @@ export default function AccountPage() {
           <button
             type="button"
             onClick={() => {
-              setForgotEmail(loginId.includes("@") ? loginId.trim() : "");
+              setForgotEmail("");
               setForgotStep(1);
               setError(null);
               setInfo(null);
@@ -1048,10 +1231,10 @@ export default function AccountPage() {
               setStep(1);
               setError(null);
               setInfo(null);
-              setLoginMode("code");
+              setLoginMode("old");
             }}
             className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary"
-          >{t("account.loginWithCodeLink")}
+          >{t("account.oldAccountLink")}
           </button>
         </form>
         <p className="mt-3 text-center text-xs text-ink/45">
@@ -1073,6 +1256,15 @@ export default function AccountPage() {
         <p className="mt-1 text-sm text-ink/55">
           {t("account.forgotSubtitle")}
         </p>
+        <AuthTabs
+          mode={loginMode}
+          onChange={(m) => {
+            setStep(1);
+            setError(null);
+            setInfo(null);
+            setLoginMode(m);
+          }}
+        />
 
         {info ? (
           <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
@@ -1162,11 +1354,27 @@ export default function AccountPage() {
               placeholder={t("account.repeatPassword")}
               autoComplete="new-password"
               required
-              minLength={6}
+              minLength={8}
             />
+            {forgotNeedsUsername ? (
+              <>
+                <label htmlFor="forgot-username" className="mt-4 block text-sm font-semibold text-ink/75">{t("account.chooseUsername")}</label>
+                <input
+                  id="forgot-username"
+                  className={inputCls}
+                  value={forgotUsername}
+                  onChange={(e) => setForgotUsername(e.target.value)}
+                  placeholder={t("account.usernamePlaceholder")}
+                  autoComplete="username"
+                  required
+                />
+                <UsernameHint state={forgotUsernameState} />
+                <p className="mt-1 text-xs text-ink/45">{t("account.usernameHint")}</p>
+              </>
+            ) : null}
             <button
               type="submit"
-              disabled={busy || forgotCode.length !== 6 || newPassword.length < 6}
+              disabled={busy || forgotCode.length !== 6 || newPassword.length < 8 || (forgotNeedsUsername && forgotUsernameState !== "available")}
               className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
               {busy ? t("account.saving") : t("account.saveNewPassword")}
@@ -1203,13 +1411,30 @@ export default function AccountPage() {
   return (
     <div className="animate-fade-up mx-auto max-w-lg">
       <h1 className="text-xl font-extrabold text-ink">
-        {account ? t("account.completeDetailsTitle") : t("account.createAccountTitle")}
+        {account
+          ? t("account.completeDetailsTitle")
+          : loginMode === "old"
+            ? t("account.oldAccountTitle")
+            : t("account.createAccountTitle")}
       </h1>
       <p className="mt-1 text-sm text-ink/55">
         {account
           ? t("account.completeDetailsSubtitle")
-          : t("account.createAccountSubtitle")}
+          : loginMode === "old"
+            ? t("account.oldAccountSubtitle")
+            : t("account.createAccountSubtitle")}
       </p>
+      {!account ? (
+        <AuthTabs
+          mode={loginMode}
+          onChange={(m) => {
+            setStep(1);
+            setError(null);
+            setInfo(null);
+            setLoginMode(m);
+          }}
+        />
+      ) : null}
 
       <div className="mt-5">
         <StepDots step={effectiveStep} />
@@ -1244,7 +1469,7 @@ export default function AccountPage() {
             autoComplete="email"
           />
           <p className="mt-2 text-xs text-ink/45">
-            {t("account.codeNote")}
+            {t("account.signupOtpNote")}
           </p>
           <button
             type="submit"
@@ -1347,10 +1572,52 @@ export default function AccountPage() {
                 ))}
               </select>
             </div>
+            <div>
+              <label htmlFor="acc-username" className="text-sm font-semibold text-ink/75">{t("account.chooseUsername")}</label>
+              <input
+                id="acc-username"
+                className={inputCls}
+                value={signupUsername}
+                onChange={(e) => setSignupUsername(e.target.value)}
+                placeholder={t("account.usernamePlaceholder")}
+                autoComplete="username"
+                required
+              />
+              <UsernameHint state={usernameState} />
+              <p className="mt-1 text-xs text-ink/45">{t("account.usernameHint")}</p>
+            </div>
+            <div>
+              <label htmlFor="acc-password" className="text-sm font-semibold text-ink/75">{t("account.createPassword")}</label>
+              <input
+                id="acc-password"
+                type="password"
+                className={inputCls}
+                value={signupPassword}
+                onChange={(e) => setSignupPassword(e.target.value)}
+                placeholder={t("account.minPasswordPlaceholder")}
+                autoComplete="new-password"
+                required
+                minLength={8}
+              />
+            </div>
+            <div>
+              <label htmlFor="acc-password-confirm" className="text-sm font-semibold text-ink/75">{t("account.repeatPassword")}</label>
+              <input
+                id="acc-password-confirm"
+                type="password"
+                className={inputCls}
+                value={signupConfirm}
+                onChange={(e) => setSignupConfirm(e.target.value)}
+                placeholder={t("account.repeatPassword")}
+                autoComplete="new-password"
+                required
+                minLength={8}
+              />
+            </div>
           </div>
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || (!account?.username && usernameState !== "available") || signupPassword.length < 8}
             className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy ? t("account.saving") : t("account.completeAccount")}
