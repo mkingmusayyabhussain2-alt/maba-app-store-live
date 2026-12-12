@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSql } from '@/lib/db';
 import { getVisitorCountry } from '@/lib/availability';
+import { cleanDeviceId } from '@/lib/device';
 import { err } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
@@ -8,9 +9,12 @@ export const dynamic = 'force-dynamic';
 /**
  * POST /api/track-download — public, fire-and-forget hisaab ping.
  *
- * Body: { source: 'download-site' | 'store-install', package?: string }
+ * Body: { source: 'download-site' | 'store-install', package?: string,
+ *         deviceId?: string }
  * - download-site: download wali website se store APK ka button daba.
  * - store-install: store ke andar kisi app ka download mukammal hua.
+ * - deviceId (optional): store ke andar ka anonymous device UUID,
+ *   taake download active device se jud sake. Na ho/ghalat ho to NULL.
  *
  * Sirf ginati hai: source + package + mulk (x-vercel-ip-country).
  * Koi IP ya personal data store NAHI hota.
@@ -65,9 +69,10 @@ export async function POST(req: Request) {
     return err('Ghalat data bheja gaya.', 400);
   }
 
-  const { source, package: rawPackage } = body as {
+  const { source, package: rawPackage, deviceId: rawDeviceId } = body as {
     source?: unknown;
     package?: unknown;
+    deviceId?: unknown;
   };
   if (typeof source !== 'string' || !ALLOWED_SOURCES.has(source)) {
     return err('Ghalat source bheja gaya.', 400);
@@ -83,12 +88,24 @@ export async function POST(req: Request) {
     }
   }
 
+  const deviceId = cleanDeviceId(rawDeviceId);
+
   try {
     const sql = getSql();
-    await sql`
-      INSERT INTO download_events (source, package, country)
-      VALUES (${source}, ${pkg}, ${getVisitorCountry(req)})
-    `;
+    try {
+      await sql`
+        INSERT INTO download_events (source, package, country, device_id)
+        VALUES (${source}, ${pkg}, ${getVisitorCountry(req)}, ${deviceId})
+      `;
+    } catch (e) {
+      // Migration 0009 abhi na chali ho (device_id column nahi) to
+      // purane tareeqe se likh do — hisaab kabhi na ruke.
+      console.error('[api] track-download device insert fail, fallback:', e);
+      await sql`
+        INSERT INTO download_events (source, package, country)
+        VALUES (${source}, ${pkg}, ${getVisitorCountry(req)})
+      `;
+    }
   } catch (e) {
     // Hisaab fail ho to bhi download nahi rukna chahiye.
     console.error('[api] track-download insert fail:', e);
