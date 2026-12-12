@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/lib/i18n";
 import Link from "next/link";
 import InstallButton from "@/components/InstallButton";
 import { AppIcon } from "@/components/AppTile";
@@ -19,6 +20,9 @@ export default function AppDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { t } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [app, setApp] = useState<AppItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,12 +37,12 @@ export default function AppDetailPage({
           await fetch(`/api/apps/${encodeURIComponent(id)}`, {
             credentials: "same-origin",
           }),
-          "App ki details load nahi ho sakein.",
+          tRef.current("detail.loadDetailsFailed"),
         );
         if (!cancelled) setApp(data.app ?? null);
       } catch (e) {
         if (!cancelled)
-          setError(e instanceof Error ? e.message : "App load nahi ho saki.");
+          setError(e instanceof Error ? e.message : tRef.current("detail.loadFailed"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -49,32 +53,30 @@ export default function AppDetailPage({
     };
   }, [id]);
 
-  if (loading) return <Spinner label="App load ho rahi hai…" />;
+  if (loading) return <Spinner label={t("detail.loadingApp")} />;
   if (error) return <ErrorBox message={error} />;
   if (!app) {
     return (
       <div className="animate-pop-in px-6 py-16 text-center">
-        <p className="text-lg font-bold text-ink">App nahi mili</p>
-        <p className="mt-2 text-sm text-ink/60">
-          Ye app shayad hata di gayi hai ya link ghalat hai.
-        </p>
+        <p className="text-lg font-bold text-ink">{t("detail.notFoundTitle")}</p>
+        <p className="mt-2 text-sm text-ink/60">{t("detail.notFoundBody")}</p>
         <Link
           href="/"
           className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
-          Store par wapas jao
+          {t("detail.backToStore")}
         </Link>
       </div>
     );
   }
 
   const stats = [
-    { label: "Downloads", value: formatDownloads(app.downloads) },
-    { label: "Size", value: formatSize(app.apk_size) },
-    { label: "Version", value: app.version || "—" },
-    { label: "Category", value: app.category || "—" },
-    { label: "Developer", value: app.developer || "—" },
-    { label: "Added", value: formatDate(app.created_at) },
+    { label: t("detail.downloads"), value: formatDownloads(app.downloads) },
+    { label: t("detail.statSize"), value: formatSize(app.apk_size) },
+    { label: t("detail.statVersion"), value: app.version || "—" },
+    { label: t("detail.category"), value: app.category || "—" },
+    { label: t("detail.developer"), value: app.developer || "—" },
+    { label: t("detail.added"), value: formatDate(app.created_at) },
   ];
 
   return (
@@ -83,7 +85,7 @@ export default function AppDetailPage({
         href="/"
         className="inline-flex items-center gap-1 text-sm font-semibold text-primary/80 hover:text-primary"
       >
-        ← Store par wapas
+        ← {t("detail.backToStoreAria")}
       </Link>
 
       <div className="mt-2 px-1">
@@ -94,7 +96,7 @@ export default function AppDetailPage({
         </div>
         <h1 className="mt-4 text-2xl font-black tracking-tight text-ink">{app.name}</h1>
         <p className="mt-0.5 text-sm text-ink/60">
-          {app.category || "App"} • {app.developer}
+          {app.category || t("detail.app")} • {app.developer}
         </p>
         <p className="mt-2 text-2xl font-extrabold text-primary">
           {formatSize(app.apk_size)}{" "}
@@ -107,22 +109,20 @@ export default function AppDetailPage({
           <InstallButton
             downloadUrl={`/api/apps/${encodeURIComponent(app.id)}/download`}
             fileName={`${app.name || "app"}.apk`}
-            label="Install karo"
             expectedSize={app.apk_size ?? undefined}
             trackPackage={app.package_name ?? app.id}
             className="w-full"
           />
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-ink/55">
-          APK download hogi, phir Android install ki permission mangega —
-          auto-install nahi hai.
+          {t("detail.installNote")}
         </p>
       </div>
 
       {app.screenshots && app.screenshots.length > 0 ? (
         <div className="mt-8 px-1">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Screenshots
+            {t("detail.screenshots")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {app.screenshots.map((src, i) => (
@@ -131,13 +131,13 @@ export default function AppDetailPage({
                 href={src}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Screenshot ${i + 1} bari mein dekho`}
+                aria-label={t("detail.screenshotView", { n: i + 1 })}
                 className="frost-frame shrink-0 overflow-hidden rounded-[1.5rem] shadow-[6px_6px_16px_rgba(163,168,205,0.45)] ring-2 ring-sky-200"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={src}
-                  alt={`${app.name} screenshot ${i + 1}`}
+                  alt={t("detail.screenshotAlt", { name: app.name, n: i + 1 })}
                   loading="lazy"
                   className="h-64 w-auto object-cover"
                 />
@@ -158,10 +158,10 @@ export default function AppDetailPage({
 
       <div className="mt-8 px-1">
         <h2 className="snow-heading text-base font-extrabold tracking-tight">
-          App ke baare mein
+          {t("detail.about")}
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
-          {app.description?.trim() || "Is app ki koi description nahi di gayi."}
+          {app.description?.trim() || t("detail.noDescription")}
         </p>
         <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
           {stats.slice(3).map((s) => (
