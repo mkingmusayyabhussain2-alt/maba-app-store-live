@@ -12,6 +12,7 @@ import { apiJson, formatSize, initialsOf } from "@/components/types";
 import { ErrorBox, Spinner } from "@/components/ui";
 import FdroidTile from "@/components/FdroidTile";
 import type { FdroidApp } from "@/components/FdroidSection";
+import { useLanguage } from "@/lib/i18n";
 import {
   clearSearchHistory,
   getSearchHistory,
@@ -32,6 +33,7 @@ type FdroidResponse = {
  * system mein aate hain — card boxes nahi.
  */
 export default function SearchPage() {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -94,7 +96,7 @@ export default function SearchPage() {
         await fetch(`/api/fdroid?${params.toString()}`, {
           signal: ctrl.signal,
         }),
-        "Apps load nahi ho sakein. Dobara try karo.",
+        t("search.loadFailedRetry"),
       );
       if (!aliveRef.current) return;
       setApps(Array.isArray(data.apps) ? data.apps : []);
@@ -104,16 +106,16 @@ export default function SearchPage() {
       if (!aliveRef.current) return;
       setError(
         e instanceof DOMException && e.name === "AbortError"
-          ? "Load mein zyada waqt lag gaya. Dobara try karo."
+          ? t("search.loadTimeout")
           : e instanceof Error
             ? e.message
-            : "Apps load nahi ho sakein.",
+            : t("search.loadFailed"),
       );
     } finally {
       clearTimeout(timer);
       if (aliveRef.current) setLoading(false);
     }
-  }, [debouncedSearch, limit]);
+  }, [debouncedSearch, limit, t]);
 
   useEffect(() => {
     void load();
@@ -145,10 +147,10 @@ export default function SearchPage() {
         </div>
         <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-1">
           <h1 className="text-xl font-extrabold tracking-tight text-white">
-            Apps search karo
+            {t("search.title")}
           </h1>
           <p className="mt-0.5 text-xs text-white/60">
-            App ka naam likho, foran mil jayegi.
+            {t("search.subtitle")}
           </p>
 
           <div className="relative z-30 mt-3">
@@ -174,7 +176,7 @@ export default function SearchPage() {
                 <path d="M21 21l-4.3-4.3" />
               </svg>
               <label htmlFor="store-search" className="sr-only">
-                Apps search karo
+                {t("search.title")}
               </label>
               <input
                 ref={inputRef}
@@ -186,7 +188,7 @@ export default function SearchPage() {
                 onBlur={() =>
                   setTimeout(() => setSearchFocused(false), 150)
                 }
-                placeholder="Apps search karo…"
+                placeholder={t("search.placeholder")}
                 autoComplete="off"
                 className="w-full bg-transparent py-2 text-sm text-ink outline-none placeholder:text-ink/40"
               />
@@ -197,7 +199,7 @@ export default function SearchPage() {
                     setSearch("");
                     inputRef.current?.focus({ preventScroll: true });
                   }}
-                  aria-label="Search saaf karo"
+                  aria-label={t("search.clearSearch")}
                   className="rounded-full bg-lavender px-2.5 py-1 text-xs font-bold text-ink/80 hover:bg-lavender-soft"
                 >
                   ✕
@@ -252,7 +254,7 @@ export default function SearchPage() {
             {search === "" && searchHistory.length > 0 ? (
               <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
                 <span className="text-xs font-semibold text-white/60">
-                  Haal ki searches:
+                  {t("search.recent")}
                 </span>
                 {searchHistory.map((q) => (
                   <button
@@ -274,7 +276,7 @@ export default function SearchPage() {
                   onClick={() => clearSearchHistory()}
                   className="rounded-full px-3 py-1.5 text-xs font-bold text-violet-soft transition hover:text-white"
                 >
-                  Saaf karo
+                  {t("search.clear")}
                 </button>
               </div>
             ) : null}
@@ -314,29 +316,33 @@ export default function SearchPage() {
               </svg>
             </div>
             <p className="mt-4 text-base font-bold text-ink">
-              Kaunsi app chahiye?
+              {t("search.emptyTitle")}
             </p>
             <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-ink/55">
-              Upar app ka naam likho — masalan VLC, Anki ya Termux.
+              {t("search.emptyHint")}
             </p>
           </div>
         ) : (loading || pending) && apps.length === 0 ? (
-          <Spinner label="Search ho rahi hai…" />
+          <Spinner label={t("search.searching")} />
         ) : error ? (
           <div className="mt-6">
             <ErrorBox message={error} onRetry={() => void load()} />
           </div>
         ) : apps.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-ink/55">
-            Is search mein koi app nahi mili. Naam dobara check kar ke
-            likho.
+            {t("search.noResults")}
           </p>
         ) : (
           <>
             <p className="pt-3 text-xs font-semibold text-ink/50">
-              {total} app{total === 1 ? "" : "s"} mili
+              {t(
+                total === 1
+                  ? "search.resultsCountOne"
+                  : "search.resultsCountMany",
+                { count: total },
+              )}
               {source === "snapshot"
-                ? " • Abhi snapshot list dikh rahi hai"
+                ? ` • ${t("search.snapshotNote")}`
                 : ""}
             </p>
             <div className="flex flex-col">
@@ -350,7 +356,10 @@ export default function SearchPage() {
               ))}
             </div>
             <p className="mt-3 text-center text-xs text-ink/45">
-              {apps.length} / {total} apps dikh rahi hain
+              {t("search.showingCount", {
+                shown: apps.length,
+                total,
+              })}
             </p>
             {total > apps.length && limit < 100 ? (
               <div className="mt-3 text-center">
@@ -359,7 +368,7 @@ export default function SearchPage() {
                   onClick={() => setLimit(100)}
                   className="btn-install rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
                 >
-                  Aur apps dikhao
+                  {t("search.showMore")}
                 </button>
               </div>
             ) : null}
