@@ -152,16 +152,29 @@ export interface ProfileReview {
   ban_until: string | null;
   /** Ban/reject ki wajah (review_note column reuse hota hai). */
   review_note: string | null;
+  /** Auto-ban (migration 0011): 4 ghalat password par system ne band kiya. */
+  auto_banned: boolean;
 }
 
 /** Fetch an email's profile review state (null when no profile exists). */
 export async function getProfileReview(email: string): Promise<ProfileReview | null> {
   const sql = getSql();
-  const rows = await sql`
-    SELECT id, status, retired_at, banned_at, ban_until, review_note
-    FROM profiles WHERE email = ${email} LIMIT 1
-  `;
-  return (firstRow(rows) as ProfileReview | null) ?? null;
+  try {
+    const rows = await sql`
+      SELECT id, status, retired_at, banned_at, ban_until, review_note,
+             COALESCE(auto_banned, false) AS auto_banned
+      FROM profiles WHERE email = ${email} LIMIT 1
+    `;
+    return (firstRow(rows) as ProfileReview | null) ?? null;
+  } catch {
+    // Migration 0011 abhi nahi chali — purane columns se kaam chalao.
+    const rows = await sql`
+      SELECT id, status, retired_at, banned_at, ban_until, review_note
+      FROM profiles WHERE email = ${email} LIMIT 1
+    `;
+    const row = firstRow(rows) as Omit<ProfileReview, 'auto_banned'> | null;
+    return row ? { ...row, auto_banned: false } : null;
+  }
 }
 
 /**
@@ -181,25 +194,46 @@ export function isBanExpired(banUntil: string | null | undefined): boolean {
 export async function liftExpiredBan(email: string): Promise<boolean> {
   const sql = getSql();
   const now = new Date().toISOString();
-  const rows = await sql`
-    UPDATE profiles
-    SET status = 'approved', banned_at = NULL, ban_until = NULL, reviewed_at = ${now}
-    WHERE email = ${email} AND status = 'banned'
-      AND ban_until IS NOT NULL AND ban_until <= ${now}
-    RETURNING id
-  `;
-  return rows.length > 0;
+  try {
+    const rows = await sql`
+      UPDATE profiles
+      SET status = 'approved', banned_at = NULL, ban_until = NULL,
+          auto_banned = false, failed_login_count = 0, reviewed_at = ${now}
+      WHERE email = ${email} AND status = 'banned'
+        AND ban_until IS NOT NULL AND ban_until <= ${now}
+      RETURNING id
+    `;
+    return rows.length > 0;
+  } catch {
+    const rows = await sql`
+      UPDATE profiles
+      SET status = 'approved', banned_at = NULL, ban_until = NULL, reviewed_at = ${now}
+      WHERE email = ${email} AND status = 'banned'
+        AND ban_until IS NOT NULL AND ban_until <= ${now}
+      RETURNING id
+    `;
+    return rows.length > 0;
+  }
 }
 
 /** Lift EVERY expired ban in one query (used by public listings). */
 export async function liftExpiredBans(): Promise<void> {
   const sql = getSql();
   const now = new Date().toISOString();
-  await sql`
-    UPDATE profiles
-    SET status = 'approved', banned_at = NULL, ban_until = NULL, reviewed_at = ${now}
-    WHERE status = 'banned' AND ban_until IS NOT NULL AND ban_until <= ${now}
-  `;
+  try {
+    await sql`
+      UPDATE profiles
+      SET status = 'approved', banned_at = NULL, ban_until = NULL,
+          auto_banned = false, failed_login_count = 0, reviewed_at = ${now}
+      WHERE status = 'banned' AND ban_until IS NOT NULL AND ban_until <= ${now}
+    `;
+  } catch {
+    await sql`
+      UPDATE profiles
+      SET status = 'approved', banned_at = NULL, ban_until = NULL, reviewed_at = ${now}
+      WHERE status = 'banned' AND ban_until IS NOT NULL AND ban_until <= ${now}
+    `;
+  }
 }
 
 /** Roman Urdu message for an ACTIVE ban — until date or permanent + note. */
@@ -342,10 +376,30 @@ export interface PasswordLoginProfile {
   banned_at: string | null;
   ban_until: string | null;
   review_note: string | null;
+  /** Lagataar ghalat password ki ginati (migration 0011). */
+  failed_login_count: number;
+  /** 4 ghalat password par system ne khud band kiya tha. */
+  auto_banned: boolean;
 }
 
 const PASSWORD_LOGIN_COLUMNS = `email, username, password_hash, status,
+  retired_at, banned_at, ban_until, review_note,
+  COALESCE(failed_login_count, 0) AS failed_login_count,
+  COALESCE(auto_banned, false) AS auto_banned`;
+
+const PASSWORD_LOGIN_COLUMNS_OLD = `email, username, password_hash, status,
   retired_at, banned_at, ban_until, review_note`;
+
+function withLoginDefaults(
+  row: Record<string, unknown> | null,
+): PasswordLoginProfile | null {
+  if (!row) return null;
+  return {
+    ...(row as unknown as PasswordLoginProfile),
+    failed_login_count: Number(row.failed_login_count ?? 0),
+    auto_banned: Boolean(row.auto_banned ?? false),
+  };
+}
 
 /**
  * Username ya email se profile dhoondho. Username lowercase store hota
@@ -355,18 +409,32 @@ export async function getProfileByLogin(
   login: string,
 ): Promise<PasswordLoginProfile | null> {
   const sql = getSql();
-  if (login.includes('@')) {
-    const rows = await sql`
-      SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
-      WHERE email = ${normalizeEmail(login)} LIMIT 1
-    `;
-    return (firstRow(rows) as PasswordLoginProfile | null) ?? null;
+  const byEmail = login.includes('@');
+  const value = byEmail ? normalizeEmail(login) : normalizeUsername(login);
+  try {
+    const rows = byEmail
+      ? await sql`
+          SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
+          WHERE email = ${value} LIMIT 1
+        `
+      : await sql`
+          SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
+          WHERE username = ${value} LIMIT 1
+        `;
+    return withLoginDefaults(firstRow(rows) as Record<string, unknown> | null);
+  } catch {
+    // Migration 0011 abhi nahi chali — purane columns.
+    const rows = byEmail
+      ? await sql`
+          SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS_OLD)} FROM profiles
+          WHERE email = ${value} LIMIT 1
+        `
+      : await sql`
+          SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS_OLD)} FROM profiles
+          WHERE username = ${value} LIMIT 1
+        `;
+    return withLoginDefaults(firstRow(rows) as Record<string, unknown> | null);
   }
-  const rows = await sql`
-    SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
-    WHERE username = ${normalizeUsername(login)} LIMIT 1
-  `;
-  return (firstRow(rows) as PasswordLoginProfile | null) ?? null;
 }
 
 /** Rate-limit key ke liye caller ka IP (Vercel ke peeche x-forwarded-for). */
@@ -403,11 +471,19 @@ export async function getProfileByUsername(
   username: string,
 ): Promise<PasswordLoginProfile | null> {
   const sql = getSql();
-  const rows = await sql`
-    SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
-    WHERE username = ${normalizeUsername(username)} LIMIT 1
-  `;
-  return (firstRow(rows) as PasswordLoginProfile | null) ?? null;
+  try {
+    const rows = await sql`
+      SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
+      WHERE username = ${normalizeUsername(username)} LIMIT 1
+    `;
+    return withLoginDefaults(firstRow(rows) as Record<string, unknown> | null);
+  } catch {
+    const rows = await sql`
+      SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS_OLD)} FROM profiles
+      WHERE username = ${normalizeUsername(username)} LIMIT 1
+    `;
+    return withLoginDefaults(firstRow(rows) as Record<string, unknown> | null);
+  }
 }
 
 /** Username kisi aur ne liya hua hai ya nahi (apni email exclude kar ke). */
@@ -427,4 +503,67 @@ export async function isUsernameTaken(
         WHERE username = ${normalizeUsername(username)} LIMIT 1
       `;
   return Boolean(firstRow(rows));
+}
+
+// ---------------------------------------------------------- auto-ban
+// Owner ka rule: 4 dafa lagataar ghalat password = account khud band.
+// Ban muddat wala nahi hai (ban_until NULL) — sirf owner admin app se
+// khole ya appeal approve kare to login dobara hoga.
+
+export const MAX_WRONG_PASSWORDS = 4;
+export const AUTO_BAN_REASON = '4 dafa ghalat password';
+
+/**
+ * Ek ghalat password ginati mein jodo (atomic). Nayi ginati wapas milti
+ * hai, ya null jab migration 0011 abhi nahi chali (ginati nahi hogi,
+ * login phir bhi chalta rahega).
+ */
+export async function recordWrongPassword(
+  email: string,
+): Promise<number | null> {
+  const sql = getSql();
+  try {
+    const rows = await sql`
+      UPDATE profiles
+      SET failed_login_count = COALESCE(failed_login_count, 0) + 1
+      WHERE email = ${email}
+      RETURNING failed_login_count
+    `;
+    const row = firstRow(rows) as { failed_login_count: number } | null;
+    return row ? Number(row.failed_login_count) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Sahi password / password reset / account khulne par ginati saaf. */
+export async function resetWrongPasswords(email: string): Promise<void> {
+  const sql = getSql();
+  await sql`
+    UPDATE profiles SET failed_login_count = 0 WHERE email = ${email}
+  `.catch(() => undefined);
+}
+
+/**
+ * Account auto-band karo: status banned, muddat nahi (ban_until NULL),
+ * wajah review_note mein, ginati 0, saare sessions khatam. Sirf
+ * approved account band hota hai — race mein doosri koshish 0 rows
+ * degi aur false milega.
+ */
+export async function autoBanAccount(email: string): Promise<boolean> {
+  const sql = getSql();
+  const now = new Date().toISOString();
+  const rows = await sql`
+    UPDATE profiles
+    SET status = 'banned', banned_at = ${now}, ban_until = NULL,
+        review_note = ${AUTO_BAN_REASON}, auto_banned = true,
+        failed_login_count = 0, reviewed_at = ${now}
+    WHERE email = ${email} AND status = 'approved'
+    RETURNING id
+  `;
+  if (rows.length === 0) return false;
+  await sql`DELETE FROM sessions WHERE email = ${email}`.catch(
+    () => undefined,
+  );
+  return true;
 }

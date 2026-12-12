@@ -92,6 +92,9 @@ export interface Appeal {
   created_at: string;
   decided_at: string | null;
   decided_note: string | null;
+  /** Appeal ke waqt ka snapshot (migration 0011). */
+  username?: string | null;
+  ban_reason?: string | null;
 }
 
 export interface AppRow {
