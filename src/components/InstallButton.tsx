@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/lib/i18n";
 
 type Status = "idle" | "downloading" | "done" | "error";
 
@@ -53,7 +54,7 @@ const RING_C = 2 * Math.PI * RING_R;
 export default function InstallButton({
   downloadUrl,
   fileName,
-  label = "Install karo",
+  label,
   expectedSize,
   trackPackage,
   className = "",
@@ -76,6 +77,7 @@ export default function InstallButton({
   /** Haalat badalte hi call hota hai — detail page icon ring ke liye. */
   onStateChange?: (state: InstallState) => void;
 }) {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -209,7 +211,7 @@ export default function InstallButton({
       if (!nativeSessionRef.current) return;
       setPaused(false);
       setPending(false);
-      setError("Download nahi ho saka.");
+      setError(t("install.failed"));
       setStatus("error");
     }
     function onCancelled() {
@@ -240,7 +242,7 @@ export default function InstallButton({
       window.removeEventListener("maba-download-cancelled", onCancelled);
       window.removeEventListener("maba-download-paused", onPaused);
     };
-  }, []);
+  }, [t]);
 
   /** Anchor download ke baad ring thori der dikhao, phir "done" karo. */
   function finishViaAnchor() {
@@ -283,7 +285,7 @@ export default function InstallButton({
     // Offline ho to sach batao — download internet ke bagair nahi hoga,
     // khamoshi se fail bhi na ho.
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setError("Internet nahi hai — download ke liye internet chahiye.");
+      setError(t("install.offline"));
       setStatus("error");
       return;
     }
@@ -336,7 +338,7 @@ export default function InstallButton({
       });
       responded = true;
       if (!res.ok) {
-        throw new Error("Download shuru nahi ho saki. Dobara try karo.");
+        throw new Error(t("install.startFailed"));
       }
       if (!res.body) {
         // Body nahi mili — seedha anchor download.
@@ -386,7 +388,7 @@ export default function InstallButton({
         return;
       }
       setError(
-        e instanceof Error ? e.message : "Download fail ho gaya.",
+        e instanceof Error ? e.message : t("install.downloadFailed"),
       );
       setStatus("error");
     }
@@ -434,12 +436,12 @@ export default function InstallButton({
         </div>
         <p className="text-center text-sm font-bold text-ink/80">
           {paused
-            ? "Download ruk gaya hai…"
+            ? t("install.paused")
             : pending
-              ? "Pending…"
+              ? t("install.pending")
               : mode === "legacy"
-                ? "Download neeche ho raha hai — mukammal hone par neeche Install dabana"
-                : "Download ho raha hai…"}
+                ? t("install.legacyDownloading")
+                : t("install.downloading")}
         </p>
         {mode === "bridge" ? (
           <button
@@ -447,7 +449,7 @@ export default function InstallButton({
             onClick={cancelNative}
             className="rounded-full bg-white px-5 py-2 text-sm font-bold text-ink/75 ring-1 ring-line transition hover:bg-lavender-soft"
           >
-            Cancel karo
+            {t("install.cancel")}
           </button>
         ) : null}
         {mode === "legacy" ? (
@@ -459,7 +461,7 @@ export default function InstallButton({
             }}
             className="text-xs font-bold text-primary underline-offset-2 hover:underline"
           >
-            Dobara try karo
+            {t("common.retry")}
           </button>
         ) : null}
       </div>
@@ -472,10 +474,10 @@ export default function InstallButton({
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-xl font-black text-white">
           ✓
         </span>
-        <p className="text-sm font-extrabold text-ink">
-          Download ho gaya
+        <p className="text-sm font-extrabold text-ink">{t("install.done")}</p>
+        <p className="text-xs font-bold text-ink/60">
+          {t("install.completePercent", { pct: 100 })}
         </p>
-        <p className="text-xs font-bold text-ink/60">100% mukammal</p>
         {mode === "bridge" ? (
           <button
             type="button"
@@ -496,7 +498,7 @@ export default function InstallButton({
               <path d="M6 10l6 6 6-6" />
               <path d="M4 20h16" />
             </svg>
-            Install karo
+            {t("install.installNow")}
           </button>
         ) : null}
       </div>
@@ -507,14 +509,14 @@ export default function InstallButton({
     return (
       <div className={`flex flex-col items-center gap-2 py-2 ${className}`}>
         <p className="text-center text-sm font-semibold text-red-700">
-          {error ?? "Download fail ho gaya."}
+          {error ?? t("install.downloadFailed")}
         </p>
         <button
           type="button"
           onClick={() => void start()}
           className="btn-install rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
         >
-          Dobara try karo
+          {t("common.retry")}
         </button>
       </div>
     );
@@ -540,7 +542,7 @@ export default function InstallButton({
         <path d="M6 10l6 6 6-6" />
         <path d="M4 20h16" />
       </svg>
-      {label}
+      {label ?? t("install.installNow")}
     </button>
   );
 }

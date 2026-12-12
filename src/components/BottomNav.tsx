@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "@/lib/i18n";
 
 const NAV = [
-  { href: "/", label: "Store", icon: "store" },
-  { href: "/release", label: "Release", icon: "upload" },
-  { href: "/account", label: "Account", icon: "user" },
-  { href: "/search", label: "Search", icon: "search" },
-  { href: "/admin", label: "Admin", icon: "shield" },
+  { href: "/", labelKey: "nav.store", icon: "store" },
+  { href: "/release", labelKey: "nav.release", icon: "upload" },
+  { href: "/account", labelKey: "nav.account", icon: "user" },
+  { href: "/search", labelKey: "common.search", icon: "search" },
+  { href: "/admin", labelKey: "nav.admin", icon: "shield" },
 ] as const;
 
 type IconName = (typeof NAV)[number]["icon"];
@@ -69,8 +70,9 @@ function NavIcon({ name }: { name: IconName }) {
 
 export function TopNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   return (
-    <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+    <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.mainAria")}>
       {NAV.map((item) => {
         const active =
           item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -85,7 +87,7 @@ export function TopNav() {
                 : "text-white/70 hover:bg-white/10 hover:text-white"
             }`}
           >
-            {item.label}
+            {t(item.labelKey)}
           </Link>
         );
       })}
@@ -100,6 +102,7 @@ export function TopNav() {
  */
 export function BottomNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
   const side = NAV.filter((item) => item.href !== "/");
@@ -124,7 +127,7 @@ export function BottomNav() {
         >
           <NavIcon name={item.icon} />
         </span>
-        {item.label}
+        {t(item.labelKey)}
       </Link>
     );
   };
@@ -133,7 +136,7 @@ export function BottomNav() {
   return (
     <nav
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 md:hidden"
-      aria-label="Bottom navigation"
+      aria-label={t("nav.bottomAria")}
     >
       <div className="glass-strong snow-cap mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] px-2 pb-2.5 pt-3">
         {sideLink(side[0])}
@@ -155,7 +158,7 @@ export function BottomNav() {
           >
             <NavIcon name={store.icon} />
           </span>
-          {store.label}
+          {t(store.labelKey)}
         </Link>
         {sideLink(side[2])}
         {sideLink(side[3])}

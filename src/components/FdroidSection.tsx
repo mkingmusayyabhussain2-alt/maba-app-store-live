@@ -11,6 +11,7 @@ import WishlistButton, {
 } from "@/components/WishlistButton";
 import AppRequestForm from "@/components/AppRequestForm";
 import TextSizeControl from "@/components/TextSizeControl";
+import { useLanguage } from "@/lib/i18n";
 import {
   clearSearchHistory,
   getDownloadHistory,
@@ -53,12 +54,12 @@ type FdroidResponse = {
 
 type SortKey = "" | "name" | "newest" | "smallest" | "largest";
 
-const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "", label: "MABA tartib" },
-  { value: "name", label: "Naam (A–Z)" },
-  { value: "newest", label: "Nayi pehle" },
-  { value: "smallest", label: "Chhoti pehle" },
-  { value: "largest", label: "Bari pehle" },
+const SORT_OPTIONS: { value: SortKey; labelKey: string }[] = [
+  { value: "", labelKey: "home.sortMaba" },
+  { value: "name", labelKey: "home.sortName" },
+  { value: "newest", labelKey: "home.sortNewest" },
+  { value: "smallest", labelKey: "home.sortSmallest" },
+  { value: "largest", labelKey: "home.sortLargest" },
 ];
 
 /** Mashhoor apps — Trending row ke liye (jo catalog mein hon). */
@@ -94,9 +95,9 @@ const EDITORS_CHOICE_PACKAGES = [
 
 /** Curated collections — har collection mein sirf wohi apps dikhengi
  * jo catalog mein maujood hon; missing packages khamoshi se skip. */
-const COLLECTIONS: { title: string; packages: string[] }[] = [
+const COLLECTIONS: { titleKey: string; packages: string[] }[] = [
   {
-    title: "Students ke liye",
+    titleKey: "home.collectionStudents",
     packages: [
       "com.ichi2.anki",
       "org.wikipedia",
@@ -106,7 +107,7 @@ const COLLECTIONS: { title: string; packages: string[] }[] = [
     ],
   },
   {
-    title: "Photo & Video",
+    titleKey: "home.collectionPhotoVideo",
     packages: [
       "org.videolan.vlc",
       "org.schabi.newpipe",
@@ -116,7 +117,7 @@ const COLLECTIONS: { title: string; packages: string[] }[] = [
     ],
   },
   {
-    title: "Tools",
+    titleKey: "home.collectionTools",
     packages: [
       "me.zhanghai.android.files",
       "org.localsend.localsend_app",
@@ -127,6 +128,79 @@ const COLLECTIONS: { title: string; packages: string[] }[] = [
     ],
   },
 ];
+
+/** Category label keys — catalog naam sirf label hai; pickCategory ko
+ * asal naam (value) hi jata hai. Na-maloom category naam waisa hi dikhta hai. */
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  "Ambient Sound": "home.category.ambientSound",
+  "App Manager": "home.category.appManager",
+  "App Store & Updater": "home.category.appStoreAndUpdater",
+  "Battery": "home.category.battery",
+  "Board Game": "home.category.boardGame",
+  "Browser": "home.category.browser",
+  "Calendar & Agenda": "home.category.calendarAndAgenda",
+  "Card Game": "home.category.cardGame",
+  "Cast": "home.category.cast",
+  "Casual Game": "home.category.casualGame",
+  "Clock": "home.category.clock",
+  "Cloud Storage & File Sync": "home.category.cloudStorageAndFileSync",
+  "Connectivity": "home.category.connectivity",
+  "DNS & Hosts": "home.category.dnsAndHosts",
+  "Development": "home.category.development",
+  "Download": "home.category.download",
+  "Draw": "home.category.draw",
+  "Educational Game": "home.category.educationalGame",
+  "Email": "home.category.email",
+  "Emulator": "home.category.emulator",
+  "File Encryption & Vault": "home.category.fileEncryptionAndVault",
+  "File Manager": "home.category.fileManager",
+  "File Transfer": "home.category.fileTransfer",
+  "Firewall": "home.category.firewall",
+  "Graphics": "home.category.graphics",
+  "Habit Tracker": "home.category.habitTracker",
+  "Internet": "home.category.internet",
+  "Keyboard & IME": "home.category.keyboardAndIME",
+  "Launcher": "home.category.launcher",
+  "Local Media Player": "home.category.localMediaPlayer",
+  "Location Tracker & Sharer": "home.category.locationTrackerAndSharer",
+  "Messaging": "home.category.messaging",
+  "Multimedia": "home.category.multimedia",
+  "Music Practice Tool": "home.category.musicPracticeTool",
+  "Navigation": "home.category.navigation",
+  "Note": "home.category.note",
+  "Notification": "home.category.notification",
+  "Online Media Player": "home.category.onlineMediaPlayer",
+  "Password & 2FA": "home.category.passwordAnd2FA",
+  "Phone & SMS": "home.category.phoneAndSMS",
+  "Podcast": "home.category.podcast",
+  "Public Transport": "home.category.publicTransport",
+  "Puzzle Game": "home.category.puzzleGame",
+  "Radio": "home.category.radio",
+  "Reading": "home.category.reading",
+  "Religion": "home.category.religion",
+  "Remote Access": "home.category.remoteAccess",
+  "Remote Controller": "home.category.remoteController",
+  "Schedule": "home.category.schedule",
+  "Science & Education": "home.category.scienceAndEducation",
+  "Security": "home.category.security",
+  "Social Network": "home.category.socialNetwork",
+  "Sport Game": "home.category.sportGame",
+  "Sports & Health": "home.category.sportsAndHealth",
+  "Strategy Game": "home.category.strategyGame",
+  "System": "home.category.system",
+  "Task": "home.category.task",
+  "Text Editor": "home.category.textEditor",
+  "Theming": "home.category.theming",
+  "Time Tracker": "home.category.timeTracker",
+  "Timer": "home.category.timer",
+  "VPN & Proxy": "home.category.vpnAndProxy",
+  "Volume": "home.category.volume",
+  "Wallet": "home.category.wallet",
+  "Wallpaper": "home.category.wallpaper",
+  "Weather": "home.category.weather",
+  "Word Game": "home.category.wordGame",
+  "Writing": "home.category.writing",
+};
 
 /** List view ki pasand — localStorage mein save hoti hai. */
 const VIEW_MODE_KEY = "maba-view-mode";
@@ -353,6 +427,7 @@ function CategoryIcon({ name }: { name: string }) {
  * dekhi) sirf tab dikhte hain jab koi search/filter na ho.
  */
 export default function FdroidSection() {
+  const { t } = useLanguage();
   const [apps, setApps] = useState<FdroidApp[]>([]);
   const [total, setTotal] = useState(0);
   const [source, setSource] = useState<"live" | "snapshot">("live");
@@ -392,8 +467,8 @@ export default function FdroidSection() {
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => clearTimeout(timer);
   }, [search]);
 
   // Search history — search mukammal hote hi save karo (nayee pehle, 8).
@@ -450,7 +525,7 @@ export default function FdroidSection() {
         await fetch(`/api/fdroid?${params.toString()}`, {
           signal: ctrl.signal,
         }),
-        "Apps load nahi ho sakein. Dobara try karo.",
+        t("home.errorLoadAppsRetry"),
       );
       if (!aliveRef.current) return;
       setApps(Array.isArray(data.apps) ? data.apps : []);
@@ -461,16 +536,16 @@ export default function FdroidSection() {
       if (!aliveRef.current) return;
       setError(
         e instanceof DOMException && e.name === "AbortError"
-          ? "Load mein zyada waqt lag gaya. Dobara try karo."
+          ? t("home.errorLoadTimeout")
           : e instanceof Error
             ? e.message
-            : "Apps load nahi ho sakein.",
+            : t("home.errorLoadApps"),
       );
     } finally {
       clearTimeout(timer);
       if (aliveRef.current) setLoading(false);
     }
-  }, [debouncedSearch, limit, category, sort, smallOnly, wishlistMode, downloadsMode]);
+  }, [debouncedSearch, limit, category, sort, smallOnly, wishlistMode, downloadsMode, t]);
 
   useEffect(() => {
     void load();
@@ -483,7 +558,7 @@ export default function FdroidSection() {
       try {
         const data = await apiJson<FdroidResponse>(
           await fetch("/api/fdroid?sort=newest&limit=8"),
-          "Nayi apps load nahi ho sakein.",
+          t("home.errorLoadNewApps"),
         );
         if (!cancelled && Array.isArray(data.apps)) setNewApps(data.apps);
       } catch {
@@ -494,7 +569,7 @@ export default function FdroidSection() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   // Curated rows (MABA ki Pasand, Collections, Trending) — in ki apps
   // main list mein nahi hoti, is liye package ids se alag se fetch
@@ -509,7 +584,7 @@ export default function FdroidSection() {
           await fetch(
             `/api/fdroid?packages=${packages.map(encodeURIComponent).join(",")}`,
           ),
-          "Curated apps load nahi ho sakein.",
+          t("home.errorLoadCurated"),
         );
         return Array.isArray(data.apps) ? data.apps : [];
       };
@@ -529,7 +604,7 @@ export default function FdroidSection() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   // Haal hi mein dekhi — localStorage se packages, phir un ki details.
   const loadRecent = useCallback(async () => {
@@ -543,13 +618,13 @@ export default function FdroidSection() {
         await fetch(
           `/api/fdroid?packages=${list.map(encodeURIComponent).join(",")}`,
         ),
-        "Haal hi mein dekhi apps load nahi ho sakein.",
+        t("home.errorLoadRecent"),
       );
       if (Array.isArray(data.apps)) setRecentApps(data.apps);
     } catch {
       // Row chhupi rahegi.
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadRecent();
@@ -608,7 +683,7 @@ export default function FdroidSection() {
     if (collectionApps.length === 0) return [];
     const byPackage = new Map(collectionApps.map((a) => [a.package, a]));
     return COLLECTIONS.map((c) => ({
-      title: c.title,
+      titleKey: c.titleKey,
       apps: c.packages
         .map((p) => byPackage.get(p))
         .filter((a): a is FdroidApp => Boolean(a)),
@@ -660,7 +735,7 @@ export default function FdroidSection() {
             <path d="M21 21l-4.3-4.3" />
           </svg>
           <label htmlFor="fdroid-search" className="sr-only">
-            Apps search karo
+            {t("home.searchApps")}
           </label>
           <input
             id="fdroid-search"
@@ -671,7 +746,7 @@ export default function FdroidSection() {
             onBlur={() =>
               setTimeout(() => setSearchFocused(false), 150)
             }
-            placeholder="Apps search karo…"
+            placeholder={t("home.searchAppsPlaceholder")}
             autoComplete="off"
             className="w-full bg-transparent py-2 text-sm text-ink outline-none placeholder:text-ink/40"
           />
@@ -679,7 +754,7 @@ export default function FdroidSection() {
             <button
               type="button"
               onClick={() => setSearch("")}
-              aria-label="Search saaf karo"
+              aria-label={t("home.clearSearch")}
               className="rounded-full bg-lavender px-2.5 py-1 text-xs font-bold text-ink/80 hover:bg-lavender-soft"
             >
               ✕
@@ -732,7 +807,7 @@ export default function FdroidSection() {
         {searchFocused && search === "" && searchHistory.length > 0 ? (
           <div className="mt-2 flex flex-wrap items-center gap-2 px-1">
             <span className="text-xs font-semibold text-white/60">
-              Haal ki searches:
+              {t("home.recentSearches")}
             </span>
             {searchHistory.map((q) => (
               <button
@@ -751,7 +826,7 @@ export default function FdroidSection() {
               onClick={() => clearSearchHistory()}
               className="rounded-full px-3 py-1.5 text-xs font-bold text-violet-soft transition hover:text-white"
             >
-              Saaf karo
+              {t("home.clear")}
             </button>
           </div>
         ) : null}
@@ -777,10 +852,10 @@ export default function FdroidSection() {
             className="pointer-events-none absolute -bottom-20 -left-8 h-44 w-44 rounded-full bg-primary/40 blur-2xl"
           />
           <p className="relative flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-violet-soft">
-            Aaj ki App
+            {t("home.appOfTheDay")}
             <span className="inline-flex items-center gap-1 rounded-full bg-sky-300/15 px-2.5 py-1 text-[10px] font-extrabold normal-case tracking-normal text-sky-200 ring-1 ring-sky-200/35">
               <SnowflakeIcon className="h-3 w-3" />
-              Winter Special
+              {t("home.winterSpecial")}
             </span>
           </p>
           <Link
@@ -795,7 +870,7 @@ export default function FdroidSection() {
                 {appOfTheDay.summary}
               </span>
               <span className="mt-2 block text-xs font-semibold text-white/65">
-                v{appOfTheDay.version} • {formatSize(appOfTheDay.size)} • Free
+                v{appOfTheDay.version} • {formatSize(appOfTheDay.size)} • {t("home.freeLabel")}
               </span>
               <span
                 aria-hidden
@@ -809,7 +884,7 @@ export default function FdroidSection() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={appOfTheDay.icon}
-                  alt={`${appOfTheDay.name} ka icon`}
+                  alt={t("home.appIconAlt", { name: appOfTheDay.name })}
                   className="block h-24 w-24 rounded-[1.5rem] bg-white/10 object-cover p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-2 ring-sky-200/60 sm:h-28 sm:w-28"
                 />
               </span>
@@ -827,7 +902,7 @@ export default function FdroidSection() {
               href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
               className="btn-install inline-flex flex-1 items-center justify-center rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-primary shadow-[0_6px_18px_rgba(0,0,0,0.2)]"
             >
-              Install karo
+              {t("home.installNow")}
             </Link>
             <WishlistButton
               pkg={appOfTheDay.package}
@@ -861,7 +936,7 @@ export default function FdroidSection() {
       {showSections && trending.length > 0 ? (
         <div className="mt-8">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Aaj ki Trending
+            {t("home.trendingToday")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {trending.map((app, i) => (
@@ -877,7 +952,7 @@ export default function FdroidSection() {
       {showSections && newApps.length > 0 ? (
         <div className="mt-8">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Nayi Apps
+            {t("home.newApps")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {newApps.map((app, i) => (
@@ -893,10 +968,10 @@ export default function FdroidSection() {
       {showSections && editorsChoice.length > 0 ? (
         <div className="mt-8">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            MABA ki Pasand
+            {t("home.editorsChoice")}
           </h2>
           <p className="mt-0.5 text-xs text-ink/50">
-            Hamari team ki pasandeeda behtareen apps
+            {t("home.editorsChoiceSub")}
           </p>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {editorsChoice.map((app, i) => (
@@ -911,9 +986,9 @@ export default function FdroidSection() {
       {/* Collections */}
       {showSections
         ? collections.map((c) => (
-            <div key={c.title} className="mt-8">
+            <div key={c.titleKey} className="mt-8">
               <h2 className="snow-heading text-base font-extrabold tracking-tight">
-                {c.title}
+                {t(c.titleKey)}
               </h2>
               <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
                 {c.apps.map((app, i) => (
@@ -930,7 +1005,7 @@ export default function FdroidSection() {
       {showSections && recentApps.length > 0 ? (
         <div className="mt-8">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Haal hi mein dekhi
+            {t("home.recentlyViewed")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
             {recentApps.map((app, i) => (
@@ -946,7 +1021,7 @@ export default function FdroidSection() {
       <div
         className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-3 pt-4"
         role="group"
-        aria-label="Categories"
+        aria-label={t("home.categories")}
       >
         <button
           type="button"
@@ -955,7 +1030,7 @@ export default function FdroidSection() {
           className={catBtnClass(!wishlistMode && !downloadsMode && category === "")}
         >
           <span className={catIconClass(!wishlistMode && !downloadsMode && category === "")}><CategoryIcon name="Sab" /></span>
-          <span className="w-full truncate text-center">Sab</span>
+          <span className="w-full truncate text-center">{t("home.categoryAll")}</span>
         </button>
         {categories.slice(0, 14).map((c) => (
           <button
@@ -967,7 +1042,7 @@ export default function FdroidSection() {
           >
             <span className={catIconClass(!wishlistMode && !downloadsMode && category === c.name)}><CategoryIcon name={c.name} /></span>
             <span className="w-full truncate text-center">
-              {c.name}{" "}
+              {CATEGORY_LABEL_KEYS[c.name] ? t(CATEGORY_LABEL_KEYS[c.name]) : c.name}{" "}
               <span className="text-[10px] opacity-60">{c.count}</span>
             </span>
           </button>
@@ -997,7 +1072,7 @@ export default function FdroidSection() {
             </svg>
           </span>
           <span className="w-full truncate text-center">
-            Wishlist{" "}
+            {t("home.wishlist")}{" "}
             {wishlistCount > 0 ? (
               <span className="text-[10px] opacity-60">{wishlistCount}</span>
             ) : null}
@@ -1030,7 +1105,7 @@ export default function FdroidSection() {
             </svg>
           </span>
           <span className="w-full truncate text-center">
-            Downloads{" "}
+            {t("home.downloads")}{" "}
             {downloadsCount > 0 ? (
               <span className="text-[10px] opacity-60">{downloadsCount}</span>
             ) : null}
@@ -1041,7 +1116,7 @@ export default function FdroidSection() {
       {/* Sort + chhoti apps filter */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <label htmlFor="fdroid-sort" className="sr-only">
-          Apps ki tartib
+          {t("home.sortLabel")}
         </label>
         <select
           id="fdroid-sort"
@@ -1051,7 +1126,7 @@ export default function FdroidSection() {
         >
           {SORT_OPTIONS.map((o) => (
             <option key={o.value} value={o.value} className="bg-white">
-              {o.label}
+              {t(o.labelKey)}
             </option>
           ))}
         </select>
@@ -1065,20 +1140,20 @@ export default function FdroidSection() {
               : "neo-chip text-ink/75 hover:text-ink"
           }`}
         >
-          Chhoti apps (10 MB se kam)
+          {t("home.smallApps")}
         </button>
         {/* Grid / List view */}
         <div
           className="neo-inset inline-flex rounded-full p-1"
           role="group"
-          aria-label="Apps dikhane ka tareeqa"
+          aria-label={t("home.viewModeLabel")}
         >
           <button
             type="button"
             onClick={() => setView("grid")}
             aria-pressed={viewMode === "grid"}
-            aria-label="Grid view"
-            title="Grid view"
+            aria-label={t("home.gridView")}
+            title={t("home.gridView")}
             className={`flex items-center justify-center rounded-full p-2 transition ${
               viewMode === "grid"
                 ? "bg-primary text-white"
@@ -1105,8 +1180,8 @@ export default function FdroidSection() {
             type="button"
             onClick={() => setView("list")}
             aria-pressed={viewMode === "list"}
-            aria-label="List view"
-            title="List view"
+            aria-label={t("home.listView")}
+            title={t("home.listView")}
             className={`flex items-center justify-center rounded-full p-2 transition ${
               viewMode === "list"
                 ? "bg-primary text-white"
@@ -1134,18 +1209,18 @@ export default function FdroidSection() {
         </div>
         {wishlistMode ? (
           <span className="text-xs font-semibold text-ink/50">
-            Wishlist mein {total} app{total === 1 ? "" : "s"}
+            {t(total === 1 ? "home.wishlistCountOne" : "home.wishlistCountMany", { count: total })}
           </span>
         ) : null}
         {downloadsMode ? (
           <span className="text-xs font-semibold text-ink/50">
-            Meri Downloads mein {total} app{total === 1 ? "" : "s"}
+            {t(total === 1 ? "home.downloadsCountOne" : "home.downloadsCountMany", { count: total })}
           </span>
         ) : null}
       </div>
 
       {loading ? (
-        <Spinner label="Loading..." />
+        <Spinner label={t("home.loadingLabel")} />
       ) : error ? (
         <div className="mt-6">
           <ErrorBox message={error} onRetry={() => void load()} />
@@ -1153,10 +1228,10 @@ export default function FdroidSection() {
       ) : apps.length === 0 ? (
         <p className="mt-4 px-4 py-10 text-center text-sm text-ink/55">
           {wishlistMode
-            ? "Wishlist khaali hai — kisi app par dil wale button se save karo."
+            ? t("home.emptyWishlist")
             : downloadsMode
-              ? "Abhi koi download nahi — kisi app par Install dabao, woh yahan aayegi."
-              : "Is search mein koi app nahi mili."}
+              ? t("home.emptyDownloads")
+              : t("home.emptySearch")}
         </p>
       ) : (
         <>
@@ -1179,10 +1254,8 @@ export default function FdroidSection() {
             </div>
           )}
           <p className="mt-3 text-center text-xs text-ink/45">
-            {apps.length} / {total} apps dikh rahi hain
-            {source === "snapshot"
-              ? " • Abhi snapshot list dikh rahi hai"
-              : ""}
+            {t("home.showingCount", { shown: apps.length, total })}
+            {source === "snapshot" ? t("home.snapshotNote") : ""}
           </p>
           {!wishlistMode && !downloadsMode && total > apps.length && limit < 100 ? (
             <div className="mt-3 text-center">
@@ -1191,7 +1264,7 @@ export default function FdroidSection() {
                 onClick={() => setLimit(100)}
                 className="btn-install rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
               >
-                Aur apps dikhao
+                {t("home.showMoreApps")}
               </button>
             </div>
           ) : null}
@@ -1202,10 +1275,10 @@ export default function FdroidSection() {
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         <div className="glass rounded-[2rem] p-5">
           <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            Settings
+            {t("home.settings")}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-ink/55">
-            Text ka size apni pasand se chuno — poori store par lagoo hoga.
+            {t("home.settingsTextSize")}
           </p>
           <div className="mt-4">
             <TextSizeControl />

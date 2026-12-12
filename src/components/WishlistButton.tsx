@@ -6,6 +6,7 @@ import {
   isWishlisted,
   toggleWishlist,
 } from "@/lib/local-store";
+import { useLanguage } from "@/lib/i18n";
 
 /**
  * Wishlist heart button — dil bhar jaye to app save hai.
@@ -20,6 +21,7 @@ export default function WishlistButton({
   className?: string;
   label?: string;
 }) {
+  const { t } = useLanguage();
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -37,9 +39,9 @@ export default function WishlistButton({
         e.stopPropagation();
         setSaved(toggleWishlist(pkg));
       }}
-      aria-label={saved ? "Wishlist se hatao" : "Wishlist mein save karo"}
+      aria-label={saved ? t("wishlist.remove") : t("wishlist.save")}
       aria-pressed={saved}
-      title={label ?? (saved ? "Wishlist se hatao" : "Wishlist mein save karo")}
+      title={label ?? (saved ? t("wishlist.remove") : t("wishlist.save"))}
       className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
         saved
           ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_6px_16px_rgba(47,47,126,0.4)]"

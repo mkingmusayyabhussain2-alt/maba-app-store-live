@@ -5,6 +5,7 @@ import { formatSize, initialsOf } from "@/components/types";
 import AppBadges from "@/components/AppBadges";
 import WishlistButton from "@/components/WishlistButton";
 import type { FdroidApp } from "@/components/FdroidSection";
+import { useLanguage } from "@/lib/i18n";
 
 /**
  * Catalog app item — card-box system khatam: naram gol icon tile,
@@ -27,6 +28,7 @@ export default function FdroidTile({
   showHeart?: boolean;
   layout?: "grid" | "list";
 }) {
+  const { t } = useLanguage();
   const category = app.categories?.[0] ?? app.summary;
   const delay = { animationDelay: `${Math.min(index, 11) * 55}ms` };
 
@@ -35,7 +37,7 @@ export default function FdroidTile({
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={app.icon}
-        alt={`${app.name} ka icon`}
+        alt={t("tile.iconAlt", { name: app.name })}
         loading="lazy"
         className={`${sizeClass} rounded-full object-cover shadow-md ring-4 ring-white`}
       />
@@ -69,7 +71,7 @@ export default function FdroidTile({
               {category} • {formatSize(app.size)}
             </span>
             <span className="mt-0.5 block text-[11px] text-ink/45">
-              v{app.version} • Free
+              {t("tile.versionFree", { version: app.version })}
             </span>
             <AppBadges align="left" />
           </span>

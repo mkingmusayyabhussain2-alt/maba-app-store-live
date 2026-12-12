@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SnowflakeIcon } from "@/components/Snowfall";
+import { useLanguage } from "@/lib/i18n";
 
 /**
  * Offline support:
@@ -14,6 +15,7 @@ import { SnowflakeIcon } from "@/components/Snowfall";
  *    (account/release/admin) refresh NAHI hote — likha hua na ude.
  */
 export default function OfflineSupport() {
+  const { t } = useLanguage();
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export default function OfflineSupport() {
     >
       <div className="flex items-center gap-2 whitespace-nowrap rounded-full bg-[#141433]/95 px-4 py-2 text-[12px] font-bold text-sky-100 shadow-[0_10px_30px_rgba(8,8,32,0.5),inset_0_3px_0_rgba(255,255,255,0.85)] ring-1 ring-sky-200/40 backdrop-blur">
         <SnowflakeIcon className="h-3.5 w-3.5 shrink-0 text-sky-200" />
-        Internet nahi hai — purani list dikha raha hun
+        {t("offline.banner")}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/lib/i18n";
 
 /**
  * Text size setting — Chhota / Normal / Bara.
@@ -58,14 +59,15 @@ export function TextSizeInit() {
   return null;
 }
 
-const OPTIONS: { value: TextSize; label: string }[] = [
-  { value: "small", label: "Chhota" },
-  { value: "normal", label: "Normal" },
-  { value: "large", label: "Bara" },
+const OPTIONS: { value: TextSize; labelKey: string }[] = [
+  { value: "small", labelKey: "textsize.small" },
+  { value: "normal", labelKey: "textsize.normal" },
+  { value: "large", labelKey: "textsize.large" },
 ];
 
 /** Text size chunne wala segmented control. */
 export default function TextSizeControl() {
+  const { t } = useLanguage();
   const [size, setSize] = useState<TextSize>("normal");
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function TextSizeControl() {
     <div
       className="neo-inset inline-flex rounded-full p-1"
       role="group"
-      aria-label="Text size"
+      aria-label={t("textsize.aria")}
     >
       {OPTIONS.map((o) => (
         <button
@@ -93,7 +95,7 @@ export default function TextSizeControl() {
               : "text-ink/60 hover:text-ink"
           }`}
         >
-          {o.label}
+          {t(o.labelKey)}
         </button>
       ))}
     </div>

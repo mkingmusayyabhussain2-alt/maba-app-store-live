@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLanguage } from "@/lib/i18n";
 
 /**
  * App Request form — backend nahi hai, is liye
@@ -11,14 +12,18 @@ import { useState, type FormEvent } from "react";
 const REQUEST_EMAIL = "maba.net.56z@gmail.com";
 
 export default function AppRequestForm() {
+  const { t } = useLanguage();
   const [appName, setAppName] = useState("");
   const [note, setNote] = useState("");
   const [opened, setOpened] = useState(false);
 
   const mailto = `mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent(
-    `App Request: ${appName.trim()}`,
+    t("request.emailSubject", { name: appName.trim() }),
   )}&body=${encodeURIComponent(
-    `App ka naam: ${appName.trim()}\n\nNote: ${note.trim() || "-"}\n\n— MABA App Store se request`,
+    t("request.emailBody", {
+      name: appName.trim(),
+      note: note.trim() || "-",
+    }),
   )}`;
 
   function submit(e: FormEvent) {
@@ -35,11 +40,10 @@ export default function AppRequestForm() {
   return (
     <div className="glass rounded-[2rem] p-5">
       <h2 className="text-base font-extrabold tracking-tight text-ink">
-        App Request karo
+        {t("request.title")}
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-ink/55">
-        Jo app store mein nahi hai, us ka naam bhejo — request seedha MABA
-        ko email se jayegi.
+        {t("request.subtitle")}
       </p>
       <form onSubmit={submit} className="mt-4 space-y-3">
         <div>
@@ -47,14 +51,14 @@ export default function AppRequestForm() {
             htmlFor="request-app-name"
             className="text-sm font-semibold text-ink/75"
           >
-            App ka naam
+            {t("request.appNameLabel")}
           </label>
           <input
             id="request-app-name"
             className="field"
             value={appName}
             onChange={(e) => setAppName(e.target.value)}
-            placeholder="jaise: CapCut, Canva…"
+            placeholder={t("request.appNamePlaceholder")}
             required
           />
         </div>
@@ -63,14 +67,14 @@ export default function AppRequestForm() {
             htmlFor="request-note"
             className="text-sm font-semibold text-ink/75"
           >
-            Note (marzi se)
+            {t("request.noteLabel")}
           </label>
           <textarea
             id="request-note"
             className="field min-h-20 resize-y"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Is app ke baare mein kuch batana ho to…"
+            placeholder={t("request.notePlaceholder")}
           />
         </div>
         <button
@@ -78,20 +82,19 @@ export default function AppRequestForm() {
           disabled={!appName.trim()}
           className="btn-install w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
         >
-          Email se request bhejo
+          {t("request.sendButton")}
         </button>
       </form>
       {opened ? (
         <div className="neo-inset mt-3 rounded-[1.5rem] px-4 py-3">
           <p className="text-sm text-ink/75">
-            Email app khul gayi hogi — wahan Send dabao. Agar email app nahi
-            khuli to:
+            {t("request.openedHint")}
           </p>
           <a
             href={mailto}
             className="btn-install mt-3 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-white"
           >
-            Email kholo
+            {t("request.openEmail")}
           </a>
         </div>
       ) : null}

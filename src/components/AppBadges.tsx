@@ -1,3 +1,7 @@
+"use client";
+
+import { useLanguage } from "@/lib/i18n";
+
 /**
  * Verified + Open Source badges — F-Droid catalog ki apps ke liye.
  * Ye sach hai: catalog ki har app open source hai aur review ke baad
@@ -8,6 +12,7 @@ export default function AppBadges({
 }: {
   align?: "center" | "left";
 }) {
+  const { t } = useLanguage();
   return (
     <span
       className={`mt-1.5 flex flex-wrap gap-1 ${
@@ -27,7 +32,7 @@ export default function AppBadges({
         >
           <path d="M20 6L9 17l-5-5" />
         </svg>
-        Verified
+        {t("badges.verified")}
       </span>
       <span className="neo-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-ink/70">
         <svg
@@ -43,7 +48,7 @@ export default function AppBadges({
           <path d="M8 6l-5 6 5 6" />
           <path d="M16 6l5 6-5 6" />
         </svg>
-        Open Source
+        {t("badges.openSource")}
       </span>
     </span>
   );

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/lib/i18n";
 import type { AppItem } from "./types";
 import { formatDownloads, initialsOf } from "./types";
 
@@ -9,6 +12,7 @@ export function AppIcon({
   app: Pick<AppItem, "name" | "icon_url">;
   size?: "sm" | "lg" | "xl";
 }) {
+  const { t } = useLanguage();
   const box =
     size === "xl"
       ? "h-28 w-28 rounded-full text-4xl"
@@ -20,7 +24,7 @@ export function AppIcon({
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={app.icon_url}
-        alt={`${app.name} ka icon`}
+        alt={t("tile.iconAlt", { name: app.name })}
         className={`${box} object-cover shadow-lg ring-4 ring-white`}
       />
     );
@@ -42,6 +46,7 @@ export default function AppTile({
   app: AppItem;
   index?: number;
 }) {
+  const { t } = useLanguage();
   return (
     <Link
       href={`/apps/${app.id}`}
@@ -58,7 +63,7 @@ export default function AppTile({
         {app.developer}
       </p>
       <p className="mt-1 text-[11px] text-ink/45">
-        {formatDownloads(app.downloads)} downloads
+        {t("tile.downloads", { count: formatDownloads(app.downloads) })}
       </p>
     </Link>
   );
