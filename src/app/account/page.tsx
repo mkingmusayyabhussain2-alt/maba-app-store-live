@@ -152,7 +152,10 @@ export default function AccountPage() {
     email: string;
     ban_until: string | null;
     review_note: string | null;
+    auto_banned?: boolean;
   } | null>(null);
+  // Login screen se seedhi appeal (account band hai, login nahi ho raha).
+  const [appealMode, setAppealMode] = useState(false);
 
   // Password login
   const [loginId, setLoginId] = useState("");
@@ -204,7 +207,7 @@ export default function AccountPage() {
 
   /** Server ke error code ko user ki zuban mein badlo. */
   const mapErrorCode = useCallback(
-    (data: { code?: string; retry_after_seconds?: number; error?: string } | null, fallback: string): string => {
+    (data: { code?: string; retry_after_seconds?: number; attempts_left?: number; error?: string } | null, fallback: string): string => {
       const minutes = Math.max(1, Math.ceil((data?.retry_after_seconds ?? 300) / 60));
       switch (data?.code) {
         case "use_password":
@@ -214,7 +217,11 @@ export default function AccountPage() {
         case "login_locked":
           return t("account.loginLocked", { minutes });
         case "wrong_credentials":
-          return t("account.wrongCredentials");
+          return typeof data?.attempts_left === "number"
+            ? t("account.attemptsLeft", { count: data.attempts_left })
+            : t("account.wrongCredentials");
+        case "auto_banned":
+          return t("account.autoBannedBody");
         case "username_taken":
           return t("account.usernameTaken");
         case "username_invalid":
@@ -398,11 +405,13 @@ export default function AccountPage() {
         }
         const b = banData as {
           banned?: boolean;
+          auto_banned?: boolean;
           ban_until?: string | null;
           review_note?: string | null;
           email?: string;
           code?: string;
           retry_after_seconds?: number;
+          attempts_left?: number;
           error?: string;
         } | null;
         if (b?.banned) {
@@ -410,6 +419,7 @@ export default function AccountPage() {
             email: b.email ?? loginId.trim(),
             ban_until: b.ban_until ?? null,
             review_note: b.review_note ?? null,
+            auto_banned: Boolean(b.auto_banned),
           });
           setError(null);
           setLoginPassword("");
@@ -1142,9 +1152,26 @@ export default function AccountPage() {
           email={banPanel.email}
           banUntil={banPanel.ban_until}
           reviewNote={banPanel.review_note}
+          autoBanned={banPanel.auto_banned}
           onBack={() => {
             setBanPanel(null);
             setError(null);
+          }}
+        />
+      </div>
+    );
+  }
+
+  // ---- Seedhi appeal (login screen se, session ke baghair) ----
+  if (!account && appealMode) {
+    return (
+      <div className="animate-fade-up mx-auto max-w-lg">
+        <DirectAppealBox
+          initialLogin={loginId.trim()}
+          onBack={() => {
+            setAppealMode(false);
+            setError(null);
+            setInfo(null);
           }}
         />
       </div>
@@ -1236,6 +1263,19 @@ export default function AccountPage() {
             className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary"
           >{t("account.oldAccountLink")}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setInfo(null);
+              setAppealMode(true);
+            }}
+            className="mt-1 w-full text-sm font-semibold text-red-600/80 hover:text-red-600"
+          >{t("account.appealLink")}
+          </button>
+          <p className="mt-3 text-center text-xs leading-relaxed text-ink/45">
+            {t("account.loginAttemptsHint")}
+          </p>
         </form>
         <p className="mt-3 text-center text-xs text-ink/45">
           {t("account.newAccountHint")}
@@ -1641,11 +1681,13 @@ function BanAppealBox({
   email,
   banUntil,
   reviewNote,
+  autoBanned,
   onBack,
 }: {
   email: string;
   banUntil: string | null;
   reviewNote: string | null;
+  autoBanned?: boolean;
   onBack?: () => void;
 }) {
   const { t } = useLanguage();
@@ -1712,6 +1754,7 @@ function BanAppealBox({
   const banned = status?.banned ?? null;
   const until = banned?.ban_until ?? banUntil;
   const note = banned?.review_note ?? reviewNote;
+  const isAutoBanned = Boolean(banned?.auto_banned ?? autoBanned);
   const banOver = !banned && status !== null;
 
   return (
@@ -1731,14 +1774,17 @@ function BanAppealBox({
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </div>
-      <h1 className="mt-3 text-xl font-extrabold text-red-700">{t("account.bannedTitle")}
+      <h1 className="mt-3 text-xl font-extrabold text-red-700">
+        {isAutoBanned && !banOver ? t("account.autoBannedTitle") : t("account.bannedTitle")}
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-red-700/80">
         {banOver
           ? t("account.banOver")
-          : until
-            ? t("account.banUntil", { date: formatDate(until) })
-            : t("account.banPermanent")}
+          : isAutoBanned
+            ? t("account.autoBannedBody")
+            : until
+              ? t("account.banUntil", { date: formatDate(until) })
+              : t("account.banPermanent")}
       </p>
       {note ? (
         <p className="mt-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-red-700/80">
@@ -1840,6 +1886,114 @@ function BanAppealBox({
         >{t("account.goToStore")}
         </Link>
       )}
+    </div>
+  );
+}
+
+/**
+ * Seedhi appeal — login screen se, session ke baghair. Band account
+ * wala apna username ya email + wajah likh kar appeal bhejta hai;
+ * server check karta hai ke account waqai band hai, phir appeal admin
+ * Appeals tab mein username + ban ki wajah ke saath nazar aati hai.
+ */
+function DirectAppealBox({
+  initialLogin,
+  onBack,
+}: {
+  initialLogin: string;
+  onBack: () => void;
+}) {
+  const { t } = useLanguage();
+  const [login, setLogin] = useState(initialLogin);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/appeal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ login: login.trim(), message: msg.trim() }),
+      });
+      if (!res.ok)
+        throw new Error(await apiErrorMessage(res, t("account.appealSendFailed")));
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("account.appealSendFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="glass animate-pop-in mx-auto max-w-lg rounded-[2rem] border-red-200 bg-red-50 p-6">
+      <h1 className="text-center text-xl font-extrabold text-red-700">
+        {t("account.appealTitle")}
+      </h1>
+      <p className="mt-2 text-center text-sm leading-relaxed text-red-700/80">
+        {t("account.appealSubtitle")}
+      </p>
+      {error ? (
+        <div className="mt-4">
+          <ErrorBox message={error} />
+        </div>
+      ) : null}
+      {sent ? (
+        <p className="glass animate-pop-in mt-4 rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
+          {t("account.appealSent")}
+        </p>
+      ) : (
+        <form onSubmit={submit} className="mt-4 text-left">
+          <label htmlFor="appeal-login" className="text-sm font-semibold text-red-700/85">
+            {t("account.appealLoginLabel")}
+          </label>
+          <input
+            id="appeal-login"
+            className={`${inputCls} mt-2`}
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+            placeholder={t("account.appealLoginPlaceholder")}
+            autoComplete="username"
+            required
+          />
+          <label
+            htmlFor="appeal-direct-message"
+            className="mt-3 block text-sm font-semibold text-red-700/85"
+          >
+            {t("account.appealLabel")}
+          </label>
+          <textarea
+            id="appeal-direct-message"
+            className={`${inputCls} mt-2 min-h-24`}
+            value={msg}
+            onChange={(e) => setMsg(e.target.value)}
+            placeholder={t("account.appealPlaceholder")}
+            required
+            minLength={10}
+            maxLength={1000}
+          />
+          <button
+            type="submit"
+            disabled={busy || !login.trim() || msg.trim().length < 10}
+            className="btn-install mt-3 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+          >
+            {busy ? t("account.sending") : t("account.sendAppeal")}
+          </button>
+        </form>
+      )}
+      <button
+        type="button"
+        onClick={onBack}
+        className="mt-4 w-full text-sm font-semibold text-red-600/80 hover:text-red-600"
+      >
+        {t("account.backToLogin")}
+      </button>
     </div>
   );
 }
