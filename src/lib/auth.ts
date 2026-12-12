@@ -375,3 +375,56 @@ export function getClientIp(req: Request): string {
   const first = forwarded?.split(',')[0]?.trim();
   return first || req.headers.get('x-real-ip') || 'unknown';
 }
+
+/** Profile par username+password set hai ya nahi (OTP login band karne ke liye). */
+export async function getCredentialsState(
+  email: string,
+): Promise<{ exists: boolean; hasCredentials: boolean; username: string | null }> {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT username, password_hash FROM profiles WHERE email = ${email} LIMIT 1
+  `;
+  const row = firstRow(rows) as
+    | { username: string | null; password_hash: string | null }
+    | null;
+  if (!row) return { exists: false, hasCredentials: false, username: null };
+  return {
+    exists: true,
+    hasCredentials: Boolean(row.username && row.password_hash),
+    username: row.username ?? null,
+  };
+}
+
+/**
+ * Sirf username se profile (login ke liye). Email se login band hai —
+ * owner ka hukum: login sirf unique username + password se hoga.
+ */
+export async function getProfileByUsername(
+  username: string,
+): Promise<PasswordLoginProfile | null> {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT ${sql.unsafe(PASSWORD_LOGIN_COLUMNS)} FROM profiles
+    WHERE username = ${normalizeUsername(username)} LIMIT 1
+  `;
+  return (firstRow(rows) as PasswordLoginProfile | null) ?? null;
+}
+
+/** Username kisi aur ne liya hua hai ya nahi (apni email exclude kar ke). */
+export async function isUsernameTaken(
+  username: string,
+  excludeEmail?: string,
+): Promise<boolean> {
+  const sql = getSql();
+  const rows = excludeEmail
+    ? await sql`
+        SELECT email FROM profiles
+        WHERE username = ${normalizeUsername(username)} AND email <> ${excludeEmail}
+        LIMIT 1
+      `
+    : await sql`
+        SELECT email FROM profiles
+        WHERE username = ${normalizeUsername(username)} LIMIT 1
+      `;
+  return Boolean(firstRow(rows));
+}

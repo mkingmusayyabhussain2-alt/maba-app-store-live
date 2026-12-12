@@ -8,8 +8,12 @@ export function ok<T extends Record<string, unknown>>(data: T, status = 200): Ne
   return NextResponse.json(data, { status });
 }
 
-export function err(message: string, status: number): NextResponse {
-  return NextResponse.json({ error: message }, { status });
+export function err(
+  message: string,
+  status: number,
+  extra?: Record<string, unknown>,
+): NextResponse {
+  return NextResponse.json({ error: message, ...extra }, { status });
 }
 
 /** Catch-all for unexpected failures. Never leaks internals to the client. */

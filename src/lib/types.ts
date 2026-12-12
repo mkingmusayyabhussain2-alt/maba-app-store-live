@@ -174,9 +174,57 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 }
 
-/** Username: 3-20 chars, sirf letters/numbers/underscore. */
+/**
+ * Username: 3-20 chars, letters/numbers/underscore/dot. Dot/underscore
+ * shuru ya aakhir mein nahi, aur lagataar do dots bhi nahi — taake
+ * username saaf aur pehchanne mein asaan rahe.
+ */
 export function isValidUsername(username: string): boolean {
-  return /^[a-zA-Z0-9_]{3,20}$/.test(username);
+  const u = username.trim();
+  if (!/^[a-zA-Z0-9_.]{3,20}$/.test(u)) return false;
+  if (/^[._]/.test(u) || /[._]$/.test(u)) return false;
+  if (u.includes('..')) return false;
+  return true;
+}
+
+/** Reserved usernames — koi user ye nahi le sakta (dhoka rokne ke liye). */
+export const RESERVED_USERNAMES = new Set([
+  'admin',
+  'administrator',
+  'maba',
+  'maba.tech',
+  'maba_tech',
+  'mabatech',
+  'maba_app_store',
+  'mabaappstore',
+  'owner',
+  'support',
+  'official',
+  'system',
+  'moderator',
+  'mod',
+  'staff',
+  'team',
+  'help',
+  'root',
+  'superadmin',
+  'store',
+  'appstore',
+  'playstore',
+  'google',
+  'security',
+  'verify',
+  'verified',
+]);
+
+export function isReservedUsername(username: string): boolean {
+  return RESERVED_USERNAMES.has(normalizeUsername(username));
+}
+
+/** Password kam se kam 8 characters (zyada se zyada 128). */
+export const MIN_PASSWORD_LENGTH = 8;
+export function isValidPassword(password: string): boolean {
+  return password.length >= MIN_PASSWORD_LENGTH && password.length <= 128;
 }
 
 /**
