@@ -23,7 +23,7 @@ export async function GET() {
 
     const sql = getSql();
     const rows = await sql`
-      SELECT id, email, name, place, purpose, status, review_note, reviewed_at, created_at
+      SELECT id, email, username, name, place, purpose, status, review_note, reviewed_at, created_at
       FROM profiles
       WHERE email <> ${email}
       ORDER BY
