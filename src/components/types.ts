@@ -53,6 +53,7 @@ export type AppealStatusResponse = {
     ban_until: string | null;
     review_note: string | null;
     banned_at: string | null;
+    auto_banned?: boolean;
   } | null;
   appeal: AppealInfo | null;
 };
