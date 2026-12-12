@@ -30,6 +30,7 @@ export async function GET(req: Request) {
       ban_until: string | null;
       review_note: string | null;
       banned_at: string | null;
+      auto_banned: boolean;
     } | null = null;
     if (review?.status === 'banned') {
       // Muddat khatam ho to ban khud utar jata hai — phir banned null.
@@ -39,6 +40,7 @@ export async function GET(req: Request) {
           ban_until: review.ban_until,
           review_note: review.review_note,
           banned_at: review.banned_at,
+          auto_banned: review.auto_banned,
         };
       }
     }
