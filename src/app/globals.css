@@ -468,3 +468,19 @@ select.field option {
     inset 0 8px 10px -6px rgba(255, 255, 255, 0.9);
 }
 }
+
+/* i18n — RTL (Urdu/Arabic/Pashto) + script fonts.
+   Snow caps symmetric hain, flex rows dir se khud flip ho jate hain. */
+html[dir="rtl"] body {
+  font-family:
+    "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma,
+    var(--font-sans), Arial, sans-serif;
+}
+html[dir="rtl"] .field {
+  text-align: right;
+}
+/* Email/code/URL fields hamesha LTR */
+.field-ltr {
+  direction: ltr;
+  text-align: left;
+}

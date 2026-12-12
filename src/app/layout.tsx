@@ -6,6 +6,13 @@ import { BottomNav, TopNav } from "@/components/BottomNav";
 import { TextSizeInit } from "@/components/TextSizeControl";
 import { Icicles, SnowDrift, Snowfall, SnowflakeIcon } from "@/components/Snowfall";
 import OfflineSupport from "@/components/OfflineSupport";
+import { LanguageProvider } from "@/lib/i18n";
+import {
+  FooterText,
+  HeaderTagline,
+  LanguageButton,
+  WinterLabel,
+} from "@/components/LanguagePicker";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        <LanguageProvider>
         <TextSizeInit />
         <OfflineSupport />
         <Snowfall />
@@ -67,15 +75,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   MABA <span className="text-violet-soft">App Store</span>
                 </span>
                 <span className="flex items-center gap-1.5 text-[11px] text-white/60">
-                  <span className="truncate">Apni apps, apni store</span>
+                  <HeaderTagline />
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-300/15 px-2 py-0.5 text-[10px] font-bold text-sky-200 ring-1 ring-sky-200/30">
                     <SnowflakeIcon className="h-3 w-3" />
-                    Winter
+                    <WinterLabel />
                   </span>
                 </span>
               </span>
             </Link>
-            <TopNav />
+            <div className="flex shrink-0 items-center gap-2">
+              <LanguageButton />
+              <TopNav />
+            </div>
           </div>
           {/* Wave divider — lavender surface navy ke oopar behti hai */}
           <svg
@@ -102,10 +113,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
 
         <footer className="mx-auto hidden w-full max-w-5xl px-4 pb-8 text-center text-xs text-ink/40 md:block">
-          MABA App Store — apps sirf owner ki approval ke baad public hoti hain.
+          <FooterText />
         </footer>
 
         <BottomNav />
+        </LanguageProvider>
       </body>
     </html>
   );
