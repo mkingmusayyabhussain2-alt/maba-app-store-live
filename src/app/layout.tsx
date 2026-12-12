@@ -5,6 +5,7 @@ import "./globals.css";
 import { BottomNav, TopNav } from "@/components/BottomNav";
 import { TextSizeInit } from "@/components/TextSizeControl";
 import { Icicles, SnowDrift, Snowfall, SnowflakeIcon } from "@/components/Snowfall";
+import OfflineSupport from "@/components/OfflineSupport";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <TextSizeInit />
+        <OfflineSupport />
         <Snowfall />
         <SnowDrift />
         {/* Dark indigo-navy top section — neeche smooth wave se halki
