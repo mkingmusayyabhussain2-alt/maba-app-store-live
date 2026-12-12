@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getSql, firstRow } from '@/lib/db';
 import {
+  AUTO_BAN_REASON,
+  MAX_WRONG_PASSWORDS,
+  autoBanAccount,
   denyIfBanned,
   getClientIp,
   getProfileByUsername,
   createSession,
+  isOwnerEmail,
+  recordWrongPassword,
+  resetWrongPasswords,
   setSessionCookie,
   verifyPassword,
 } from '@/lib/auth';
@@ -13,6 +19,7 @@ import {
   clearPasswordLoginAttempts,
   recordFailedUserLogin,
 } from '@/lib/rate';
+import { sendMail } from '@/lib/email';
 import { normalizeUsername, toSafeProfile } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
@@ -24,12 +31,20 @@ const WRONG_CREDENTIALS = 'Username ya password ghalat hai.';
  * POST /api/auth/login-password { login, password }
  * Login SIRF unique username + password se (owner ka hukum).
  * Email se login band hai, OTP se login band hai.
- * - Ghalat credentials par hamesha ek jaisa generic 401 (code:
- *   'wrong_credentials') — username hai ya nahi, ye nahi bataya jata.
- * - 5 ghalat koshishon par 5 minute ki lock (username aur IP dono par),
- *   429 code 'login_locked' + retry_after_seconds.
- * - Ban/pending/rejected ka jawab sirf SAHI password ke baad milta hai,
- *   taake koi aur account ki halat guess na kar sake.
+ *
+ * Auto-ban (owner ka naya rule): approved account par 4 dafa lagataar
+ * ghalat password lage to account khud band ho jata hai — muddat nahi,
+ * sirf owner admin app se khole ya appeal approve kare to login hoga.
+ * Har ghalat koshish par jawab mein attempts_left aata hai taake user
+ * ko pata ho kitni koshishein baqi hain. Sahi password ginati 0 kar
+ * deta hai. Owner ka apna account auto-ban se bahar hai (warna koi
+ * aur 4 ghalat koshishon se owner ko hi band kar deta, aur admin app
+ * se apna account khul bhi nahi sakta tha).
+ *
+ * IP par purani 5 koshish / 5 minute lock abuse guard ke tor par rehti
+ * hai. Ban/pending/rejected ka jawab sirf SAHI password ke baad milta
+ * hai (auto-ban wala jawab is se alag hai — wahan band hona hi khabar
+ * hai, saath appeal ka rasta milta hai).
  */
 export async function POST(req: Request) {
   try {
@@ -54,40 +69,77 @@ export async function POST(req: Request) {
     const sql = getSql();
     const userKey = `user:${username}`;
     const ipKey = `ip:${getClientIp(req)}`;
-    const [userLock, ipLock] = await Promise.all([
-      checkUserLoginLock(sql, userKey),
-      checkUserLoginLock(sql, ipKey),
-    ]);
-    const retryAfter = Math.max(userLock.retryAfterSeconds, ipLock.retryAfterSeconds);
-    if (!userLock.allowed || !ipLock.allowed) {
-      const minutes = Math.max(1, Math.ceil(retryAfter / 60));
+    const ipLock = await checkUserLoginLock(sql, ipKey);
+    if (!ipLock.allowed) {
+      const minutes = Math.max(1, Math.ceil(ipLock.retryAfterSeconds / 60));
       return err(
         `Bohat zyada ghalat koshishen ho gayin. ${minutes} minute baad dobara try karo.`,
         429,
-        { code: 'login_locked', retry_after_seconds: retryAfter },
+        { code: 'login_locked', retry_after_seconds: ipLock.retryAfterSeconds },
       );
     }
 
-    const recordFailure = async () => {
-      await Promise.all([
-        recordFailedUserLogin(sql, userKey),
-        recordFailedUserLogin(sql, ipKey),
-      ]);
-    };
-
     const profile = await getProfileByUsername(username);
     if (!profile || !profile.password_hash || profile.retired_at) {
-      await recordFailure();
+      await recordFailedUserLogin(sql, ipKey);
       return err(WRONG_CREDENTIALS, 401, { code: 'wrong_credentials' });
     }
 
     const match = await verifyPassword(password, profile.password_hash);
     if (!match) {
-      await recordFailure();
+      await recordFailedUserLogin(sql, ipKey);
+      // Ginati sirf approved account par — pending/rejected/banned par
+      // auto-ban ka sawal hi nahi, aur owner hamesha bahar hai.
+      if (profile.status === 'approved' && !isOwnerEmail(profile.email)) {
+        const count = await recordWrongPassword(profile.email);
+        if (count !== null && count >= MAX_WRONG_PASSWORDS) {
+          const banned = await autoBanAccount(profile.email);
+          if (banned) {
+            try {
+              await sendMail(
+                profile.email,
+                'Aap ka MABA App Store account band ho gaya hai',
+                `Assalamu alaikum,\n\n` +
+                  `Aap ke MABA App Store account par ${MAX_WRONG_PASSWORDS} dafa ghalat password lagaya gaya, ` +
+                  `is liye account khud-ba-khud band ho gaya hai.\n\n` +
+                  `Ab login tabhi hoga jab owner admin app se account kholega. ` +
+                  `Agar ye koshishein aap ne nahi ki theen, ya password bhool gaye hain, ` +
+                  `to account page se appeal bhej sakte hain — owner ko pata chal jayega.\n\n` +
+                  `— MABA App Store`,
+              );
+            } catch (e) {
+              console.error('[api] auto-ban notice email failed:', e);
+            }
+            return NextResponse.json(
+              {
+                error:
+                  '4 dafa ghalat password lagne par account band ho gaya hai. ' +
+                  'Ab login tabhi hoga jab owner account kholega — neeche appeal bhej sakte ho.',
+                code: 'auto_banned',
+                banned: true,
+                auto_banned: true,
+                ban_until: null,
+                review_note: AUTO_BAN_REASON,
+                email: profile.email,
+                attempts_left: 0,
+              },
+              { status: 403 },
+            );
+          }
+        }
+        if (count !== null) {
+          return err(WRONG_CREDENTIALS, 401, {
+            code: 'wrong_credentials',
+            attempts_left: Math.max(0, MAX_WRONG_PASSWORDS - count),
+          });
+        }
+      }
       return err(WRONG_CREDENTIALS, 401, { code: 'wrong_credentials' });
     }
 
-    // Password sahi hai — ab account ki halat batayi ja sakti hai.
+    // Password sahi hai — ginati saaf, ab account ki halat batayi ja
+    // sakti hai.
+    await resetWrongPasswords(profile.email);
     if (profile.status === 'banned') {
       const banMsg = await denyIfBanned(profile.email);
       if (banMsg) {
@@ -95,6 +147,7 @@ export async function POST(req: Request) {
           {
             error: banMsg,
             banned: true,
+            auto_banned: profile.auto_banned,
             ban_until: profile.ban_until,
             review_note: profile.review_note,
             email: profile.email,
