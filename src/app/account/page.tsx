@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link";
 import { ErrorBox, Spinner } from "@/components/ui";
 import TextSizeControl from "@/components/TextSizeControl";
+import { useLanguage } from "@/lib/i18n";
+import { LanguageList } from "@/components/LanguagePicker";
 import MyAppsSection from "@/components/MyApps";
 import {
   apiErrorMessage,
@@ -12,7 +14,6 @@ import {
   initialsOf,
   LANGUAGES,
   PURPOSES,
-  purposeLabel,
   type Account,
   type AppealStatusResponse,
   type MeResponse,
@@ -23,8 +24,9 @@ type Step = 1 | 2 | 3;
 const inputCls = "field";
 
 function StepDots({ step }: { step: Step }) {
+  const { t } = useLanguage();
   return (
-    <div className="flex items-center gap-2" aria-label={`Step ${step} of 3`}>
+    <div className="flex items-center gap-2" aria-label={t("account.stepOf", { step })}>
       {[1, 2, 3].map((n) => (
         <span
           key={n}
@@ -40,6 +42,7 @@ function StepDots({ step }: { step: Step }) {
 }
 
 export default function AccountPage() {
+  const { t } = useLanguage();
   const [meLoading, setMeLoading] = useState(true);
   const [meError, setMeError] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
@@ -97,6 +100,12 @@ export default function AccountPage() {
   const [logoutDone, setLogoutDone] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const purposeLabels: Record<string, string> = {
+    download: t("account.purposeDownload"),
+    upload: t("account.purposeUpload"),
+    both: t("account.purposeBoth"),
+  };
+
   const applyMe = useCallback((data: MeResponse) => {
     setBannedEmail(data.bannedEmail ?? null);
     setAccount(data.account ?? null);
@@ -122,9 +131,9 @@ export default function AccountPage() {
   const fetchMe = useCallback(async (): Promise<MeResponse> => {
     return apiJson<MeResponse>(
       await fetch("/api/auth/me", { credentials: "same-origin" }),
-      "Account ki details load nahi ho sakein.",
+      t("account.loadDetailsError"),
     );
-  }, []);
+  }, [t]);
 
   const loadMe = useCallback(async () => {
     setMeLoading(true);
@@ -132,11 +141,11 @@ export default function AccountPage() {
     try {
       applyMe(await fetchMe());
     } catch (e) {
-      setMeError(e instanceof Error ? e.message : "Account load nahi ho saka.");
+      setMeError(e instanceof Error ? e.message : t("account.loadError"));
     } finally {
       setMeLoading(false);
     }
-  }, [applyMe, fetchMe]);
+  }, [applyMe, fetchMe, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -146,7 +155,7 @@ export default function AccountPage() {
         if (!cancelled) applyMe(data);
       } catch (e) {
         if (!cancelled)
-          setMeError(e instanceof Error ? e.message : "Account load nahi ho saka.");
+          setMeError(e instanceof Error ? e.message : t("account.loadError"));
       } finally {
         if (!cancelled) setMeLoading(false);
       }
@@ -154,7 +163,7 @@ export default function AccountPage() {
     return () => {
       cancelled = true;
     };
-  }, [applyMe, fetchMe]);
+  }, [applyMe, fetchMe, t]);
 
   async function requestCode(e?: FormEvent) {
     e?.preventDefault();
@@ -193,13 +202,13 @@ export default function AccountPage() {
           return;
         }
         throw new Error(
-          await apiErrorMessage(res, "Code nahi bheja ja saka. Dobara try karo."),
+          await apiErrorMessage(res, t("account.codeSendFailedRetry")),
         );
       }
-      setInfo("Code email par bhej diya gaya hai — apna inbox check karo.");
+      setInfo(t("account.codeSentInbox"));
       setStep(2);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Code nahi bheja ja saka.");
+      setError(err instanceof Error ? err.message : t("account.codeSendFailed"));
     } finally {
       setBusy(false);
     }
@@ -219,12 +228,12 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Code ghalat hai. Dobara try karo."),
+          await apiErrorMessage(res, t("account.codeWrongRetry")),
         );
-      setInfo("Email verify ho gaya — ab apni details bharo.");
+      setInfo(t("account.emailVerified"));
       setStep(3);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Code verify nahi ho saka.");
+      setError(err instanceof Error ? err.message : t("account.codeVerifyFailed"));
     } finally {
       setBusy(false);
     }
@@ -267,14 +276,14 @@ export default function AccountPage() {
           return;
         }
         throw new Error(
-          await apiErrorMessage(res, "Login nahi ho saka. Dobara try karo."),
+          await apiErrorMessage(res, t("account.loginFailedRetry")),
         );
       }
-      setInfo("Login ho gaya — khush aamdeed!");
+      setInfo(t("account.loginWelcome"));
       setLoginPassword("");
       await loadMe();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login nahi ho saka.");
+      setError(err instanceof Error ? err.message : t("account.loginFailed"));
     } finally {
       setBusy(false);
     }
@@ -315,13 +324,13 @@ export default function AccountPage() {
           return;
         }
         throw new Error(
-          await apiErrorMessage(res, "Code nahi bheja ja saka. Dobara try karo."),
+          await apiErrorMessage(res, t("account.codeSendFailedRetry")),
         );
       }
-      setInfo("Agar is email par account hai to code bhej diya gaya hai — apna inbox check karo.");
+      setInfo(t("account.codeSentIfAccount"));
       setForgotStep(2);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Code nahi bheja ja saka.");
+      setError(err instanceof Error ? err.message : t("account.codeSendFailed"));
     } finally {
       setBusy(false);
     }
@@ -330,7 +339,7 @@ export default function AccountPage() {
   async function resetPassword(e: FormEvent) {
     e.preventDefault();
     if (newPassword !== newPasswordConfirm) {
-      setError("Dono password ek jaise nahi hain.");
+      setError(t("account.passwordsMismatch"));
       return;
     }
     setBusy(true);
@@ -349,9 +358,9 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Password badla nahi ja saka."),
+          await apiErrorMessage(res, t("account.passwordChangeFailed")),
         );
-      setInfo("Password badal gaya — ab naye password se login karo.");
+      setInfo(t("account.passwordChanged"));
       setLoginId(forgotEmail.trim());
       setNewPassword("");
       setNewPasswordConfirm("");
@@ -359,7 +368,7 @@ export default function AccountPage() {
       setForgotStep(1);
       setLoginMode("password");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Password badla nahi ja saka.");
+      setError(err instanceof Error ? err.message : t("account.passwordChangeFailed"));
     } finally {
       setBusy(false);
     }
@@ -368,7 +377,7 @@ export default function AccountPage() {
   async function saveCredentials(e: FormEvent) {
     e.preventDefault();
     if (credPassword !== credConfirm) {
-      setCredErr("Dono password ek jaise nahi hain.");
+      setCredErr(t("account.passwordsMismatch"));
       return;
     }
     setCredBusy(true);
@@ -383,14 +392,14 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Username/password save nahi ho sake."),
+          await apiErrorMessage(res, t("account.credentialsSaveFailed")),
         );
-      setCredMsg("Username/password save ho gaya — ab dobara Gmail code ke baghair login kar sakte ho.");
+      setCredMsg(t("account.credentialsSaved"));
       setCredPassword("");
       setCredConfirm("");
       await loadMe();
     } catch (err) {
-      setCredErr(err instanceof Error ? err.message : "Username/password save nahi ho sake.");
+      setCredErr(err instanceof Error ? err.message : t("account.credentialsSaveFailed"));
     } finally {
       setCredBusy(false);
     }
@@ -414,7 +423,7 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Profile save nahi ho saka."),
+          await apiErrorMessage(res, t("account.profileSaveFailed")),
         );
       const data = (await res.json()) as {
         status?: string;
@@ -426,10 +435,10 @@ export default function AccountPage() {
         setInfo(null);
         return;
       }
-      setInfo("Account ban gaya — khush aamdeed! Ab neeche username/password set karo taake dobara Gmail code ke baghair login kar sako.");
+      setInfo(t("account.accountCreated"));
       await loadMe();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Profile save nahi ho saka.");
+      setError(err instanceof Error ? err.message : t("account.profileSaveFailed"));
     } finally {
       setBusy(false);
     }
@@ -453,13 +462,13 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Profile update nahi ho saka."),
+          await apiErrorMessage(res, t("account.profileUpdateFailed")),
         );
       setEditing(false);
-      setInfo("Profile update ho gaya.");
+      setInfo(t("account.profileUpdated"));
       await loadMe();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Profile update nahi ho saka.");
+      setError(err instanceof Error ? err.message : t("account.profileUpdateFailed"));
     } finally {
       setBusy(false);
     }
@@ -478,12 +487,12 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Photo upload nahi ho saki."),
+          await apiErrorMessage(res, t("account.photoUploadFailed")),
         );
-      setInfo("Photo lag gayi.");
+      setInfo(t("account.photoAdded"));
       await loadMe();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Photo upload nahi ho saki.");
+      setError(err instanceof Error ? err.message : t("account.photoUploadFailed"));
     } finally {
       setPhotoBusy(false);
     }
@@ -499,12 +508,12 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Photo hatayi nahi ja saki."),
+          await apiErrorMessage(res, t("account.photoRemoveFailed")),
         );
-      setInfo("Photo hata di gayi.");
+      setInfo(t("account.photoRemoved"));
       await loadMe();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Photo hatayi nahi ja saki.");
+      setError(err instanceof Error ? err.message : t("account.photoRemoveFailed"));
     } finally {
       setPhotoBusy(false);
     }
@@ -523,20 +532,20 @@ export default function AccountPage() {
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Log out nahi ho saka. Dobara try karo."),
+          await apiErrorMessage(res, t("account.logoutFailedRetry")),
         );
       setLogoutDone(true);
       setAccount(null);
       setLogoutConfirm("");
       await loadMe();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Log out nahi ho saka.");
+      setError(err instanceof Error ? err.message : t("account.logoutFailed"));
     } finally {
       setLogoutBusy(false);
     }
   }
 
-  if (meLoading) return <Spinner label="Account load ho raha hai…" />;
+  if (meLoading) return <Spinner label={t("account.loading")} />;
   if (meError) return <ErrorBox message={meError} onRetry={() => void loadMe()} />;
 
   // ---- Banned email ----
@@ -558,18 +567,15 @@ export default function AccountPage() {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </div>
-        <h1 className="mt-3 text-xl font-extrabold text-red-700">
-          Ye email hamesha ke liye band hai
+        <h1 className="mt-3 text-xl font-extrabold text-red-700">{t("account.emailBannedTitle")}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-red-700/80">
-          {bannedEmail} se ab dobara account nahi ban sakta. Agar ye ghalti se
-          hua hai to store ke owner se rabta karo.
+          {t("account.emailBannedBody", { email: bannedEmail })}
         </p>
         <Link
           href="/"
           className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
-        >
-          Store par jao
+        >{t("account.goToStore")}
         </Link>
       </div>
     );
@@ -595,20 +601,15 @@ export default function AccountPage() {
             <path d="M12 7v5l3 2" />
           </svg>
         </div>
-        <h1 className="mt-3 text-xl font-extrabold text-amber-700">
-          Aap ka account review mein hai
+        <h1 className="mt-3 text-xl font-extrabold text-amber-700">{t("account.underReviewTitle")}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-amber-700/80">
-          Aap ki details save ho gayi hain. Store ka owner 1 din ke andar
-          aap ka account approve karega — approve hote hi aap isi page se
-          code se login kar sakenge. Tab tak app download ya release nahi kar
-          sakte.
+          {t("account.pendingBody")}
         </p>
         <Link
           href="/"
           className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
-        >
-          Store par jao
+        >{t("account.goToStore")}
         </Link>
       </div>
     );
@@ -667,24 +668,23 @@ export default function AccountPage() {
         </div>
         <h1 className="mt-3 text-xl font-extrabold text-amber-700">
           {rejected
-            ? "Aap ka account reject kar diya gaya hai"
-            : "Aap ka account review mein hai"}
+            ? t("account.rejectedTitle")
+            : t("account.underReviewTitle")}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-amber-700/80">
           {rejected
-            ? "Owner ne aap ka account approve nahi kiya. Is email se dobara account nahi ban sakta."
-            : "Store ka owner 1 din ke andar aap ka account approve karega. Approve hote hi aap login kar sakenge."}
+            ? t("account.rejectedBody")
+            : t("account.reviewBody")}
         </p>
         {rejected && account.review_note ? (
           <p className="mt-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-amber-700/80">
-            Wajah: {account.review_note}
+            {t("account.reason", { note: account.review_note })}
           </p>
         ) : null}
         <Link
           href="/"
           className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
-        >
-          Store par jao
+        >{t("account.goToStore")}
         </Link>
       </div>
     );
@@ -694,7 +694,7 @@ export default function AccountPage() {
   if (account && account.name) {
     return (
       <div className="animate-fade-up mx-auto max-w-lg space-y-4">
-        <h1 className="text-xl font-extrabold text-ink">Mera Account</h1>
+        <h1 className="text-xl font-extrabold text-ink">{t("account.myAccount")}</h1>
         {info ? (
           <p className="glass animate-pop-in rounded-[2rem] border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
             {info}
@@ -707,7 +707,7 @@ export default function AccountPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={account.avatar_url}
-              alt="Profile photo"
+              alt={t("account.profilePhoto")}
               className="mx-auto h-24 w-24 rounded-full object-cover ring-4 ring-primary shadow-[0_0_28px_rgba(47,47,126,0.25)]"
             />
           ) : (
@@ -725,7 +725,7 @@ export default function AccountPage() {
             type="file"
             accept="image/*"
             className="hidden"
-            aria-label="Profile photo chuno"
+            aria-label={t("account.chooseProfilePhoto")}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void uploadPhoto(f);
@@ -740,10 +740,10 @@ export default function AccountPage() {
               className="btn-install rounded-full bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
             >
               {photoBusy
-                ? "Upload ho rahi hai…"
+                ? t("account.uploading")
                 : account.avatar_url
-                  ? "Photo Badlo"
-                  : "Photo Lagao"}
+                  ? t("account.changePhoto")
+                  : t("account.addPhoto")}
             </button>
             {account.avatar_url ? (
               <button
@@ -751,8 +751,7 @@ export default function AccountPage() {
                 disabled={photoBusy}
                 onClick={() => void removePhoto()}
                 className="neo-chip rounded-full px-4 py-2 text-sm font-bold text-ink/85 hover:text-ink disabled:opacity-50"
-              >
-                Photo Hatao
+              >{t("account.removePhoto")}
               </button>
             ) : null}
           </div>
@@ -760,28 +759,27 @@ export default function AccountPage() {
 
         {editing ? (
           <form onSubmit={updateProfile} className="glass rounded-[2rem] p-5">
-            <h3 className="text-base font-extrabold tracking-tight text-ink">
-              Details edit karo
+            <h3 className="text-base font-extrabold tracking-tight text-ink">{t("account.editDetailsHeading")}
             </h3>
             <div className="mt-4 space-y-3">
               <div>
-                <label htmlFor="edit-name" className="text-sm font-semibold text-ink/75">Naam</label>
+                <label htmlFor="edit-name" className="text-sm font-semibold text-ink/75">{t("account.name")}</label>
                 <input id="edit-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div>
-                <label htmlFor="edit-place" className="text-sm font-semibold text-ink/75">Jagah</label>
-                <input id="edit-place" className={inputCls} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Sheher / ilaqa" required />
+                <label htmlFor="edit-place" className="text-sm font-semibold text-ink/75">{t("account.place")}</label>
+                <input id="edit-place" className={inputCls} value={place} onChange={(e) => setPlace(e.target.value)} placeholder={t("account.placePlaceholder")} required />
               </div>
               <div>
-                <label htmlFor="edit-purpose" className="text-sm font-semibold text-ink/75">Purpose</label>
+                <label htmlFor="edit-purpose" className="text-sm font-semibold text-ink/75">{t("account.purpose")}</label>
                 <select id="edit-purpose" className={inputCls} value={purpose} onChange={(e) => setPurpose(e.target.value)}>
                   {PURPOSES.map((p) => (
-                    <option key={p.value} value={p.value}>{p.label}</option>
+                    <option key={p.value} value={p.value}>{purposeLabels[p.value] ?? p.label}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label htmlFor="edit-language" className="text-sm font-semibold text-ink/75">Language</label>
+                <label htmlFor="edit-language" className="text-sm font-semibold text-ink/75">{t("account.language")}</label>
                 <select id="edit-language" className={inputCls} value={language} onChange={(e) => setLanguage(e.target.value)}>
                   {LANGUAGES.map((l) => (
                     <option key={l} value={l}>{l}</option>
@@ -791,21 +789,20 @@ export default function AccountPage() {
             </div>
             <div className="mt-4 flex gap-2">
               <button type="submit" disabled={busy} className="btn-install flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
-                {busy ? "Save ho raha hai…" : "Save karo"}
+                {busy ? t("account.saving") : t("common.save")}
               </button>
-              <button type="button" onClick={() => setEditing(false)} className="neo-chip rounded-full px-4 py-2.5 text-sm font-bold text-ink/85 hover:text-ink">
-                Cancel
+              <button type="button" onClick={() => setEditing(false)} className="neo-chip rounded-full px-4 py-2.5 text-sm font-bold text-ink/85 hover:text-ink">{t("common.cancel")}
               </button>
             </div>
           </form>
         ) : (
           <div className="glass rounded-[2rem] p-5">
             <dl className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4"><dt className="text-ink/50">Naam</dt><dd className="font-semibold text-ink">{account.name}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-ink/50">Email</dt><dd className="break-all font-semibold text-ink">{account.email}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-ink/50">Jagah</dt><dd className="font-semibold text-ink">{account.place ?? "—"}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-ink/50">Purpose</dt><dd className="font-semibold text-ink">{purposeLabel(account.purpose)}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-ink/50">Language</dt><dd className="font-semibold text-ink">{account.language ?? "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink/50">{t("account.name")}</dt><dd className="font-semibold text-ink">{account.name}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink/50">{t("account.email")}</dt><dd className="break-all font-semibold text-ink">{account.email}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink/50">{t("account.place")}</dt><dd className="font-semibold text-ink">{account.place ?? "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink/50">{t("account.purpose")}</dt><dd className="font-semibold text-ink">{(account.purpose ? purposeLabels[account.purpose] : undefined) ?? account.purpose ?? "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink/50">{t("account.language")}</dt><dd className="font-semibold text-ink">{account.language ?? "—"}</dd></div>
             </dl>
             <button
               type="button"
@@ -814,8 +811,7 @@ export default function AccountPage() {
                 setError(null);
               }}
               className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white"
-            >
-              Details Edit Karo
+            >{t("account.editDetails")}
             </button>
           </div>
         )}
@@ -825,47 +821,43 @@ export default function AccountPage() {
 
         {/* Username / password — dobara Gmail code ke baghair login ke liye */}
         <div className="glass rounded-[2rem] p-5">
-          <h3 className="text-base font-extrabold tracking-tight text-ink">
-            Login Details
+          <h3 className="text-base font-extrabold tracking-tight text-ink">{t("account.loginDetails")}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-ink/60">
-            Username:{" "}
+            {t("account.username")}:{" "}
             <strong className="text-ink">
-              {account.username ?? "set nahi hai"}
+              {account.username ?? t("account.valueNotSet")}
             </strong>{" "}
-            • Password:{" "}
+            • {t("account.password")}:{" "}
             <strong className="text-ink">
-              {account.has_password ? "set hai" : "set nahi hai"}
+              {account.has_password ? t("account.valueSet") : t("account.valueNotSet")}
             </strong>
           </p>
           <p className="mt-1 text-xs text-ink/45">
-            Username/password set karne ke baad dobara login ke liye Gmail code
-            ki zaroorat nahi — username ya email + password se login ho jayega.
-            Username 3-20 characters ka ho (letters, numbers, underscore) aur
-            ek dafa set ho jaye to badla nahi ja sakta.
+            {t("account.loginDetailsHint")}
           </p>
           <form onSubmit={saveCredentials} className="mt-4 space-y-3">
             <div>
-              <label htmlFor="cred-username" className="text-sm font-semibold text-ink/75">Username</label>
+              <label htmlFor="cred-username" className="text-sm font-semibold text-ink/75">{t("account.username")}</label>
               <input
                 id="cred-username"
                 className={inputCls}
                 value={credUsername}
                 onChange={(e) => setCredUsername(e.target.value)}
-                placeholder="jaise: ali_123"
+                placeholder={t("account.usernamePlaceholder")}
                 autoComplete="username"
                 disabled={Boolean(account.username)}
                 required
               />
               {account.username ? (
                 <p className="mt-1 text-xs text-ink/45">
-                  Username pehle se set hai — badla nahi ja sakta.
+                  {t("account.usernameLocked")}
                 </p>
               ) : null}
             </div>
             <div>
               <label htmlFor="cred-password" className="text-sm font-semibold text-ink/75">
-                {account.has_password ? "Naya password" : "Password"}
+                {account.has_password ? t("account.newPassword") : "Password"}
               </label>
               <input
                 id="cred-password"
@@ -873,21 +865,21 @@ export default function AccountPage() {
                 className={inputCls}
                 value={credPassword}
                 onChange={(e) => setCredPassword(e.target.value)}
-                placeholder="Kam se kam 6 characters"
+                placeholder={t("account.minPasswordPlaceholder")}
                 autoComplete="new-password"
                 required
                 minLength={6}
               />
             </div>
             <div>
-              <label htmlFor="cred-confirm" className="text-sm font-semibold text-ink/75">Password dobara likho</label>
+              <label htmlFor="cred-confirm" className="text-sm font-semibold text-ink/75">{t("account.repeatPassword")}</label>
               <input
                 id="cred-confirm"
                 type="password"
                 className={inputCls}
                 value={credConfirm}
                 onChange={(e) => setCredConfirm(e.target.value)}
-                placeholder="Password dobara likho"
+                placeholder={t("account.repeatPassword")}
                 autoComplete="new-password"
                 required
                 minLength={6}
@@ -904,42 +896,40 @@ export default function AccountPage() {
               disabled={credBusy}
               className="btn-install w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
             >
-              {credBusy ? "Save ho raha hai…" : "Username / Password Save Karo"}
+              {credBusy ? t("account.saving") : t("account.saveCredentials")}
             </button>
           </form>
         </div>
 
         {/* Settings — text size (is phone/browser mein save hota hai) */}
         <div className="glass rounded-[2rem] p-5">
-          <h3 className="text-base font-extrabold tracking-tight text-ink">
-            Settings
+          <h3 className="text-base font-extrabold tracking-tight text-ink">{t("account.settings")}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-ink/60">
-            Text ka size apni pasand se chuno — poori store par lagoo hoga.
+            {t("account.textSizeHint")}
           </p>
           <div className="mt-4">
             <TextSizeControl />
           </div>
         </div>
 
+        <LanguageList />
+
         {/* Permanent log out */}
         <div className="glass rounded-[2rem] border-red-200 bg-red-50 p-5">
-          <h3 className="text-base font-extrabold text-red-600">
-            Permanent Log Out
+          <h3 className="text-base font-extrabold text-red-600">{t("account.permanentLogout")}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-red-700/75">
-            Ye hamesha ke liye hai! Log out karne ke baad is email se dobara
-            account <strong>kabhi nahi</strong> ban sakega. Soch samajh kar
-            karo — ye wapas nahi hoga.
+            {t("account.permanentLogoutWarning")}
           </p>
           {logoutDone ? (
             <p className="mt-3 rounded-3xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-              Account hamesha ke liye band kar diya gaya.
+              {t("account.accountClosed")}
             </p>
           ) : (
             <>
               <label htmlFor="logout-confirm" className="mt-4 block text-sm font-semibold text-red-700/85">
-                Confirm karne ke liye apni email likho: {account.email}
+                {t("account.confirmEmailLabel", { email: account.email })}
               </label>
               <input
                 id="logout-confirm"
@@ -956,11 +946,11 @@ export default function AccountPage() {
                 onClick={() => void permanentLogout()}
                 className="mt-3 w-full rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-red-600 disabled:opacity-40"
               >
-                {logoutBusy ? "Ho raha hai…" : "Hamesha ke liye Log Out karo"}
+                {logoutBusy ? t("account.working") : t("account.logoutForever")}
               </button>
               {logoutConfirm && logoutConfirm.trim() !== account.email ? (
                 <p className="mt-2 text-xs text-red-600/80">
-                  Email bilkul waisi hi likho jaisi upar dikh rahi hai.
+                  {t("account.emailMismatchHint")}
                 </p>
               ) : null}
             </>
@@ -991,10 +981,9 @@ export default function AccountPage() {
   if (!account && loginMode === "password") {
     return (
       <div className="animate-fade-up mx-auto max-w-lg">
-        <h1 className="text-xl font-extrabold text-ink">Login Karo</h1>
+        <h1 className="text-xl font-extrabold text-ink">{t("account.login")}</h1>
         <p className="mt-1 text-sm text-ink/55">
-          Username ya email + password se login karo — Gmail code ki zaroorat
-          nahi. Naya account banana hai to neeche code se login karo.
+          {t("account.loginSubtitle")}
         </p>
 
         {info ? (
@@ -1010,26 +999,26 @@ export default function AccountPage() {
 
         <form onSubmit={loginWithPassword} className="glass mt-4 rounded-[2rem] p-5">
           <div>
-            <label htmlFor="login-id" className="text-sm font-semibold text-ink/75">Username ya Email</label>
+            <label htmlFor="login-id" className="text-sm font-semibold text-ink/75">{t("account.usernameOrEmail")}</label>
             <input
               id="login-id"
               className={inputCls}
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}
-              placeholder="username ya aapki@email.com"
+              placeholder={t("account.usernameOrEmailPlaceholder")}
               autoComplete="username"
               required
             />
           </div>
           <div className="mt-3">
-            <label htmlFor="login-password" className="text-sm font-semibold text-ink/75">Password</label>
+            <label htmlFor="login-password" className="text-sm font-semibold text-ink/75">{t("account.password")}</label>
             <input
               id="login-password"
               type="password"
               className={inputCls}
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
-              placeholder="Apna password"
+              placeholder={t("account.yourPasswordPlaceholder")}
               autoComplete="current-password"
               required
             />
@@ -1039,7 +1028,7 @@ export default function AccountPage() {
             disabled={busy || !loginId.trim() || !loginPassword}
             className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
-            {busy ? "Check ho raha hai…" : "Login Karo"}
+            {busy ? t("account.checking") : t("account.login")}
           </button>
           <button
             type="button"
@@ -1051,8 +1040,7 @@ export default function AccountPage() {
               setLoginMode("forgot");
             }}
             className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
-          >
-            Password bhool gaye?
+          >{t("account.forgotPasswordLink")}
           </button>
           <button
             type="button"
@@ -1063,14 +1051,15 @@ export default function AccountPage() {
               setLoginMode("code");
             }}
             className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary"
-          >
-            Code se login karo →
+          >{t("account.loginWithCodeLink")}
           </button>
         </form>
         <p className="mt-3 text-center text-xs text-ink/45">
-          Naya account banana hai? Code se login karo — email par code aayega,
-          phir details bharo.
+          {t("account.newAccountHint")}
         </p>
+        <div className="mt-4">
+          <LanguageList />
+        </div>
       </div>
     );
   }
@@ -1079,11 +1068,10 @@ export default function AccountPage() {
   if (!account && loginMode === "forgot") {
     return (
       <div className="animate-fade-up mx-auto max-w-lg">
-        <h1 className="text-xl font-extrabold text-ink">
-          Password Bhool Gaye?
+        <h1 className="text-xl font-extrabold text-ink">{t("account.forgotTitle")}
         </h1>
         <p className="mt-1 text-sm text-ink/55">
-          Apni email par 6-digit code mangwayen, phir naya password set karo.
+          {t("account.forgotSubtitle")}
         </p>
 
         {info ? (
@@ -1117,7 +1105,7 @@ export default function AccountPage() {
               disabled={busy || !forgotEmail.trim()}
               className="btn-install mt-4 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
-              {busy ? "Bhej rahe hain…" : "Code Bhejo"}
+              {busy ? t("account.sending") : t("account.sendCode")}
             </button>
             <button
               type="button"
@@ -1127,18 +1115,15 @@ export default function AccountPage() {
                 setLoginMode("password");
               }}
               className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
-            >
-              ← Wapas login karo
+            >{t("account.backToLogin")}
             </button>
           </form>
         ) : (
           <form onSubmit={resetPassword} className="glass mt-4 rounded-[2rem] p-5">
             <p className="text-sm text-ink/60">
-              Code <strong className="text-primary">{forgotEmail}</strong> par
-              bhej diya gaya hai — apna inbox (aur spam folder bhi) check karo.
+              {t("account.codeSentTo", { email: forgotEmail })}
             </p>
-            <label htmlFor="forgot-code" className="mt-4 block text-sm font-semibold text-ink/75">
-              6-digit code
+            <label htmlFor="forgot-code" className="mt-4 block text-sm font-semibold text-ink/75">{t("account.code6")}
             </label>
             <input
               id="forgot-code"
@@ -1153,8 +1138,7 @@ export default function AccountPage() {
               onChange={(e) => setForgotCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="••••••"
             />
-            <label htmlFor="forgot-new-password" className="mt-4 block text-sm font-semibold text-ink/75">
-              Naya password
+            <label htmlFor="forgot-new-password" className="mt-4 block text-sm font-semibold text-ink/75">{t("account.newPassword")}
             </label>
             <input
               id="forgot-new-password"
@@ -1162,13 +1146,12 @@ export default function AccountPage() {
               className={inputCls}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Kam se kam 6 characters"
+              placeholder={t("account.minPasswordPlaceholder")}
               autoComplete="new-password"
               required
               minLength={6}
             />
-            <label htmlFor="forgot-new-password-confirm" className="mt-3 block text-sm font-semibold text-ink/75">
-              Naya password dobara likho
+            <label htmlFor="forgot-new-password-confirm" className="mt-3 block text-sm font-semibold text-ink/75">{t("account.repeatNewPassword")}
             </label>
             <input
               id="forgot-new-password-confirm"
@@ -1176,7 +1159,7 @@ export default function AccountPage() {
               className={inputCls}
               value={newPasswordConfirm}
               onChange={(e) => setNewPasswordConfirm(e.target.value)}
-              placeholder="Password dobara likho"
+              placeholder={t("account.repeatPassword")}
               autoComplete="new-password"
               required
               minLength={6}
@@ -1186,15 +1169,14 @@ export default function AccountPage() {
               disabled={busy || forgotCode.length !== 6 || newPassword.length < 6}
               className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
-              {busy ? "Save ho raha hai…" : "Naya Password Save Karo"}
+              {busy ? t("account.saving") : t("account.saveNewPassword")}
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => void forgotPassword()}
               className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary disabled:opacity-50"
-            >
-              Code dobara bhejo
+            >{t("account.resendCode")}
             </button>
             <button
               type="button"
@@ -1204,11 +1186,13 @@ export default function AccountPage() {
                 setInfo(null);
               }}
               className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary"
-            >
-              ← Email badlo
+            >{t("account.changeEmail")}
             </button>
           </form>
         )}
+        <div className="mt-4">
+          <LanguageList />
+        </div>
       </div>
     );
   }
@@ -1219,12 +1203,12 @@ export default function AccountPage() {
   return (
     <div className="animate-fade-up mx-auto max-w-lg">
       <h1 className="text-xl font-extrabold text-ink">
-        {account ? "Apni details poori karo" : "Account Banao"}
+        {account ? t("account.completeDetailsTitle") : t("account.createAccountTitle")}
       </h1>
       <p className="mt-1 text-sm text-ink/55">
         {account
-          ? "Email verify ho gayi hai — bas thori si details reh gayi hain."
-          : "Email se account banao — koi password nahi chahiye, code email par aayega."}
+          ? t("account.completeDetailsSubtitle")
+          : t("account.createAccountSubtitle")}
       </p>
 
       <div className="mt-5">
@@ -1244,8 +1228,7 @@ export default function AccountPage() {
 
       {effectiveStep === 1 && (
         <form onSubmit={requestCode} className="glass mt-4 rounded-[2rem] p-5">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
-            Step 1 — Apni email likho
+          <h2 className="text-base font-extrabold tracking-tight text-ink">{t("account.step1Title")}
           </h2>
           <label htmlFor="acc-email" className="mt-4 block text-sm font-semibold text-ink/75">
             Email
@@ -1261,15 +1244,14 @@ export default function AccountPage() {
             autoComplete="email"
           />
           <p className="mt-2 text-xs text-ink/45">
-            6-digit code isi email par bheja jayega. Code yahan page par kabhi
-            nahi dikhaya jayega.
+            {t("account.codeNote")}
           </p>
           <button
             type="submit"
             disabled={busy || !email.trim()}
             className="btn-install mt-4 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
-            {busy ? "Bhej rahe hain…" : "Code Bhejo"}
+            {busy ? t("account.sending") : t("account.sendCode")}
           </button>
           <button
             type="button"
@@ -1279,23 +1261,19 @@ export default function AccountPage() {
               setLoginMode("password");
             }}
             className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
-          >
-            ← Username/password se login karo
+          >{t("account.loginWithPasswordLink")}
           </button>
         </form>
       )}
 
       {effectiveStep === 2 && (
         <form onSubmit={verifyCode} className="glass mt-4 rounded-[2rem] p-5">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
-            Step 2 — Code likho
+          <h2 className="text-base font-extrabold tracking-tight text-ink">{t("account.step2Title")}
           </h2>
           <p className="mt-1 text-sm text-ink/60">
-            Code <strong className="text-primary">{email}</strong> par bhej
-            diya gaya hai — apna inbox (aur spam folder bhi) check karo.
+            {t("account.codeSentTo", { email })}
           </p>
-          <label htmlFor="acc-code" className="mt-4 block text-sm font-semibold text-ink/75">
-            6-digit code
+          <label htmlFor="acc-code" className="mt-4 block text-sm font-semibold text-ink/75">{t("account.code6")}
           </label>
           <input
             id="acc-code"
@@ -1315,7 +1293,7 @@ export default function AccountPage() {
             disabled={busy || code.length !== 6}
             className="btn-install mt-4 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
-            {busy ? "Check ho raha hai…" : "Verify Karo"}
+            {busy ? t("account.checking") : t("account.verify")}
           </button>
           <button
             type="button"
@@ -1325,48 +1303,44 @@ export default function AccountPage() {
               setInfo(null);
             }}
             className="mt-3 w-full text-sm font-semibold text-primary/80 hover:text-primary"
-          >
-            ← Email badlo
+          >{t("account.changeEmail")}
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => void requestCode()}
             className="mt-1 w-full text-sm font-semibold text-primary/80 hover:text-primary disabled:opacity-50"
-          >
-            Code dobara bhejo
+          >{t("account.resendCode")}
           </button>
         </form>
       )}
 
       {effectiveStep === 3 && (
         <form onSubmit={completeProfile} className="glass mt-4 rounded-[2rem] p-5">
-          <h2 className="text-base font-extrabold tracking-tight text-ink">
-            Step 3 — Apni details bharo
+          <h2 className="text-base font-extrabold tracking-tight text-ink">{t("account.step3Title")}
           </h2>
           <div className="mt-4 space-y-3">
             <div>
-              <label htmlFor="acc-name" className="text-sm font-semibold text-ink/75">Naam</label>
-              <input id="acc-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Apna naam" required />
+              <label htmlFor="acc-name" className="text-sm font-semibold text-ink/75">{t("account.name")}</label>
+              <input id="acc-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("account.yourNamePlaceholder")} required />
             </div>
             <div>
-              <label htmlFor="acc-place" className="text-sm font-semibold text-ink/75">Jagah</label>
-              <input id="acc-place" className={inputCls} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Sheher / ilaqa" required />
+              <label htmlFor="acc-place" className="text-sm font-semibold text-ink/75">{t("account.place")}</label>
+              <input id="acc-place" className={inputCls} value={place} onChange={(e) => setPlace(e.target.value)} placeholder={t("account.placePlaceholder")} required />
             </div>
             <div>
-              <label htmlFor="acc-purpose" className="text-sm font-semibold text-ink/75">Purpose</label>
+              <label htmlFor="acc-purpose" className="text-sm font-semibold text-ink/75">{t("account.purpose")}</label>
               <select id="acc-purpose" className={inputCls} value={purpose} onChange={(e) => setPurpose(e.target.value)}>
                 {PURPOSES.map((p) => (
-                  <option key={p.value} value={p.value}>{p.label}</option>
+                  <option key={p.value} value={p.value}>{purposeLabels[p.value] ?? p.label}</option>
                 ))}
               </select>
               <p className="mt-1 text-xs text-ink/45">
-                Sirf Download — bas apps download karni hain. Sirf Upload — bas
-                apni app release karni hai. Dono — dono kaam karne hain.
+                {t("account.purposeHint")}
               </p>
             </div>
             <div>
-              <label htmlFor="acc-language" className="text-sm font-semibold text-ink/75">Language</label>
+              <label htmlFor="acc-language" className="text-sm font-semibold text-ink/75">{t("account.language")}</label>
               <select id="acc-language" className={inputCls} value={language} onChange={(e) => setLanguage(e.target.value)}>
                 {LANGUAGES.map((l) => (
                   <option key={l} value={l}>{l}</option>
@@ -1379,10 +1353,13 @@ export default function AccountPage() {
             disabled={busy}
             className="btn-install mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
-            {busy ? "Save ho raha hai…" : "Account Poora Karo"}
+            {busy ? t("account.saving") : t("account.completeAccount")}
           </button>
         </form>
       )}
+      <div className="mt-4">
+        <LanguageList />
+      </div>
     </div>
   );
 }
@@ -1404,6 +1381,7 @@ function BanAppealBox({
   reviewNote: string | null;
   onBack?: () => void;
 }) {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<AppealStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState("");
@@ -1420,15 +1398,15 @@ function BanAppealBox({
           `/api/auth/appeal-status?email=${encodeURIComponent(email)}`,
           { credentials: "same-origin" },
         ),
-        "Appeal ki haalat load nahi ho saki.",
+        t("account.appealStatusLoadFailed"),
       );
       setStatus(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Appeal ki haalat load nahi ho saki.");
+      setError(e instanceof Error ? e.message : t("account.appealStatusLoadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [email]);
+  }, [email, t]);
 
   useEffect(() => {
     // Async IIFE — effect body mein sync setState nahi (react-hooks rule).
@@ -1451,13 +1429,13 @@ function BanAppealBox({
       });
       if (!res.ok)
         throw new Error(
-          await apiErrorMessage(res, "Appeal nahi bheji ja saki."),
+          await apiErrorMessage(res, t("account.appealSendFailed")),
         );
-      setInfo("Appeal bhej di gayi — owner review karega aur faisla email par aayega.");
+      setInfo(t("account.appealSent"));
       setMsg("");
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Appeal nahi bheji ja saki.");
+      setError(err instanceof Error ? err.message : t("account.appealSendFailed"));
     } finally {
       setBusy(false);
     }
@@ -1486,19 +1464,18 @@ function BanAppealBox({
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </div>
-      <h1 className="mt-3 text-xl font-extrabold text-red-700">
-        Aap ka account ban hai
+      <h1 className="mt-3 text-xl font-extrabold text-red-700">{t("account.bannedTitle")}
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-red-700/80">
         {banOver
-          ? "Aap ka ban khatam ho gaya hai — ab dobara login kar sakte ho."
+          ? t("account.banOver")
           : until
-            ? `Aap ka account ${formatDate(until)} tak ban hai. Muddat khatam hote hi account khud-bakhud chal padega.`
-            : "Aap ka account permanently ban hai. Is account se ab login, download ya release nahi ho sakta."}
+            ? t("account.banUntil", { date: formatDate(until) })
+            : t("account.banPermanent")}
       </p>
       {note ? (
         <p className="mt-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-red-700/80">
-          Wajah: {note}
+          {t("account.reason", { note })}
         </p>
       ) : null}
 
@@ -1515,7 +1492,7 @@ function BanAppealBox({
 
       {loading ? (
         <div className="mt-4">
-          <Spinner label="Appeal ki haalat load ho rahi hai…" />
+          <Spinner label={t("account.appealStatusLoading")} />
         </div>
       ) : banOver ? (
         <Link
@@ -1526,17 +1503,14 @@ function BanAppealBox({
             else window.location.reload();
           }}
           className="btn-install mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
-        >
-          Dobara Login Karo
+        >{t("account.loginAgain")}
         </Link>
       ) : appeal?.status === "pending" ? (
         <div className="mt-4 rounded-3xl bg-amber-50 px-4 py-3 text-left">
-          <p className="text-sm font-bold text-amber-700">
-            Aap ki appeal review mein hai
+          <p className="text-sm font-bold text-amber-700">{t("account.appealPendingTitle")}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-amber-700/80">
-            {formatDate(appeal.created_at)} ko bheji thi. Faisla hote hi email
-            aayegi — approve hui to account khul jayega.
+            {t("account.appealSentOn", { date: formatDate(appeal.created_at) })}
           </p>
           <p className="mt-2 whitespace-pre-wrap text-sm text-amber-700/70">
             “{appeal.message}”
@@ -1544,34 +1518,33 @@ function BanAppealBox({
         </div>
       ) : appeal?.status === "approved" ? (
         <div className="mt-4 rounded-3xl bg-primary/10 px-4 py-3 text-left">
-          <p className="text-sm font-bold text-primary">
-            Aap ki appeal approve ho gayi — account unblock ho gaya hai.
+          <p className="text-sm font-bold text-primary">{t("account.appealApprovedTitle")}
           </p>
-          <p className="mt-1 text-sm text-primary/80">
-            Ab dobara login kar sakte ho.
+          <p className="mt-1 text-sm text-primary/80">{t("account.appealApprovedBody")}
           </p>
         </div>
       ) : (
         <form onSubmit={submitAppeal} className="mt-4 text-left">
           {appeal?.status === "rejected" ? (
             <p className="mb-3 rounded-[1.5rem] bg-white/70 px-4 py-3 text-sm text-red-700/80">
-              Pehli appeal reject ho gayi thi
-              {appeal.decided_note ? ` — ${appeal.decided_note}` : ""}. Nayi
-              appeal bhej sakte ho.
+              {appeal.decided_note
+                ? t("account.appealRejectedAgainNote", {
+                    note: appeal.decided_note,
+                  })
+                : t("account.appealRejectedAgain")}
             </p>
           ) : null}
           <label
             htmlFor="appeal-message"
             className="text-sm font-semibold text-red-700/85"
-          >
-            Appeal karo — batayen ke account kyun khulna chahiye
+          >{t("account.appealLabel")}
           </label>
           <textarea
             id="appeal-message"
             className={`${inputCls} mt-2 min-h-24`}
             value={msg}
             onChange={(e) => setMsg(e.target.value)}
-            placeholder="Jaise: Mera account ghalti se ban hua hai, main dobara aisa nahi karunga…"
+            placeholder={t("account.appealPlaceholder")}
             required
             minLength={10}
             maxLength={1000}
@@ -1581,7 +1554,7 @@ function BanAppealBox({
             disabled={busy || msg.trim().length < 10}
             className="btn-install mt-3 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
           >
-            {busy ? "Bhej rahe hain…" : "Appeal Bhejo"}
+            {busy ? t("account.sending") : t("account.sendAppeal")}
           </button>
         </form>
       )}
@@ -1591,15 +1564,13 @@ function BanAppealBox({
           type="button"
           onClick={onBack}
           className="mt-4 w-full text-sm font-semibold text-red-600/80 hover:text-red-600"
-        >
-          ← Wapas login karo
+        >{t("account.backToLogin")}
         </button>
       ) : (
         <Link
           href="/"
           className="mt-6 inline-flex neo-chip rounded-full px-6 py-2.5 text-sm font-bold text-ink/85 hover:text-ink"
-        >
-          Store par jao
+        >{t("account.goToStore")}
         </Link>
       )}
     </div>
