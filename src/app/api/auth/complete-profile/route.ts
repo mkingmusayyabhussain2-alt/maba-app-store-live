@@ -5,33 +5,36 @@ import {
   clearVerifyCookie,
   createSession,
   denyIfBanned,
+  getCredentialsState,
   getProfileReview,
   getVerifiedEmail,
+  hashPassword,
   isOwnerEmail,
   setSessionCookie,
 } from '@/lib/auth';
+import { checkUsernamePassword } from '@/lib/credentials';
 import { PURPOSES, toSafeProfile, type Purpose } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * POST /api/auth/complete-profile { name, place, purpose, language }
- * Requires the `maba_verify` cookie (email just proved by code).
+ * POST /api/auth/complete-profile
+ *   { name, place, purpose, language, username, password }
+ * Requires the `maba_verify` cookie (email aik baar OTP se verify hua).
  *
- * Account review (migration 0002):
- * - NEW email: profile is created with status 'pending' — NO session — and
- *   the UI shows "account review mein hai, 1 din mein approve hoga". The
- *   owner email is created 'approved' and gets a session as before.
- * - RETURNING email with an 'approved' profile: a session is issued, so an
- *   approved user can log back in with a fresh code.
- * - RETURNING email with a 'pending' profile: { ok: true, status: 'pending' }
- *   with NO session — the UI shows the pending notice again.
- * - RETURNING email with a 'rejected' profile: 403.
- * - RETURNING email with a 'banned' profile: 403 with the ban message
- *   (muddat + wajah). Ban ki muddat khatam ho gayi ho to ban khud utar
- *   jata hai aur user approved ki tarah login kar leta hai.
- * Returns { ok: true, status, account }.
+ * Owner ka naya rule: OTP sirf aik baar — account banane ya purane
+ * account par username/password set karne ke liye. Us ke baad login
+ * SIRF username + password se hota hai, OTP/email se kabhi nahi.
+ *
+ * - NAYA email: username+password ke saath profile banta hai, status
+ *   'pending' (owner approve kare ga) — session nahi. Owner email
+ *   'approved' + session.
+ * - PURANA profile baghair username/password: yahin username+password
+ *   set hota hai (migration). Approved ho to session, pending ho to
+ *   pending notice (session nahi).
+ * - PURANA profile username/password ke saath: 409 use_password —
+ *   OTP se session kabhi nahi milta.
  */
 export async function POST(req: Request) {
   try {
@@ -45,6 +48,8 @@ export async function POST(req: Request) {
       place?: unknown;
       purpose?: unknown;
       language?: unknown;
+      username?: unknown;
+      password?: unknown;
     } | null;
     const name = typeof body?.name === 'string' ? body.name.trim() : '';
     const place = typeof body?.place === 'string' ? body.place.trim() : '';
@@ -53,17 +58,14 @@ export async function POST(req: Request) {
       typeof body?.language === 'string' && body.language.trim()
         ? body.language.trim().slice(0, 50)
         : 'Roman Urdu';
-
-    if (!name) return err('Apna naam likhen.', 400);
-    if (!PURPOSES.includes(purpose as Purpose)) {
-      return err('Purpose theek nahi hai.', 400);
-    }
+    const rawUsername = typeof body?.username === 'string' ? body.username.trim() : '';
+    const password = typeof body?.password === 'string' ? body.password : '';
 
     const sql = getSql();
     const owner = isOwnerEmail(email);
-
-    // ---- Returning user: profile already exists ----
     const existing = await getProfileReview(email);
+
+    // ---- Purana profile ----
     if (existing) {
       if (existing.retired_at) {
         return err('Is email par dobara account nahi ban sakta.', 403);
@@ -72,67 +74,106 @@ export async function POST(req: Request) {
         return err('Aap ka account reject kar diya gaya hai. Dobara account nahi ban sakta.', 403);
       }
       if (existing.status === 'banned' && !owner) {
-        // Ban hai to login nahi — muddat khatam ho to ban khud utar jata hai
-        // aur neeche approved wala rasta chal padta hai.
         const banMsg = await denyIfBanned(email);
         if (banMsg) return err(banMsg, 403);
       }
-      if (existing.status === 'pending' && !owner) {
-        // Still waiting for review — no session yet.
-        const pendingRows = await sql`
-          SELECT * FROM profiles WHERE email = ${email} LIMIT 1
+
+      const creds = await getCredentialsState(email);
+      if (creds.hasCredentials) {
+        // OTP se login band hai — username/password hi chalega.
+        return err(
+          'Is email par username aur password set hai. OTP se login nahi hoga — apne username aur password se login karo.',
+          409,
+          { code: 'use_password' },
+        );
+      }
+
+      // Migration: purane account par username+password set karo.
+      const check = await checkUsernamePassword(rawUsername, password, email);
+      if (!check.ok) return err(check.error, check.status, { code: check.code });
+      const passwordHash = await hashPassword(password);
+      let account: Record<string, unknown> | null;
+      try {
+        const rows = await sql`
+          UPDATE profiles
+          SET username = ${check.username},
+              password_hash = ${passwordHash},
+              name = COALESCE(NULLIF(${name.slice(0, 100)}, ''), name),
+              place = COALESCE(NULLIF(${place.slice(0, 100)}, ''), place),
+              purpose = COALESCE(${PURPOSES.includes(purpose as Purpose) ? purpose : null}::text, purpose),
+              language = ${language}
+          WHERE email = ${email}
+          RETURNING *
         `;
-        const account = firstRow(pendingRows);
+        account = firstRow(rows) as Record<string, unknown> | null;
+      } catch (e) {
+        if (isUniqueViolation(e)) {
+          return err('Ye username pehle se liya gaya hai. Koi aur chuno.', 409, {
+            code: 'username_taken',
+          });
+        }
+        throw e;
+      }
+
+      if (existing.status === 'pending' && !owner) {
         const res = NextResponse.json({
           ok: true,
           status: 'pending',
-          account: toSafeProfile(account as Record<string, unknown> | null),
+          account: toSafeProfile(account),
         });
         clearVerifyCookie(res);
         return res;
       }
-      // Approved (or owner): log back in with a fresh session.
-      const approvedRows = await sql`
-        SELECT * FROM profiles WHERE email = ${email} LIMIT 1
-      `;
-      const account = firstRow(approvedRows);
       const token = await createSession(email);
       const res = NextResponse.json({
         ok: true,
         status: 'approved',
-        account: toSafeProfile(account as Record<string, unknown> | null),
+        account: toSafeProfile(account),
       });
       setSessionCookie(res, token);
       clearVerifyCookie(res);
       return res;
     }
 
-    // ---- New user: create the profile ----
+    // ---- Naya account ----
+    if (!name) return err('Apna naam likhen.', 400);
+    if (!PURPOSES.includes(purpose as Purpose)) {
+      return err('Purpose theek nahi hai.', 400);
+    }
     const unusable = await assertEmailUsable(email);
     if (unusable) return err(unusable, 403);
+
+    const check = await checkUsernamePassword(rawUsername, password, email);
+    if (!check.ok) return err(check.error, check.status, { code: check.code });
+    const passwordHash = await hashPassword(password);
 
     let data: Record<string, unknown> | null;
     try {
       const insertedRows = await sql`
-        INSERT INTO profiles (email, name, place, purpose, language, status)
-        VALUES (${email}, ${name.slice(0, 100)}, ${place.slice(0, 100) || null}, ${purpose}, ${language}, ${owner ? 'approved' : 'pending'})
+        INSERT INTO profiles (email, name, place, purpose, language, status, username, password_hash)
+        VALUES (${email}, ${name.slice(0, 100)}, ${place.slice(0, 100) || null}, ${purpose}, ${language}, ${owner ? 'approved' : 'pending'}, ${check.username}, ${passwordHash})
         RETURNING *
       `;
       data = singleRow(insertedRows) as Record<string, unknown>;
     } catch (e) {
-      // Race: a profile appeared between the check and the insert.
       if (isUniqueViolation(e)) {
-        return err('Is email par dobara account nahi ban sakta.', 403);
+        // Email race ya username race — dono ka saaf jawab.
+        const creds = await getCredentialsState(email);
+        if (creds.exists) {
+          return err('Is email par dobara account nahi ban sakta.', 403);
+        }
+        return err('Ye username pehle se liya gaya hai. Koi aur chuno.', 409, {
+          code: 'username_taken',
+        });
       }
       throw e;
     }
 
     if (!owner) {
-      // New account goes to review — no session until the owner approves.
       const res = NextResponse.json({
         ok: true,
         status: 'pending',
-        account: toSafeProfile(data as Record<string, unknown> | null),
+        account: toSafeProfile(data),
       });
       clearVerifyCookie(res);
       return res;
@@ -142,7 +183,7 @@ export async function POST(req: Request) {
     const res = NextResponse.json({
       ok: true,
       status: 'approved',
-      account: toSafeProfile(data as Record<string, unknown> | null),
+      account: toSafeProfile(data),
     });
     setSessionCookie(res, token);
     clearVerifyCookie(res);
