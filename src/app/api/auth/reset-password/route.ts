@@ -1,23 +1,22 @@
 import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';
-import { getSql, firstRow } from '@/lib/db';
+import { getSql, firstRow, isUniqueViolation } from '@/lib/db';
 import { denyIfBanned, getProfileByLogin, hashPassword } from '@/lib/auth';
+import { checkUsernamePassword } from '@/lib/credentials';
 import { clearPasswordLoginAttempts, hashCode, MAX_CODE_ATTEMPTS } from '@/lib/rate';
-import { isValidEmail, normalizeEmail } from '@/lib/types';
+import { isValidEmail, isValidPassword, normalizeEmail } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * POST /api/auth/reset-password { email, code, new_password }
- * Forgot-password ka step 2: email par aaya 6-digit code verify karta hai
- * (wahi rules jo verify-code ke hain — 5 ghalat koshishon par code lock),
- * phir naya password bcrypt hash ke saath save karta hai. Code verify
- * hote hi saare code rows delete ho jate hain aur login ki purani lock
- * saaf ho jati hai — user foran naye password se login kar sakta hai.
- * Banned account par 403 (ban ki muddat + wajah); khatam hua ban khud
- * utar jata hai. Username pehle se set na ho to bhi password set ho
- * jata hai — login phir email + password se hota hai.
+ * POST /api/auth/reset-password { email, code, new_password, username? }
+ * Forgot-password step 2: OTP verify kar ke naya password set karta hai.
+ * Session NAHI milta — login phir username + naye password se hota hai.
+ * - Account par username set na ho to username bhi lazmi hai (400 code
+ *   'username_required', OTP consume nahi hota) — warna password set
+ *   ho kar bhi login mumkin na hota.
+ * - Password kam se kam 8 characters. 5 ghalat OTP koshishon par code lock.
  */
 export async function POST(req: Request) {
   try {
@@ -25,15 +24,19 @@ export async function POST(req: Request) {
       email?: unknown;
       code?: unknown;
       new_password?: unknown;
+      username?: unknown;
     } | null;
     const email = typeof body?.email === 'string' ? normalizeEmail(body.email) : '';
     const code = typeof body?.code === 'string' ? body.code.trim() : '';
     const newPassword = typeof body?.new_password === 'string' ? body.new_password : '';
+    const rawUsername = typeof body?.username === 'string' ? body.username.trim() : '';
     if (!email || !isValidEmail(email) || !/^\d{6}$/.test(code)) {
       return err('Sahi email aur 6-digit code likhen.', 400);
     }
-    if (newPassword.length < 6 || newPassword.length > 128) {
-      return err('Naya password kam se kam 6 characters ka ho.', 400);
+    if (!isValidPassword(newPassword)) {
+      return err('Naya password kam se kam 8 characters ka ho.', 400, {
+        code: 'password_too_short',
+      });
     }
 
     const banMsg = await denyIfBanned(email);
@@ -42,6 +45,22 @@ export async function POST(req: Request) {
     const profile = await getProfileByLogin(email);
     if (!profile || profile.retired_at) {
       return err('Code ghalat ya khatam ho gaya hai. Naya code mangwayen.', 400);
+    }
+
+    // Username set nahi to pehle username check karo — OTP consume
+    // kiye baghair, taake user wahi code dobara use kar sake.
+    let newUsername: string | null = null;
+    if (!profile.username) {
+      if (!rawUsername) {
+        return err(
+          'Tumhare account par abhi username set nahi hai. Naya password ke saath apna unique username bhi chuno.',
+          400,
+          { code: 'username_required' },
+        );
+      }
+      const check = await checkUsernamePassword(rawUsername, newPassword, email);
+      if (!check.ok) return err(check.error, check.status, { code: check.code });
+      newUsername = check.username;
     }
 
     const sql = getSql();
@@ -74,18 +93,36 @@ export async function POST(req: Request) {
 
     await sql`DELETE FROM verification_codes WHERE email = ${email}`;
     const passwordHash = await hashPassword(newPassword);
-    await sql`
-      UPDATE profiles SET password_hash = ${passwordHash}
-      WHERE email = ${email}
-    `;
+    try {
+      if (newUsername) {
+        await sql`
+          UPDATE profiles
+          SET password_hash = ${passwordHash}, username = ${newUsername}
+          WHERE email = ${email}
+        `;
+      } else {
+        await sql`
+          UPDATE profiles SET password_hash = ${passwordHash}
+          WHERE email = ${email}
+        `;
+      }
+    } catch (e) {
+      if (isUniqueViolation(e)) {
+        return err('Ye username pehle se liya gaya hai. Koi aur chuno.', 409, {
+          code: 'username_taken',
+        });
+      }
+      throw e;
+    }
 
+    const usernameForLock = newUsername ?? profile.username;
     await Promise.all([
       clearPasswordLoginAttempts(sql, `user:${email}`),
-      ...(profile.username
-        ? [clearPasswordLoginAttempts(sql, `user:${profile.username}`)]
+      ...(usernameForLock
+        ? [clearPasswordLoginAttempts(sql, `user:${usernameForLock}`)]
         : []),
     ]);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, username: usernameForLock });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
       return err('Server ki setting mukammal nahi. Owner se rabta karen.', 500);
