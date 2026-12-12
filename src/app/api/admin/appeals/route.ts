@@ -22,16 +22,33 @@ export async function GET() {
     }
 
     const sql = getSql();
-    const rows = await sql`
-      SELECT a.id, a.email, a.message, a.status, a.created_at, a.decided_at,
-             p.name AS account_name, p.username AS account_username
-      FROM appeals a
-      LEFT JOIN profiles p ON p.email = a.email
-      ORDER BY
-        CASE WHEN a.status = 'pending' THEN 0 ELSE 1 END,
-        a.created_at DESC
-      LIMIT 200
-    `;
+    let rows;
+    try {
+      rows = await sql`
+        SELECT a.id, a.email, a.message, a.status, a.created_at, a.decided_at,
+               p.name AS account_name,
+               COALESCE(a.username, p.username) AS account_username,
+               COALESCE(a.ban_reason, p.review_note) AS ban_reason,
+               COALESCE(p.auto_banned, false) AS auto_banned
+        FROM appeals a
+        LEFT JOIN profiles p ON p.email = a.email
+        ORDER BY
+          CASE WHEN a.status = 'pending' THEN 0 ELSE 1 END,
+          a.created_at DESC
+        LIMIT 200
+      `;
+    } catch {
+      rows = await sql`
+        SELECT a.id, a.email, a.message, a.status, a.created_at, a.decided_at,
+               p.name AS account_name, p.username AS account_username
+        FROM appeals a
+        LEFT JOIN profiles p ON p.email = a.email
+        ORDER BY
+          CASE WHEN a.status = 'pending' THEN 0 ELSE 1 END,
+          a.created_at DESC
+        LIMIT 200
+      `;
+    }
     return NextResponse.json({ appeals: rows });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
