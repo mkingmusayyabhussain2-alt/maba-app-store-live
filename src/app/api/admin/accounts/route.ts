@@ -22,15 +22,34 @@ export async function GET() {
     }
 
     const sql = getSql();
-    const rows = await sql`
-      SELECT id, email, username, name, place, purpose, status, review_note, reviewed_at, created_at
-      FROM profiles
-      WHERE email <> ${email}
-      ORDER BY
-        CASE WHEN status = 'pending' THEN 0 ELSE 1 END,
-        created_at DESC
-      LIMIT 200
-    `;
+    let rows;
+    try {
+      rows = await sql`
+        SELECT id, email, username, name, place, purpose, status, review_note,
+               reviewed_at, created_at, banned_at, ban_until,
+               COALESCE(auto_banned, false) AS auto_banned,
+               COALESCE(failed_login_count, 0) AS failed_login_count
+        FROM profiles
+        WHERE email <> ${email}
+        ORDER BY
+          CASE WHEN status = 'pending' THEN 0
+               WHEN COALESCE(auto_banned, false) THEN 1
+               ELSE 2 END,
+          created_at DESC
+        LIMIT 200
+      `;
+    } catch {
+      // Migration 0011 abhi nahi chali — purani list.
+      rows = await sql`
+        SELECT id, email, username, name, place, purpose, status, review_note, reviewed_at, created_at
+        FROM profiles
+        WHERE email <> ${email}
+        ORDER BY
+          CASE WHEN status = 'pending' THEN 0 ELSE 1 END,
+          created_at DESC
+        LIMIT 200
+      `;
+    }
     return NextResponse.json({ accounts: rows });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
