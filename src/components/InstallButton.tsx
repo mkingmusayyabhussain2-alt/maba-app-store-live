@@ -280,6 +280,13 @@ export default function InstallButton({
   async function start() {
     // Double-tap se do downloads na shuru hon.
     if (status === "downloading") return;
+    // Offline ho to sach batao — download internet ke bagair nahi hoga,
+    // khamoshi se fail bhi na ho.
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setError("Internet nahi hai — download ke liye internet chahiye.");
+      setStatus("error");
+      return;
+    }
     setError(null);
     setPaused(false);
     setPending(false);
