@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/lib/i18n";
+import { getOrCreateDeviceId } from "@/lib/device-id";
 
 type Status = "idle" | "downloading" | "done" | "error";
 
@@ -131,6 +132,7 @@ export default function InstallButton({
         body: JSON.stringify({
           source: "store-install",
           package: trackPackageRef.current,
+          deviceId: getOrCreateDeviceId(),
         }),
         keepalive: true,
       }).catch(() => {});
