@@ -6,6 +6,7 @@ import { BottomNav, TopNav } from "@/components/BottomNav";
 import { TextSizeInit } from "@/components/TextSizeControl";
 import { Icicles, SnowDrift, Snowfall, SnowflakeIcon } from "@/components/Snowfall";
 import OfflineSupport from "@/components/OfflineSupport";
+import ActivePing from "@/components/ActivePing";
 import { LanguageProvider } from "@/lib/i18n";
 import {
   FooterText,
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <LanguageProvider>
         <TextSizeInit />
         <OfflineSupport />
+        <ActivePing />
         <Snowfall />
         <SnowDrift />
         {/* Dark indigo-navy top section — neeche smooth wave se halki
