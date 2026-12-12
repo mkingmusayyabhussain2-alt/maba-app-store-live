@@ -74,14 +74,26 @@ export async function POST(
       return err('Is appeal par pehle hi faisla ho chuka hai.', 409);
     }
 
-    try {
-      if (decision === 'approved') {
+    if (decision === 'approved') {
+      try {
+        await sql`
+          UPDATE profiles
+          SET status = 'approved', banned_at = NULL, ban_until = NULL,
+              review_note = NULL, auto_banned = false,
+              failed_login_count = 0, reviewed_at = ${now}
+          WHERE email = ${appeal.email} AND status = 'banned'
+        `;
+      } catch {
         await sql`
           UPDATE profiles
           SET status = 'approved', banned_at = NULL, ban_until = NULL,
               review_note = NULL, reviewed_at = ${now}
           WHERE email = ${appeal.email} AND status = 'banned'
         `;
+      }
+    }
+    try {
+      if (decision === 'approved') {
         await sendMail(
           appeal.email,
           'Aap ki appeal manzoor ho gayi',
