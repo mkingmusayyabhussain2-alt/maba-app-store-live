@@ -1,15 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getSql, firstRow, singleRow } from '@/lib/db';
-import { sendVerificationCode } from '@/lib/email';
+import { getSql, firstRow } from '@/lib/db';
 import { denyIfBanned, getProfileReview } from '@/lib/auth';
-import {
-  codeExpiresAt,
-  countRecentCodes,
-  deleteExpiredCodes,
-  generateCode,
-  hashCode,
-  MAX_CODES_PER_HOUR,
-} from '@/lib/rate';
+import { sendOtp } from '@/lib/otp';
 import { isValidEmail, normalizeEmail } from '@/lib/types';
 import { err, serverError } from '@/lib/http';
 
@@ -17,16 +9,13 @@ export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/auth/forgot-password { email }
- * "Password bhool gaye" — email par 6-digit code bhejta hai, phir
- * /api/auth/reset-password se naya password set hota hai. Flow wahi hai
- * jo request-code ka hai (code hash ke saath store, 10 minute expiry,
- * 1 ghante mein max 5 codes).
- * - Account hi na ho to bhi `{ ok: true }` milta hai (lekin code nahi
- *   bheja jata) — taake koi ye guess na kar sake ke is email par account
- *   hai ya nahi. UI hamesha yahi dikhata hai: "Agar is email par account
- *   hai to code bhej diya gaya hai."
- * - Burned/rejected email par 403, ACTIVELY banned email par 403 (ban ki
- *   muddat + wajah) — banned user code se password reset nahi kar sakta.
+ * "Password bhool gaye" — email par OTP bhejta hai, phir
+ * /api/auth/reset-password se naya password set hota hai. Ye LOGIN
+ * nahi hai: session nahi milta, login phir username+password se hota hai.
+ * - Account hi na ho to bhi { ok: true } (code nahi bheja jata) —
+ *   existence leak nahi hota.
+ * - Rate limit wahi: 2 OTP ke baad 5 minute ka wait.
+ * - Burned/rejected/banned par 403.
  */
 export async function POST(req: Request) {
   try {
@@ -40,8 +29,7 @@ export async function POST(req: Request) {
     const burnedRows = await sql`
       SELECT email FROM burned_emails WHERE email = ${email} LIMIT 1
     `;
-    const burned = firstRow(burnedRows);
-    if (burned) {
+    if (firstRow(burnedRows)) {
       return err('Is email par dobara account nahi ban sakta.', 403);
     }
     const review = await getProfileReview(email);
@@ -51,31 +39,17 @@ export async function POST(req: Request) {
     const banMsg = await denyIfBanned(email);
     if (banMsg) return err(banMsg, 403);
 
-    // Account nahi hai to code bheje baghair hi ok — existence leak nahi.
-    if (!review) return NextResponse.json({ ok: true });
+    if (!review || review.retired_at) return NextResponse.json({ ok: true });
 
-    await deleteExpiredCodes(sql, email);
-    const recent = await countRecentCodes(sql, email);
-    if (recent >= MAX_CODES_PER_HOUR) {
-      return err('Bohat zyada koshishen ho gayin. 1 ghante baad dobara koshish karen.', 429);
+    const result = await sendOtp(email);
+    if (!result.ok) {
+      return err(result.error, result.status, {
+        code: result.code,
+        ...(result.retryAfterSeconds
+          ? { retry_after_seconds: result.retryAfterSeconds }
+          : {}),
+      });
     }
-
-    const code = generateCode();
-    const insertedRows = await sql`
-      INSERT INTO verification_codes (email, code_hash, expires_at)
-      VALUES (${email}, ${hashCode(code)}, ${codeExpiresAt().toISOString()})
-      RETURNING id
-    `;
-    const inserted = singleRow(insertedRows) as { id: string };
-
-    try {
-      await sendVerificationCode(email, code);
-    } catch (e) {
-      await sql`DELETE FROM verification_codes WHERE id = ${inserted.id}`;
-      console.error('[forgot-password] email send failed:', e);
-      return err('Email bhejne mein masla aa gaya. Thodi der baad dobara koshish karen.', 500);
-    }
-
     return NextResponse.json({ ok: true });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
