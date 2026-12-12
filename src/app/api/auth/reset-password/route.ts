@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';
 import { getSql, firstRow, isUniqueViolation } from '@/lib/db';
-import { denyIfBanned, getProfileByLogin, hashPassword } from '@/lib/auth';
+import {
+  denyIfBanned,
+  getProfileByLogin,
+  hashPassword,
+  resetWrongPasswords,
+} from '@/lib/auth';
 import { checkUsernamePassword } from '@/lib/credentials';
 import { clearPasswordLoginAttempts, hashCode, MAX_CODE_ATTEMPTS } from '@/lib/rate';
 import { isValidEmail, isValidPassword, normalizeEmail } from '@/lib/types';
@@ -115,6 +120,9 @@ export async function POST(req: Request) {
       throw e;
     }
 
+    // Naya password set ho gaya — ghalat koshishon ki ginati saaf
+    // (ban phir bhi barkarar rehta hai, wo sirf owner kholta hai).
+    await resetWrongPasswords(email);
     const usernameForLock = newUsername ?? profile.username;
     await Promise.all([
       clearPasswordLoginAttempts(sql, `user:${email}`),
