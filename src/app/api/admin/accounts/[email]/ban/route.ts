@@ -57,13 +57,25 @@ export async function POST(
         ? new Date(now.getTime() + days * 24 * 60 * 60_000).toISOString()
         : null;
     const nowIso = now.toISOString();
-    const rows = await sql`
-      UPDATE profiles
-      SET status = 'banned', banned_at = ${nowIso}, ban_until = ${banUntil},
-          review_note = ${reason}, reviewed_at = ${nowIso}
-      WHERE email = ${target}
-      RETURNING *
-    `;
+    let rows;
+    try {
+      rows = await sql`
+        UPDATE profiles
+        SET status = 'banned', banned_at = ${nowIso}, ban_until = ${banUntil},
+            review_note = ${reason}, auto_banned = false,
+            failed_login_count = 0, reviewed_at = ${nowIso}
+        WHERE email = ${target}
+        RETURNING *
+      `;
+    } catch {
+      rows = await sql`
+        UPDATE profiles
+        SET status = 'banned', banned_at = ${nowIso}, ban_until = ${banUntil},
+            review_note = ${reason}, reviewed_at = ${nowIso}
+        WHERE email = ${target}
+        RETURNING *
+      `;
+    }
     const data = firstRow(rows as Record<string, unknown>[]);
     if (!data) return err('Account nahi mila.', 404);
 
