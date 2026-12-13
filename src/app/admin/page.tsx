@@ -21,6 +21,50 @@ type SourceTotals = {
   last30: number;
   all: number;
 };
+type FeedbackItem = {
+  id: string;
+  type: string;
+  rating: number | null;
+  message: string;
+  profile_email: string | null;
+  username: string | null;
+  guest_name: string | null;
+  country: string | null;
+  status: string;
+  created_at: string;
+  read_at: string | null;
+};
+type FeedbackResponse = {
+  feedback: FeedbackItem[];
+  summary: {
+    newCount: number;
+    total: number;
+    averageRating: number | null;
+    ratingCount: number;
+  };
+};
+
+const FEEDBACK_TYPE_LABEL: Record<string, string> = {
+  review: "Review",
+  problem: "Masla",
+  request: "Darkhwast",
+  suggestion: "Suggestion",
+};
+
+/** ISO waqt ko Pakistan time mein dikhao: "13 Dec, 2:05 PM". */
+function pktTime(iso: string): string {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return iso;
+  return d.toLocaleString("en-GB", {
+    timeZone: "Asia/Karachi",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 type StatsResponse = {
   totals: Record<string, SourceTotals>;
   topPackages: { package: string; count: number }[];
@@ -82,6 +126,14 @@ export default function AdminPage() {
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState<string | null>(null);
+
+  // Reviews / Feedback — store se aaye review, maslay, darkhwasten.
+  const [feedback, setFeedback] = useState<FeedbackItem[]>([]);
+  const [feedbackSummary, setFeedbackSummary] =
+    useState<FeedbackResponse["summary"] | null>(null);
+  const [feedbackLoading, setFeedbackLoading] = useState(true);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackActing, setFeedbackActing] = useState<string | null>(null);
 
   const fetchReleases = useCallback(async (): Promise<ReleaseItem[]> => {
     const res = await fetch("/api/admin/releases", {
@@ -174,6 +226,83 @@ export default function AdminPage() {
   useEffect(() => {
     void loadStats();
   }, [loadStats]);
+
+  const loadFeedback = useCallback(async () => {
+    setFeedbackLoading(true);
+    setFeedbackError(null);
+    try {
+      const data = await apiJson<FeedbackResponse>(
+        await fetch("/api/admin/feedback", { credentials: "same-origin" }),
+        "Reviews load nahi ho sake.",
+      );
+      setFeedback(Array.isArray(data.feedback) ? data.feedback : []);
+      setFeedbackSummary(data.summary ?? null);
+    } catch (e) {
+      setFeedbackError(
+        e instanceof Error ? e.message : "Reviews load nahi ho sake.",
+      );
+    } finally {
+      setFeedbackLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await apiJson<FeedbackResponse>(
+          await fetch("/api/admin/feedback", { credentials: "same-origin" }),
+          "Reviews load nahi ho sake.",
+        );
+        if (cancelled) return;
+        setFeedback(Array.isArray(data.feedback) ? data.feedback : []);
+        setFeedbackSummary(data.summary ?? null);
+      } catch (e) {
+        if (!cancelled)
+          setFeedbackError(
+            e instanceof Error ? e.message : "Reviews load nahi ho sake.",
+          );
+      } finally {
+        if (!cancelled) setFeedbackLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function actFeedback(
+    id: string,
+    action: "read" | "unread" | "delete",
+  ) {
+    setFeedbackActing(id);
+    setError(null);
+    setInfo(null);
+    try {
+      const res = await fetch(`/api/admin/feedback/${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ action }),
+      });
+      if (!res.ok)
+        throw new Error(
+          await apiErrorMessage(res, "Feedback par kaam nahi ho saka."),
+        );
+      setInfo(
+        action === "delete"
+          ? "Feedback delete kar diya gaya."
+          : action === "read"
+            ? "Feedback parha hua mark kar diya gaya."
+            : "Feedback wapas naya mark kar diya gaya.",
+      );
+      await loadFeedback();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Kaam nahi ho saka.");
+    } finally {
+      setFeedbackActing(null);
+    }
+  }
 
   async function actAccount(
     targetEmail: string,
@@ -425,6 +554,133 @@ export default function AdminPage() {
               ))}
             </ul>
           </>
+        )}
+      </section>
+
+      {/* Reviews / Feedback — store se aaye message, naye pehle */}
+      <section className="glass mt-5 rounded-[2rem] p-5">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="text-lg font-extrabold text-ink">Reviews / Feedback</h2>
+          {feedbackSummary && feedbackSummary.newCount > 0 ? (
+            <span className="rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold text-red-600">
+              {feedbackSummary.newCount} naye
+            </span>
+          ) : null}
+          {feedbackSummary && feedbackSummary.averageRating !== null ? (
+            <span className="text-xs font-semibold text-ink/55">
+              Average rating {feedbackSummary.averageRating} / 5 (
+              {feedbackSummary.ratingCount} reviews)
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-0.5 text-xs text-ink/55">
+          Logon ke review, maslay, darkhwasten aur suggestions — naye sab se
+          oopar.
+        </p>
+
+        {feedbackLoading ? (
+          <div className="mt-4">
+            <Spinner label="Reviews load ho rahe hain…" />
+          </div>
+        ) : feedbackError ? (
+          <div className="mt-4">
+            <ErrorBox
+              message={feedbackError}
+              onRetry={() => void loadFeedback()}
+            />
+          </div>
+        ) : feedback.length === 0 ? (
+          <p className="mt-4 text-sm text-ink/55">
+            Abhi koi review ya message nahi aaya. Store par koi &quot;Review /
+            Masla Batao&quot; se bhejega to yahan nazar aayega.
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {feedback.map((f) => (
+              <li
+                key={f.id}
+                className={`neo-inset rounded-[1.75rem] p-4 ${
+                  f.status === "new" ? "ring-2 ring-red-200" : ""
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                      f.type === "problem"
+                        ? "bg-red-50 text-red-600"
+                        : f.type === "review"
+                          ? "bg-amber-50 text-amber-600"
+                          : "bg-primary/15 text-primary"
+                    }`}
+                  >
+                    {FEEDBACK_TYPE_LABEL[f.type] ?? f.type}
+                  </span>
+                  {f.rating ? (
+                    <span
+                      className="text-sm font-extrabold text-amber-500"
+                      aria-label={`${f.rating} stars`}
+                    >
+                      {"★".repeat(f.rating)}
+                      <span className="text-ink/20">
+                        {"★".repeat(5 - f.rating)}
+                      </span>
+                    </span>
+                  ) : null}
+                  {f.status === "new" ? (
+                    <span className="rounded-full bg-red-500 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                      NAYA
+                    </span>
+                  ) : null}
+                  <span className="ml-auto text-xs font-semibold text-ink/50">
+                    {pktTime(f.created_at)} PKT
+                  </span>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/80">
+                  {f.message}
+                </p>
+                <p className="mt-2 text-xs text-ink/55">
+                  {f.username
+                    ? `Username: ${f.username}`
+                    : f.guest_name
+                      ? `Naam: ${f.guest_name} (guest)`
+                      : "Guest (naam nahi diya)"}
+                  {f.profile_email ? ` • ${f.profile_email}` : ""}
+                  {f.country ? ` • ${f.country}` : ""}
+                </p>
+                <div className="mt-3 flex gap-2">
+                  {f.status === "new" ? (
+                    <button
+                      type="button"
+                      disabled={feedbackActing === f.id}
+                      onClick={() => void actFeedback(f.id, "read")}
+                      className="btn-install rounded-full bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                    >
+                      {feedbackActing === f.id
+                        ? "Ho raha hai…"
+                        : "Parh liya mark karo"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={feedbackActing === f.id}
+                      onClick={() => void actFeedback(f.id, "unread")}
+                      className="neo-chip rounded-full px-4 py-2 text-sm font-bold text-ink/85 hover:text-ink disabled:opacity-50"
+                    >
+                      Wapas naya karo
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={feedbackActing === f.id}
+                    onClick={() => void actFeedback(f.id, "delete")}
+                    className="rounded-full bg-red-500/85 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-500 disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
