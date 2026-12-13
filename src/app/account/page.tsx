@@ -7,6 +7,7 @@ import TextSizeControl from "@/components/TextSizeControl";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageList } from "@/components/LanguagePicker";
 import MyAppsSection from "@/components/MyApps";
+import FeedbackForm from "@/components/FeedbackForm";
 import {
   apiErrorMessage,
   apiJson,
@@ -1098,6 +1099,9 @@ export default function AccountPage() {
         </div>
 
         <LanguageList />
+
+        {/* Review / Masla Batao — seedha owner ke Admin panel mein */}
+        <FeedbackForm />
 
         {/* Permanent log out */}
         <div className="glass rounded-[2rem] border-red-200 bg-red-50 p-5">
