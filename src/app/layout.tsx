@@ -114,14 +114,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
 
-        <footer className="mx-auto hidden w-full max-w-5xl px-4 pb-8 text-center text-xs text-ink/40 md:block">
+        <footer className="mx-auto w-full max-w-5xl px-4 pb-28 text-center text-xs text-ink/40 md:pb-8">
           <FooterText />{" "}
           <Link
             href="/feedback"
             className="font-bold text-primary/70 underline-offset-2 hover:underline"
           >
             Review / Masla Batao
-          </Link>
+          </Link>{" "}
+          ·{" "}
+          <a
+            href="https://maba.rf.gd/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-primary/70 underline-offset-2 hover:underline"
+          >
+            Rules &amp; Privacy
+          </a>
         </footer>
 
         <BottomNav />
