@@ -115,7 +115,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
 
         <footer className="mx-auto hidden w-full max-w-5xl px-4 pb-8 text-center text-xs text-ink/40 md:block">
-          <FooterText />
+          <FooterText />{" "}
+          <Link
+            href="/feedback"
+            className="font-bold text-primary/70 underline-offset-2 hover:underline"
+          >
+            Review / Masla Batao
+          </Link>
         </footer>
 
         <BottomNav />
