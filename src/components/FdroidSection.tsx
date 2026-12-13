@@ -10,6 +10,7 @@ import WishlistButton, {
   useWishlistCount,
 } from "@/components/WishlistButton";
 import AppRequestForm from "@/components/AppRequestForm";
+import FeedbackForm from "@/components/FeedbackForm";
 import TextSizeControl from "@/components/TextSizeControl";
 import { useLanguage } from "@/lib/i18n";
 import {
@@ -1285,6 +1286,11 @@ export default function FdroidSection() {
           </div>
         </div>
         <AppRequestForm />
+      </div>
+
+      {/* Review / Masla Batao — seedha owner ke Admin panel mein */}
+      <div className="mt-4">
+        <FeedbackForm />
       </div>
     </section>
   );
