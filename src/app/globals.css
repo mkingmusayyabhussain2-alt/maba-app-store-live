@@ -81,11 +81,11 @@ body {
 @layer components {
 /* ---------- Dark indigo top section (header + homepage panel) ---------- */
 .dark-top {
-  background: linear-gradient(180deg, #006a47 0%, #005236 55%, #b76e4f 100%);
+  background: linear-gradient(180deg, #fdf6f2 0%, #f7e3da 55%, #b76e4f 100%);
 }
 
 .dark-panel {
-  background: linear-gradient(180deg, #005236 0%, #b76e4f 70%, #004d33 100%);
+  background: linear-gradient(180deg, #f7e3da 0%, #b76e4f 70%, #f3d9cc 100%);
 }
 
 /* Wave divider — halki lavender surface gehri navy ke oopar behti hai,
@@ -98,7 +98,7 @@ body {
 
 /* ---------- Cards — safed neumorphic card, dual soft shadows ---------- */
 .glass {
-  background: linear-gradient(145deg, #ffffff, #f3f8f5);
+  background: linear-gradient(145deg, #ffffff, #fdf0e9);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: var(--neo-shadow);
 }
@@ -106,7 +106,7 @@ body {
 .glass-strong {
   /* Poori tarah opaque — fixed bottom nav / dropdown ke neeche se
      scroll hota hua content nazar nahi aana chahiye. */
-  background: linear-gradient(145deg, #ffffff, #eef6f1);
+  background: linear-gradient(145deg, #ffffff, #fdf0e9);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow:
     0 -6px 24px rgba(120, 160, 140, 0.35),
@@ -126,17 +126,17 @@ body {
 
 /* ---------- Neumorphic icon tiles / chips / panels ---------- */
 .neo-icon {
-  background: linear-gradient(145deg, #ffffff, #e4f0e8);
+  background: linear-gradient(145deg, #ffffff, #f7e3da);
   box-shadow: var(--neo-shadow-sm);
 }
 
 .neo-inset {
-  background: #e4f0e8;
+  background: #f7e3da;
   box-shadow: var(--neo-inset);
 }
 
 .neo-chip {
-  background: #eef6f1;
+  background: #fdf0e9;
   box-shadow: var(--neo-shadow-sm);
 }
 
@@ -244,7 +244,7 @@ body {
   width: 100%;
   border-radius: 1.1rem;
   border: 1px solid rgba(255, 255, 255, 0.8);
-  background: #eef6f1;
+  background: #fdf0e9;
   box-shadow: var(--neo-inset);
   padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
