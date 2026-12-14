@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ErrorBox, Spinner } from "@/components/ui";
-import TextSizeControl from "@/components/TextSizeControl";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageList } from "@/components/LanguagePicker";
 import MyAppsSection from "@/components/MyApps";
@@ -1086,17 +1085,6 @@ export default function AccountPage() {
           </form>
         </div>
 
-        {/* Settings — text size (is phone/browser mein save hota hai) */}
-        <div className="glass rounded-[2rem] p-5">
-          <h3 className="text-base font-extrabold tracking-tight text-ink">{t("account.settings")}
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink/60">
-            {t("account.textSizeHint")}
-          </p>
-          <div className="mt-4">
-            <TextSizeControl />
-          </div>
-        </div>
 
         <LanguageList />
 
