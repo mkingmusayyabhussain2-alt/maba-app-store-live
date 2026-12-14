@@ -65,12 +65,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <img
                   src="/maba-icon.png"
                   alt="MABA App Store"
-                  className="block h-11 w-11 rounded-[1.1rem] object-cover shadow-[0_8px_20px_rgba(8,8,32,0.45)] ring-1 ring-white/25"
+                  className="block h-11 w-11 rounded-full object-cover ring-2 ring-white/70"
                 />
               </span>
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-lg font-extrabold tracking-tight text-white">
-                  MABA <span className="text-violet-soft">App Store</span>
+                <span className="block truncate text-base font-extrabold tracking-tight text-white">
+                  MABA
                 </span>
                 <span className="flex items-center gap-1.5 text-[11px] text-white/60">
                   <HeaderTagline />
