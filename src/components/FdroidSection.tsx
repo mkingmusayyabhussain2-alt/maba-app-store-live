@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Icicles, SnowflakeIcon } from "@/components/Snowfall";
 import Link from "next/link";
 import { apiJson, formatSize, initialsOf } from "@/components/types";
 import { ErrorBox, Spinner } from "@/components/ui";
@@ -833,15 +832,7 @@ export default function FdroidSection() {
       </div>
           {/* App of the Day — dark section ke andar gehra indigo card */}
           {showSections && appOfTheDay ? (
-        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#27306b] via-[#1d2a5e] to-navy-deep p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-sky-200/50 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
-          {/* Winter: card ke oopar barf ki teh */}
-          <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="pointer-events-none absolute left-0 top-0 h-10 w-full">
-            <path d="M0,0 H400 V10 C375,26 350,8 320,20 C290,32 262,10 232,22 C202,34 176,9 146,20 C116,31 90,10 60,20 C36,28 16,16 0,24 Z" fill="rgba(255,255,255,0.97)" />
-            <path d="M0,0 H400 V5 C360,14 320,4 280,10 C240,16 200,5 160,11 C120,17 80,6 40,11 C22,13 10,10 0,12 Z" fill="rgba(217,236,255,0.8)" />
-          </svg>
-          <Icicles className="absolute left-0 top-6 h-7 w-full opacity-95" />
-          <SnowflakeIcon className="pointer-events-none absolute right-5 top-7 h-6 w-6 text-sky-200/35" />
-          <SnowflakeIcon className="pointer-events-none absolute bottom-16 right-24 h-4 w-4 text-sky-200/25" />
+        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#00704a] via-[#005c3d] to-navy-deep p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-emerald-200/40 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
           {/* Naram violet chamak */}
           <div
             aria-hidden
@@ -853,10 +844,6 @@ export default function FdroidSection() {
           />
           <p className="relative flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-violet-soft">
             {t("home.appOfTheDay")}
-            <span className="inline-flex items-center gap-1 rounded-full bg-sky-300/15 px-2.5 py-1 text-[10px] font-extrabold normal-case tracking-normal text-sky-200 ring-1 ring-sky-200/35">
-              <SnowflakeIcon className="h-3 w-3" />
-              {t("home.winterSpecial")}
-            </span>
           </p>
           <Link
             href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
