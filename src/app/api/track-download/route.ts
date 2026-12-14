@@ -31,6 +31,7 @@ export const dynamic = 'force-dynamic';
 const ALLOWED_SOURCES = new Set(['download-site', 'store-install']);
 const ALLOWED_ORIGINS = new Set([
   'https://maba-app-store-download.vercel.app',
+  'https://mabadownload.rf.gd',
   'https://maba-app-store-live.vercel.app',
 ]);
 const PACKAGE_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
