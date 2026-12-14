@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { BottomNav, TopNav } from "@/components/BottomNav";
-import { TextSizeInit } from "@/components/TextSizeControl";
 import { Icicles, SnowDrift, Snowfall, SnowflakeIcon } from "@/components/Snowfall";
 import OfflineSupport from "@/components/OfflineSupport";
 import ActivePing from "@/components/ActivePing";
@@ -48,7 +47,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <LanguageProvider>
-        <TextSizeInit />
         <OfflineSupport />
         <ActivePing />
         <Snowfall />
