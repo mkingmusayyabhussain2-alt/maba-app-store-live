@@ -139,7 +139,7 @@ export default function AppDetailPage({
                   src={src}
                   alt={t("detail.screenshotAlt", { name: app.name, n: i + 1 })}
                   loading="lazy"
-                  className="h-64 w-auto object-cover"
+                  className="object-cover" style={{ height: 320, width: "auto", maxWidth: "70vw" }}
                 />
               </a>
             ))}
