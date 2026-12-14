@@ -514,3 +514,5 @@ html[dir="rtl"] .field {
   display: none !important;
   content: none !important;
 }
+
+.snow-row::before, .snow-row::after, .frost-frame::before, .frost-frame::after, .glass::before, .glass::after, .neo-chip::before, .neo-chip::after, .neo-icon::before, .neo-icon::after, .btn-install::before, .btn-install::after { display: none !important; content: none !important; }
