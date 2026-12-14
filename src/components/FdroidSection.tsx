@@ -11,7 +11,6 @@ import WishlistButton, {
 } from "@/components/WishlistButton";
 import AppRequestForm from "@/components/AppRequestForm";
 import FeedbackForm from "@/components/FeedbackForm";
-import TextSizeControl from "@/components/TextSizeControl";
 import { useLanguage } from "@/lib/i18n";
 import {
   clearSearchHistory,
@@ -1272,19 +1271,8 @@ export default function FdroidSection() {
         </>
       )}
 
-      {/* Settings + App Request */}
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
-        <div className="glass rounded-[2rem] p-5">
-          <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            {t("home.settings")}
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-ink/55">
-            {t("home.settingsTextSize")}
-          </p>
-          <div className="mt-4">
-            <TextSizeControl />
-          </div>
-        </div>
+      {/* App Request */}
+      <div className="mt-10">
         <AppRequestForm />
       </div>
 
