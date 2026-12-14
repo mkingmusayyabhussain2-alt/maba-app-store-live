@@ -136,6 +136,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             className="font-bold text-primary/70 underline-offset-2 hover:underline"
           >
             Rules &amp; Privacy
+          </a>{" "}
+          ·{" "}
+          <a
+            href="mailto:maba.appstore.support@gmail.com"
+            className="font-bold text-primary/70 underline-offset-2 hover:underline"
+          >
+            maba.appstore.support@gmail.com
           </a>
         </footer>
 
