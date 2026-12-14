@@ -96,7 +96,7 @@ export default function FdroidTile({
     <div className="animate-fade-up relative" style={delay}>
       <Link
         href={`/fdroid/${encodeURIComponent(app.package)}`}
-        className="flex flex-col items-center rounded-[2rem] bg-[#e8f3ee] px-2 pb-3 pt-4 text-center shadow-[0_10px_24px_rgba(0,61,41,0.08)]"
+        className="flex flex-col items-center rounded-[2rem] bg-[#fdf0e9] px-2 pb-3 pt-4 text-center shadow-[0_12px_28px_rgba(183,110,79,0.18)]"
       >
         {icon("h-[4.5rem] w-[4.5rem]", "text-2xl")}
         <span className="mt-3 block w-full truncate text-[13px] font-extrabold leading-tight text-ink">
@@ -107,7 +107,7 @@ export default function FdroidTile({
         </span>
         <span
           aria-hidden
-          className="mt-2.5 flex h-7 w-9 items-center justify-center rounded-full bg-black text-lg font-bold leading-none text-white"
+          className="mt-2.5 flex h-7 w-9 items-center justify-center rounded-full bg-[#c97e5d] text-lg font-bold leading-none text-white"
         >
           +
         </span>

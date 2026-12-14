@@ -2,22 +2,22 @@
 
 @theme {
   /* Soft neumorphic reference palette — deep indigo-navy + lavender */
-  --color-navy: #006241;
-  --color-navy-deep: #003d29;
-  --color-primary: #00704a;
-  --color-violet: #00a862;
-  --color-violet-soft: #7fd1ae;
-  --color-lavender: #e6f2ec;
-  --color-lavender-soft: #cfe8da;
+  --color-navy: #d99a7c;
+  --color-navy-deep: #b76e4f;
+  --color-primary: #c97e5d;
+  --color-violet: #e0aa8a;
+  --color-violet-soft: #f0c9b2;
+  --color-lavender: #fdf0e9;
+  --color-lavender-soft: #f7e0d2;
   --color-card: #ffffff;
-  --color-ink: #12261d;
-  --color-line: #d7e8dd;
+  --color-ink: #3a2a24;
+  --color-line: #ecd5c8;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --background: #f2f7f4;
-  --foreground: #12261d;
+  --background: #fdf3ef;
+  --foreground: #3a2a24;
   /* Neumorphic dual soft shadows — highlight top-left, indigo-grey
      shadow bottom-right. */
   --neo-shadow:
@@ -71,7 +71,7 @@ body {
     radial-gradient(600px 300px at 15% -5%, rgba(140, 220, 180, 0.28), transparent 60%),
     radial-gradient(500px 260px at 90% 0%, rgba(190, 240, 210, 0.32), transparent 60%),
     radial-gradient(700px 340px at 50% 110%, rgba(255, 255, 255, 0.8), transparent 65%),
-    #f2f7f4;
+    #fdf3ef;
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
@@ -81,11 +81,11 @@ body {
 @layer components {
 /* ---------- Dark indigo top section (header + homepage panel) ---------- */
 .dark-top {
-  background: linear-gradient(180deg, #006a47 0%, #005236 55%, #003d29 100%);
+  background: linear-gradient(180deg, #006a47 0%, #005236 55%, #b76e4f 100%);
 }
 
 .dark-panel {
-  background: linear-gradient(180deg, #005236 0%, #003d29 70%, #004d33 100%);
+  background: linear-gradient(180deg, #005236 0%, #b76e4f 70%, #004d33 100%);
 }
 
 /* Wave divider — halki lavender surface gehri navy ke oopar behti hai,
@@ -248,7 +248,7 @@ body {
   box-shadow: var(--neo-inset);
   padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
-  color: #12261d;
+  color: #3a2a24;
   outline: none;
   transition: box-shadow 0.2s ease;
 }
@@ -265,7 +265,7 @@ body {
 
 select.field option {
   background: #ffffff;
-  color: #12261d;
+  color: #3a2a24;
 }
 
 /* ================= WINTER HEAVY — har jagah barf jami hui =================
@@ -402,7 +402,7 @@ select.field option {
   position: relative;
   display: inline-block;
   padding-top: 0.35rem;
-  background: linear-gradient(180deg, #2e6b4f 0%, #12261d 55%);
+  background: linear-gradient(180deg, #2e6b4f 0%, #3a2a24 55%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -529,3 +529,11 @@ html[dir="rtl"] .field {
 body { background: #f7faf8; }
 .glass { background: #ffffff; border-color: #e3efe7; box-shadow: 0 12px 28px rgba(0,61,41,0.08); }
 .btn-install { background: #000000 !important; color: #ffffff !important; }
+
+/* Luxury rose-gold design (reference) */
+body { background: linear-gradient(180deg,#fdf3ef,#f7e3da); }
+header { background: linear-gradient(160deg,#fdf6f2,#f3d9cc) !important; }
+header .text-white { color:#3a2a24 !important; }
+header .text-white\/60 { color:rgba(58,42,36,.6) !important; }
+.btn-install { background: linear-gradient(135deg,#d99a7c,#b76e4f) !important; color:#fff !important; }
+.glass { background: rgba(255,251,248,.85); border-color:#ecd5c8; box-shadow:0 14px 32px rgba(183,110,79,.16); }

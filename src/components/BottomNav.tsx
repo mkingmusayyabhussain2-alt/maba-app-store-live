@@ -116,13 +116,13 @@ export function BottomNav() {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold transition ${
-          active ? "text-white" : "text-white/55 hover:text-white"
+          active ? "text-white" : "text-[#8a6a5c] hover:text-[#3a2a24]"
         }`}
       >
         <span
           aria-hidden
           className={`snow-cap-sm flex h-10 w-10 items-center justify-center rounded-full leading-none transition ${
-            active ? "bg-white/15 text-white" : "text-white/55"
+            active ? "bg-[#f7e3da] text-[#b76e4f]" : "text-white/55"
           }`}
         >
           <NavIcon name={item.icon} />
@@ -138,14 +138,14 @@ export function BottomNav() {
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 md:hidden"
       aria-label={t("nav.bottomAria")}
     >
-      <div className="mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] bg-black px-2 pb-2.5 pt-3 shadow-[0_18px_36px_rgba(0,0,0,0.35)]">
+      <div className="mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] bg-white/95 px-2 pb-2.5 pt-3 shadow-[0_18px_36px_rgba(183,110,79,0.3)]">
         {sideLink(side[0])}
         {sideLink(side[1])}
         <Link
           href={store.href}
           aria-current={storeActive ? "page" : undefined}
           className={`flex flex-col items-center gap-1 text-[11px] font-bold transition ${
-            storeActive ? "text-white" : "text-white/60 hover:text-white"
+            storeActive ? "text-[#b76e4f]" : "text-[#8a6a5c] hover:text-[#3a2a24]"
           }`}
         >
           <span
