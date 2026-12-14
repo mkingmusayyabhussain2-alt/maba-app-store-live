@@ -53,7 +53,7 @@ export async function POST(req: Request) {
       password?: unknown;
       username?: unknown;
     } | null;
-    const rawLogin =
+    const rawLogin0 =
       typeof body?.username === 'string'
         ? body.username.trim()
         : typeof body?.login === 'string'
@@ -61,6 +61,7 @@ export async function POST(req: Request) {
           : '';
     const password = typeof body?.password === 'string' ? body.password : '';
     // Email login band hai — '@' wala login kabhi match nahi karega.
+    const rawLogin = rawLogin0.replace(/@maba\.id$/i, '');
     if (!rawLogin || rawLogin.length > 100 || rawLogin.includes('@') || !password) {
       return err(WRONG_CREDENTIALS, 401, { code: 'wrong_credentials' });
     }
