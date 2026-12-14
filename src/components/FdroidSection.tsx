@@ -953,7 +953,7 @@ export default function FdroidSection() {
 
       {/* MABA ki Pasand — Editor's Choice */}
       {showSections && editorsChoice.length > 0 ? (
-        <div className="mt-8 rounded-[3rem] bg-[#006241] px-4 py-6 shadow-[0_24px_48px_rgba(0,61,41,0.35)]">
+        <div className="mt-8 rounded-[3rem] bg-gradient-to-br from-[#e8b498] to-[#c97e5d] px-4 py-6 shadow-[0_24px_48px_rgba(183,110,79,0.4)]">
           <h2 className="text-base font-extrabold tracking-tight text-white">
             {t("home.editorsChoice")}
           </h2>
