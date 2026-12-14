@@ -2,32 +2,32 @@
 
 @theme {
   /* Soft neumorphic reference palette — deep indigo-navy + lavender */
-  --color-navy: #1e1e45;
-  --color-navy-deep: #141433;
-  --color-primary: #2f2f7e;
-  --color-violet: #7a6ff0;
-  --color-violet-soft: #b3aaff;
-  --color-lavender: #e3e6f9;
-  --color-lavender-soft: #d5daf3;
-  --color-card: #fbfbff;
-  --color-ink: #1b1b40;
-  --color-line: #d9dcf2;
+  --color-navy: #006241;
+  --color-navy-deep: #003d29;
+  --color-primary: #00704a;
+  --color-violet: #00a862;
+  --color-violet-soft: #7fd1ae;
+  --color-lavender: #e6f2ec;
+  --color-lavender-soft: #cfe8da;
+  --color-card: #ffffff;
+  --color-ink: #12261d;
+  --color-line: #d7e8dd;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --background: #e9ebf7;
-  --foreground: #1b1b40;
+  --background: #f2f7f4;
+  --foreground: #12261d;
   /* Neumorphic dual soft shadows — highlight top-left, indigo-grey
      shadow bottom-right. */
   --neo-shadow:
-    7px 7px 18px rgba(163, 168, 205, 0.42),
+    7px 7px 18px rgba(120, 160, 140, 0.42),
     -7px -7px 18px rgba(255, 255, 255, 0.9);
   --neo-shadow-sm:
-    4px 4px 12px rgba(163, 168, 205, 0.4),
+    4px 4px 12px rgba(120, 160, 140, 0.4),
     -4px -4px 12px rgba(255, 255, 255, 0.9);
   --neo-inset:
-    inset 4px 4px 10px rgba(163, 168, 205, 0.45),
+    inset 4px 4px 10px rgba(120, 160, 140, 0.45),
     inset -4px -4px 10px rgba(255, 255, 255, 0.95);
 }
 
@@ -68,10 +68,10 @@ html.text-size-large {
 
 body {
   background:
-    radial-gradient(600px 300px at 15% -5%, rgba(150, 205, 250, 0.28), transparent 60%),
-    radial-gradient(500px 260px at 90% 0%, rgba(186, 225, 255, 0.32), transparent 60%),
-    radial-gradient(700px 340px at 50% 110%, rgba(255, 255, 255, 0.75), transparent 65%),
-    #e9ebf7;
+    radial-gradient(600px 300px at 15% -5%, rgba(140, 220, 180, 0.28), transparent 60%),
+    radial-gradient(500px 260px at 90% 0%, rgba(190, 240, 210, 0.32), transparent 60%),
+    radial-gradient(700px 340px at 50% 110%, rgba(255, 255, 255, 0.8), transparent 65%),
+    #f2f7f4;
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
@@ -81,11 +81,11 @@ body {
 @layer components {
 /* ---------- Dark indigo top section (header + homepage panel) ---------- */
 .dark-top {
-  background: linear-gradient(180deg, #20204e 0%, #1a1a42 55%, #17173c 100%);
+  background: linear-gradient(180deg, #006a47 0%, #005236 55%, #003d29 100%);
 }
 
 .dark-panel {
-  background: linear-gradient(180deg, #1a1a42 0%, #141433 70%, #1b1b47 100%);
+  background: linear-gradient(180deg, #005236 0%, #003d29 70%, #004d33 100%);
 }
 
 /* Wave divider — halki lavender surface gehri navy ke oopar behti hai,
@@ -98,19 +98,19 @@ body {
 
 /* ---------- Cards — safed neumorphic card, dual soft shadows ---------- */
 .glass {
-  background: linear-gradient(145deg, #ffffff, #f4f5fd);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(145deg, #ffffff, #f3f8f5);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: var(--neo-shadow);
 }
 
 .glass-strong {
   /* Poori tarah opaque — fixed bottom nav / dropdown ke neeche se
      scroll hota hua content nazar nahi aana chahiye. */
-  background: linear-gradient(145deg, #ffffff, #eef0fa);
+  background: linear-gradient(145deg, #ffffff, #eef6f1);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow:
-    0 -6px 24px rgba(163, 168, 205, 0.35),
-    6px 6px 18px rgba(163, 168, 205, 0.35),
+    0 -6px 24px rgba(120, 160, 140, 0.35),
+    6px 6px 18px rgba(120, 160, 140, 0.35),
     -6px -6px 18px rgba(255, 255, 255, 0.9);
 }
 
@@ -126,17 +126,17 @@ body {
 
 /* ---------- Neumorphic icon tiles / chips / panels ---------- */
 .neo-icon {
-  background: linear-gradient(145deg, #ffffff, #e6e9f8);
+  background: linear-gradient(145deg, #ffffff, #e4f0e8);
   box-shadow: var(--neo-shadow-sm);
 }
 
 .neo-inset {
-  background: #e6e9f8;
+  background: #e4f0e8;
   box-shadow: var(--neo-inset);
 }
 
 .neo-chip {
-  background: #eef0fa;
+  background: #eef6f1;
   box-shadow: var(--neo-shadow-sm);
 }
 
@@ -199,7 +199,7 @@ body {
 .tile:active {
   transform: translateY(-1px) scale(0.98);
   box-shadow:
-    inset 4px 4px 12px rgba(163, 168, 205, 0.5),
+    inset 4px 4px 12px rgba(120, 160, 140, 0.5),
     inset -4px -4px 12px rgba(255, 255, 255, 0.95);
 }
 
@@ -244,11 +244,11 @@ body {
   width: 100%;
   border-radius: 1.1rem;
   border: 1px solid rgba(255, 255, 255, 0.8);
-  background: #eef0fa;
+  background: #eef6f1;
   box-shadow: var(--neo-inset);
   padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
-  color: #1b1b40;
+  color: #12261d;
   outline: none;
   transition: box-shadow 0.2s ease;
 }
@@ -265,7 +265,7 @@ body {
 
 select.field option {
   background: #ffffff;
-  color: #1b1b40;
+  color: #12261d;
 }
 
 /* ================= WINTER HEAVY — har jagah barf jami hui =================
@@ -274,8 +274,8 @@ select.field option {
    sirf CSS shapes. */
 :root {
   --snow: #ffffff;
-  --snow-shade: #d9ecff;
-  --ice: rgba(186, 225, 255, 0.95);
+  --snow-shade: #d9f2e4;
+  --ice: rgba(190, 240, 210, 0.95);
   --ice-deep: rgba(125, 180, 235, 0.55);
 }
 
@@ -321,7 +321,7 @@ select.field option {
   height: 12px;
   z-index: 6;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(230, 246, 255, 0.95), rgba(150, 205, 250, 0.45));
+  background: linear-gradient(180deg, rgba(230, 246, 255, 0.95), rgba(140, 220, 180, 0.45));
   clip-path: polygon(
     0 0, 1.6% 100%, 3.2% 0, 5% 62%, 6.6% 0, 8.4% 88%, 10% 0,
     12% 55%, 13.6% 0, 15.4% 100%, 17% 0, 19% 70%, 20.6% 0,
@@ -367,7 +367,7 @@ select.field option {
   height: 9px;
   z-index: 6;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(230, 246, 255, 0.9), rgba(150, 205, 250, 0.4));
+  background: linear-gradient(180deg, rgba(230, 246, 255, 0.9), rgba(140, 220, 180, 0.4));
   clip-path: polygon(
     0 0, 6% 100%, 12% 0, 20% 65%, 27% 0, 35% 95%, 42% 0,
     50% 60%, 57% 0, 65% 100%, 72% 0, 80% 70%, 87% 0, 94% 90%, 100% 0
@@ -381,11 +381,11 @@ select.field option {
 /* Frost — cards/panels par icy neeli chamak aur kinara */
 .glass,
 .glass-strong {
-  border-color: rgba(186, 225, 255, 0.85);
+  border-color: rgba(190, 240, 210, 0.85);
   box-shadow:
     var(--neo-shadow),
-    0 0 0 1px rgba(186, 225, 255, 0.55),
-    0 0 22px rgba(150, 205, 250, 0.35),
+    0 0 0 1px rgba(190, 240, 210, 0.55),
+    0 0 22px rgba(140, 220, 180, 0.35),
     inset 0 10px 14px -8px rgba(255, 255, 255, 0.95);
 }
 
@@ -393,7 +393,7 @@ select.field option {
 .neo-chip {
   box-shadow:
     var(--neo-shadow-sm),
-    0 0 14px rgba(150, 205, 250, 0.4),
+    0 0 14px rgba(140, 220, 180, 0.4),
     inset 0 6px 8px -5px rgba(255, 255, 255, 0.95);
 }
 
@@ -402,7 +402,7 @@ select.field option {
   position: relative;
   display: inline-block;
   padding-top: 0.35rem;
-  background: linear-gradient(180deg, #3d5a8a 0%, #1b1b40 55%);
+  background: linear-gradient(180deg, #2e6b4f 0%, #12261d 55%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -430,13 +430,13 @@ select.field option {
   position: relative;
   background-image: linear-gradient(
     135deg,
-    rgba(150, 205, 250, 0.55),
+    rgba(140, 220, 180, 0.55),
     rgba(122, 111, 240, 0.45) 45%,
     rgba(20, 20, 51, 0.25)
   );
   box-shadow:
     0 8px 20px rgba(47, 47, 126, 0.35),
-    0 0 18px rgba(150, 205, 250, 0.45),
+    0 0 18px rgba(140, 220, 180, 0.45),
     inset 0 7px 8px -4px rgba(255, 255, 255, 0.95),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
@@ -461,31 +461,31 @@ select.field option {
 
 /* Inputs — frosty kinara, oopar barf ki safed lakeer */
 .field {
-  border-color: rgba(186, 225, 255, 0.9);
+  border-color: rgba(190, 240, 210, 0.9);
   box-shadow:
     var(--neo-inset),
     inset 0 8px 8px -6px rgba(255, 255, 255, 1),
-    0 0 12px rgba(150, 205, 250, 0.3);
+    0 0 12px rgba(140, 220, 180, 0.3);
 }
 
 .field:focus {
   box-shadow:
     var(--neo-inset),
     inset 0 8px 8px -6px rgba(255, 255, 255, 1),
-    0 0 0 3px rgba(150, 205, 250, 0.45);
+    0 0 0 3px rgba(140, 220, 180, 0.45);
 }
 
 /* List rows — frosty divider */
 .snow-row {
-  border-bottom: 2px solid rgba(186, 225, 255, 0.9) !important;
+  border-bottom: 2px solid rgba(190, 240, 210, 0.9) !important;
   box-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* Stat row / screenshot frame frost */
 .frost-frame {
-  border-color: rgba(186, 225, 255, 0.95) !important;
+  border-color: rgba(190, 240, 210, 0.95) !important;
   box-shadow:
-    0 0 16px rgba(150, 205, 250, 0.4),
+    0 0 16px rgba(140, 220, 180, 0.4),
     inset 0 8px 10px -6px rgba(255, 255, 255, 0.9);
 }
 }

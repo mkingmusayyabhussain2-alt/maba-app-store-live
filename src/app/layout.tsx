@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { BottomNav, TopNav } from "@/components/BottomNav";
-import { Icicles, SnowDrift, Snowfall, SnowflakeIcon } from "@/components/Snowfall";
 import OfflineSupport from "@/components/OfflineSupport";
 import ActivePing from "@/components/ActivePing";
 import { LanguageProvider } from "@/lib/i18n";
@@ -11,7 +10,6 @@ import {
   FooterText,
   HeaderTagline,
   LanguageButton,
-  WinterLabel,
 } from "@/components/LanguagePicker";
 
 const geistSans = Geist({
@@ -49,8 +47,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <LanguageProvider>
         <OfflineSupport />
         <ActivePing />
-        <Snowfall />
-        <SnowDrift />
         {/* Dark indigo-navy top section — neeche smooth wave se halki
             lavender surface mein milta hai. Homepage par search + hero
             card isi dark hisse mein aate hain (FdroidSection). */}
@@ -63,15 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             aria-hidden
             className="pointer-events-none absolute -left-20 top-0 h-44 w-44 rounded-full bg-primary/40 blur-3xl"
           />
-          <SnowflakeIcon className="pointer-events-none absolute right-[18%] top-4 h-5 w-5 text-sky-200/40" />
-          <SnowflakeIcon className="pointer-events-none absolute left-[42%] top-10 h-3.5 w-3.5 text-sky-200/30" />
-          <SnowflakeIcon className="pointer-events-none absolute right-[6%] top-14 h-4 w-4 text-sky-200/25" />
-          <SnowflakeIcon className="pointer-events-none absolute left-[8%] top-16 h-6 w-6 text-sky-200/30" />
-          <SnowflakeIcon className="pointer-events-none absolute left-[62%] top-3 h-4 w-4 text-sky-200/35" />
-          <SnowflakeIcon className="pointer-events-none absolute right-[34%] top-16 h-3 w-3 text-sky-200/30" />
           <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-20 pt-5">
             <Link href="/" className="flex min-w-0 items-center gap-3">
-              <span className="snow-cap-sm shrink-0">
+              <span className="shrink-0">
                 <img
                   src="/maba-icon.png"
                   alt="MABA App Store"
@@ -84,10 +74,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </span>
                 <span className="flex items-center gap-1.5 text-[11px] text-white/60">
                   <HeaderTagline />
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-300/15 px-2 py-0.5 text-[10px] font-bold text-sky-200 ring-1 ring-sky-200/30">
-                    <SnowflakeIcon className="h-3 w-3" />
-                    <WinterLabel />
-                  </span>
                 </span>
               </span>
             </Link>
@@ -105,15 +91,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             <path
               d="M0,80 L0,46 C240,78 480,8 720,26 C960,44 1200,76 1440,38 L1440,80 Z"
-              fill="#e9ebf7"
-            />
-            {/* Wave ke oopar moti jami hui barf */}
-            <path
-              d="M0,52 C240,84 480,14 720,32 C960,50 1200,82 1440,44 L1440,30 C1200,68 960,36 720,18 C480,0 240,70 0,38 Z"
-              fill="rgba(255,255,255,0.96)"
+              fill="#f2f7f4"
             />
           </svg>
-          <Icicles className="absolute -bottom-5 left-0 z-10 h-6 w-full opacity-90" />
         </header>
 
         <main className="relative z-10 mx-auto -mt-5 w-full max-w-5xl px-4 pb-32 pt-0 md:pb-12">
