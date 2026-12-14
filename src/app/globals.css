@@ -505,3 +505,12 @@ html[dir="rtl"] .field {
   direction: ltr;
   text-align: left;
 }
+
+/* Naya green UI — winter snow caps/icicles band */
+.snow-cap::before, .snow-cap::after,
+.snow-cap-sm::before, .snow-cap-sm::after,
+.snow-heading::before, .snow-heading::after,
+.frost::before, .frost::after {
+  display: none !important;
+  content: none !important;
+}
