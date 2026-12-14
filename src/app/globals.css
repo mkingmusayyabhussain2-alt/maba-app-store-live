@@ -537,3 +537,7 @@ header .text-white { color:#3a2a24 !important; }
 header .text-white\/60 { color:rgba(58,42,36,.6) !important; }
 .btn-install { background: linear-gradient(135deg,#d99a7c,#b76e4f) !important; color:#fff !important; }
 .glass { background: rgba(255,251,248,.85); border-color:#ecd5c8; box-shadow:0 14px 32px rgba(183,110,79,.16); }
+
+/* Screenshot gallery overflow fix */
+html, body { overflow-x: hidden; max-width: 100vw; }
+img { max-width: 100%; }
