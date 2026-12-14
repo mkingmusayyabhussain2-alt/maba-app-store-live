@@ -34,15 +34,36 @@
 html,
 body {
   overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Har mobile par khud adjust: chhoti screen par text/spacing khud
+   chhota, bari screen par khud bara — zoom karne ki zaroorat nahi.
+   rem-based saara layout is root size ke sath scale hota hai. */
+html {
+  font-size: clamp(14px, 2.6vw + 5px, 17px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
 }
 
 /* Text size setting — root font-size badalne se rem-based text scale hota hai */
 html.text-size-small {
-  font-size: 14px;
+  font-size: clamp(12.5px, 2.3vw + 4px, 15px);
 }
 
 html.text-size-large {
-  font-size: 18px;
+  font-size: clamp(16px, 3vw + 6px, 19px);
 }
 
 body {
