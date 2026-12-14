@@ -514,5 +514,18 @@ html[dir="rtl"] .field {
   display: none !important;
   content: none !important;
 }
+.snow-row::before, .snow-row::after,
+.frost-frame::before, .frost-frame::after {
+  display: none !important;
+  content: none !important;
+}
+.glass::before, .glass::after, .neo-chip::before, .neo-chip::after,
+.neo-icon::before, .neo-icon::after, .btn-install::before, .btn-install::after {
+  display: none !important;
+  content: none !important;
+}
 
-.snow-row::before, .snow-row::after, .frost-frame::before, .frost-frame::after, .glass::before, .glass::after, .neo-chip::before, .neo-chip::after, .neo-icon::before, .neo-icon::after, .btn-install::before, .btn-install::after { display: none !important; content: none !important; }
+/* Reference design: kala bottom nav, safed body */
+body { background: #f7faf8; }
+.glass { background: #ffffff; border-color: #e3efe7; box-shadow: 0 12px 28px rgba(0,61,41,0.08); }
+.btn-install { background: #000000 !important; color: #ffffff !important; }
