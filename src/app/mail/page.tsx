@@ -15,7 +15,7 @@ export default function MailPage() {
     if (d.ok) { setMabaId(d.mabaId); setInbox(d.inbox); setSent(d.sent); }
     else setMsg(d.error || "Login karo pehle.");
   }).catch(() => setMsg("Masla ho gaya."));
-  useEffect(load, []);
+  useEffect(() => { load(); }, []);
 
   const send = async () => {
     const r = await fetch("/api/mail", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, subject, body }) });
