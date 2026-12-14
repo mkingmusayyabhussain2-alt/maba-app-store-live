@@ -116,13 +116,13 @@ export function BottomNav() {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold transition ${
-          active ? "text-primary" : "text-ink/50 hover:text-ink"
+          active ? "text-white" : "text-white/55 hover:text-white"
         }`}
       >
         <span
           aria-hidden
           className={`snow-cap-sm flex h-10 w-10 items-center justify-center rounded-full leading-none transition ${
-            active ? "neo-inset text-primary" : "text-ink/50"
+            active ? "bg-white/15 text-white" : "text-white/55"
           }`}
         >
           <NavIcon name={item.icon} />
@@ -138,19 +138,19 @@ export function BottomNav() {
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 md:hidden"
       aria-label={t("nav.bottomAria")}
     >
-      <div className="glass-strong snow-cap mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] px-2 pb-2.5 pt-3">
+      <div className="mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] bg-black px-2 pb-2.5 pt-3 shadow-[0_18px_36px_rgba(0,0,0,0.35)]">
         {sideLink(side[0])}
         {sideLink(side[1])}
         <Link
           href={store.href}
           aria-current={storeActive ? "page" : undefined}
           className={`flex flex-col items-center gap-1 text-[11px] font-bold transition ${
-            storeActive ? "text-primary" : "text-ink/60 hover:text-ink"
+            storeActive ? "text-white" : "text-white/60 hover:text-white"
           }`}
         >
           <span
             aria-hidden
-            className={`snow-cap-sm -mt-9 flex h-16 w-16 items-center justify-center rounded-full leading-none ring-[6px] ring-[#e9ebf7] transition ${
+            className={`snow-cap-sm -mt-9 flex h-16 w-16 items-center justify-center rounded-full leading-none ring-[6px] ring-[#f7faf8] transition ${
               storeActive
                 ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_10px_24px_rgba(47,47,126,0.45)]"
                 : "neo-icon text-primary"

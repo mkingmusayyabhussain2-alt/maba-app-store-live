@@ -96,26 +96,24 @@ export default function FdroidTile({
     <div className="animate-fade-up relative" style={delay}>
       <Link
         href={`/fdroid/${encodeURIComponent(app.package)}`}
-        className="flex flex-col items-center px-1 py-2 text-center"
+        className="flex flex-col items-center rounded-[2rem] bg-[#e8f3ee] px-2 pb-3 pt-4 text-center shadow-[0_10px_24px_rgba(0,61,41,0.08)]"
       >
-        <span className="neo-icon flex items-center justify-center rounded-full p-2">
-          {icon("h-[4.5rem] w-[4.5rem]", "text-2xl")}
-        </span>
-        <span className="mt-2.5 block w-full truncate text-[13px] font-extrabold leading-tight text-ink">
+        {icon("h-[4.5rem] w-[4.5rem]", "text-2xl")}
+        <span className="mt-3 block w-full truncate text-[13px] font-extrabold leading-tight text-ink">
           {app.name}
-        </span>
-        <span className="mt-0.5 block w-full truncate text-[11px] text-ink/55">
-          {category}
         </span>
         <span className="mt-1 block text-[13px] font-extrabold leading-none text-primary">
           {formatSize(app.size)}
         </span>
-        <span className="mt-1 block text-[11px] text-ink/45">
-          v{app.version}
+        <span
+          aria-hidden
+          className="mt-2.5 flex h-7 w-9 items-center justify-center rounded-full bg-black text-lg font-bold leading-none text-white"
+        >
+          +
         </span>
       </Link>
       {showHeart ? (
-        <WishlistButton pkg={app.package} className="absolute right-0 top-0" />
+        <WishlistButton pkg={app.package} className="absolute right-1.5 top-1.5" />
       ) : null}
     </div>
   );
