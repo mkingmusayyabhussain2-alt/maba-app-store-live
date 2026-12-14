@@ -116,13 +116,13 @@ export function BottomNav() {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold transition ${
-          active ? "text-white" : "text-[#8a6a5c] hover:text-[#3a2a24]"
+          active ? "text-white" : "text-[#bae6fd] hover:text-[#f0f9ff]"
         }`}
       >
         <span
           aria-hidden
           className={`snow-cap-sm flex h-10 w-10 items-center justify-center rounded-full leading-none transition ${
-            active ? "bg-[#f7e3da] text-[#b76e4f]" : "text-white/55"
+            active ? "bg-[rgba(186,230,253,0.25)] text-[#2563eb]" : "text-white/55"
           }`}
         >
           <NavIcon name={item.icon} />
@@ -145,7 +145,7 @@ export function BottomNav() {
           href={store.href}
           aria-current={storeActive ? "page" : undefined}
           className={`flex flex-col items-center gap-1 text-[11px] font-bold transition ${
-            storeActive ? "text-[#b76e4f]" : "text-[#8a6a5c] hover:text-[#3a2a24]"
+            storeActive ? "text-[#2563eb]" : "text-[#bae6fd] hover:text-[#f0f9ff]"
           }`}
         >
           <span
