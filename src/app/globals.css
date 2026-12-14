@@ -549,3 +549,5 @@ header { background: linear-gradient(160deg,#123a7a,#0c2a5e) !important; }
 header .text-white { color:#ffffff !important; }
 .glass { background: rgba(255,255,255,0.1); border-color: rgba(125,211,252,0.35); backdrop-filter: blur(14px); }
 .btn-install { background: linear-gradient(135deg,#38bdf8,#2563eb) !important; }
+header .text-white\/60 { color: rgba(186,230,253,.85) !important; }
+input::placeholder { color: #64748b !important; }
