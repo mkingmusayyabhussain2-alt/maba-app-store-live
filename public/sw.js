@@ -18,7 +18,7 @@
  *    Account/admin/release pages bhi cache nahi hotin (private hain).
  */
 
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = "maba-static-" + VERSION;
 const PAGES_CACHE = "maba-pages-" + VERSION;
 const API_CACHE = "maba-api-" + VERSION;
@@ -209,7 +209,7 @@ self.addEventListener("fetch", (event) => {
   if (isNavigation || isRsc) {
     event.respondWith(
       (async () => {
-        const res = await staleWhileRevalidate(request, PAGES_CACHE);
+        const res = await networkFirstWithTimeout(request, PAGES_CACHE, 3000).catch(() => null);
         if (res) return res;
         if (isNavigation) {
           const pages = await caches.open(PAGES_CACHE);
