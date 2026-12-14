@@ -832,7 +832,7 @@ export default function FdroidSection() {
       </div>
           {/* App of the Day — dark section ke andar gehra indigo card */}
           {showSections && appOfTheDay ? (
-        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#00704a] via-[#005c3d] to-navy-deep p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-emerald-200/40 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
+        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#e8b498] via-[#d99a7c] to-[#b76e4f] p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-white/50 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
           {/* Naram violet chamak */}
           <div
             aria-hidden
