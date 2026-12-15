@@ -96,7 +96,7 @@ export default function FdroidTile({
     <div className="animate-fade-up relative" style={delay}>
       <Link
         href={`/fdroid/${encodeURIComponent(app.package)}`}
-        className="flex flex-col items-center rounded-[2rem] bg-[rgba(255,255,255,0.12)] px-2 pb-3 pt-4 text-center shadow-[0_12px_28px_rgba(183,110,79,0.18)]"
+        className="flex flex-col items-center rounded-[2rem] bg-white px-2 pb-3 pt-4 text-center shadow-[0_12px_28px_rgba(183,110,79,0.18)]"
       >
         {icon("h-[4.5rem] w-[4.5rem]", "text-2xl")}
         <span className="mt-3 block w-full truncate text-[13px] font-extrabold leading-tight text-ink">

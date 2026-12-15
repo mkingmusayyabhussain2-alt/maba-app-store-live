@@ -832,7 +832,7 @@ export default function FdroidSection() {
       </div>
           {/* App of the Day — dark section ke andar gehra indigo card */}
           {showSections && appOfTheDay ? (
-        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#38bdf8] via-[#38bdf8] to-[#2563eb] p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-white/50 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
+        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-white p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-white/50 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
           {/* Naram violet chamak */}
           <div
             aria-hidden
@@ -953,7 +953,7 @@ export default function FdroidSection() {
 
       {/* MABA ki Pasand — Editor's Choice */}
       {showSections && editorsChoice.length > 0 ? (
-        <div className="mt-8 rounded-[3rem] bg-gradient-to-br from-[#38bdf8] to-[#0ea5e9] px-4 py-6 shadow-[0_24px_48px_rgba(183,110,79,0.4)]">
+        <div className="mt-8 rounded-[3rem] bg-white px-4 py-6 shadow-[0_24px_48px_rgba(183,110,79,0.4)]">
           <h2 className="text-base font-extrabold tracking-tight text-white">
             {t("home.editorsChoice")}
           </h2>
