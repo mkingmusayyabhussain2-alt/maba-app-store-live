@@ -940,6 +940,10 @@ export default function FdroidSection() {
         </div>
       ) : null}
 
+      {showSections && apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).length>0 ? (
+        <div className="mt-8"><h2 className="snow-heading text-base font-extrabold">Games</h2>
+        <div className="mt-3 flex gap-3 overflow-x-auto pb-1">{apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).slice(0,20).map((app,i)=>(<div key={app.package} className="w-24 shrink-0 sm:w-28"><FdroidTile app={app} index={i} /></div>))}</div></div>
+      ) : null}
       {/* Nayi Apps */}
       {showSections && newApps.length > 0 ? (
         <div className="mt-8">
