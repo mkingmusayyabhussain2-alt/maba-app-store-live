@@ -128,7 +128,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <BottomNav />
         </LanguageProvider>
-      </body>
+      <script defer src="/_vercel/insights/script.js" /></body>
     </html>
   );
 }
