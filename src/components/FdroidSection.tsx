@@ -242,11 +242,11 @@ function seededPick<T>(items: T[], seed: number, count: number): T[] {
 
 /** Category tile — gol neumorphic icon, neeche chhota label. */
 const catBtnClass = (active: boolean) =>
-  `flex w-[4.75rem] shrink-0 flex-col items-center gap-1.5 px-1 py-1 text-[11px] font-bold transition ${
+  `flex w-[5.75rem] shrink-0 flex-col items-center gap-1.5 px-0.5 py-1 text-[11px] font-bold transition ${
     active ? "text-primary" : "text-ink/60 hover:text-ink"
   }`;
 const catIconClass = (active: boolean) =>
-  `snow-cap-sm flex h-14 w-14 items-center justify-center rounded-full transition ${
+  `flex h-16 w-full items-center justify-center rounded-[1.4rem] transition ${
     active
       ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_10px_22px_rgba(47,47,126,0.4)]"
       : "neo-icon text-primary"
@@ -837,17 +837,9 @@ export default function FdroidSection() {
       </div>
           {/* App of the Day — dark section ke andar gehra indigo card */}
           {showSections && appOfTheDay ? (
-        <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-white p-5 shadow-[0_24px_48px_rgba(8,8,32,0.5)] ring-2 ring-white/50 shadow-[0_24px_48px_rgba(8,8,32,0.5),0_0_36px_rgba(150,205,250,0.35)] sm:p-6">
+        <div className="relative mt-4 overflow-hidden rounded-[2.2rem] bg-white p-5 shadow-[0_20px_44px_rgba(100,140,190,.22)] sm:p-6">
           {/* Naram violet chamak */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-violet/30 blur-2xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-20 -left-8 h-44 w-44 rounded-full bg-primary/40 blur-2xl"
-          />
-          <p className="relative flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-violet-soft">
+          <p className="relative text-center text-[11px] font-extrabold uppercase tracking-[0.22em] text-slate-500">
             {t("home.appOfTheDay")}
           </p>
           <Link
@@ -855,20 +847,11 @@ export default function FdroidSection() {
             className="relative mt-3 flex items-center gap-4"
           >
             <span className="min-w-0 flex-1 text-left">
-              <span className="block text-2xl font-black leading-tight text-white sm:text-3xl">
+              <span className="block text-3xl font-black leading-tight text-slate-900 sm:text-4xl">
                 {appOfTheDay.name}
               </span>
-              <span className="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-white/85">
+              <span className="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-slate-500">
                 {appOfTheDay.summary}
-              </span>
-              <span className="mt-2 block text-xs font-semibold text-white/65">
-                v{appOfTheDay.version} • {formatSize(appOfTheDay.size)} • {t("home.freeLabel")}
-              </span>
-              <span
-                aria-hidden
-                className="mt-3 block h-1.5 w-full max-w-[11rem] overflow-hidden rounded-full bg-white/15"
-              >
-                <span className="block h-full w-2/3 rounded-full bg-gradient-to-r from-violet to-violet-soft" />
               </span>
             </span>
             {appOfTheDay.icon ? (
@@ -877,19 +860,36 @@ export default function FdroidSection() {
                 <img
                   src={appOfTheDay.icon}
                   alt={t("home.appIconAlt", { name: appOfTheDay.name })}
-                  className="block h-24 w-24 rounded-[1.5rem] bg-white/10 object-cover p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-2 ring-sky-200/60 sm:h-28 sm:w-28"
+                  className="block h-24 w-24 rounded-[1.6rem] bg-sky-50 object-cover p-1.5 shadow-[0_12px_28px_rgba(100,140,190,.25)] sm:h-28 sm:w-28"
                 />
               </span>
             ) : (
               <div
-                className="snow-cap flex h-24 w-24 shrink-0 items-center justify-center rounded-[1.5rem] bg-white/10 text-3xl font-extrabold text-white shadow-[0_12px_28px_rgba(0,0,0,0.25)] ring-2 ring-sky-200/60 sm:h-28 sm:w-28"
+                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[1.6rem] bg-gradient-to-br from-sky-400 to-blue-600 text-3xl font-extrabold text-white shadow-[0_12px_28px_rgba(100,140,190,.3)] sm:h-28 sm:w-28"
                 aria-hidden
               >
                 {initialsOf(appOfTheDay.name)}
               </div>
             )}
           </Link>
-          <div className="relative mt-5 flex items-center gap-2">
+          <div className="relative mx-auto mt-4 grid max-w-sm grid-cols-3 rounded-b-[1.6rem] rounded-t-lg bg-slate-50 px-2 py-2.5 text-center">
+            <span><span className="block text-sm font-extrabold text-slate-800">{formatSize(appOfTheDay.size)}</span><span className="block text-[10px] font-semibold text-slate-400">Size</span></span>
+            <span><span className="block text-sm font-extrabold text-slate-800">v{appOfTheDay.version}</span><span className="block text-[10px] font-semibold text-slate-400">Version</span></span>
+            <span><span className="block text-sm font-extrabold text-slate-800">{t("home.freeLabel")}</span><span className="block text-[10px] font-semibold text-slate-400">Price</span></span>
+          </div>
+          <div className="relative mx-auto mt-6 flex h-56 w-56 items-center justify-center rounded-full shadow-[inset_0_0_0_14px_#e2e8f0,0_20px_44px_rgba(100,140,190,.25)]" style={{background:"conic-gradient(from 210deg,#14b8a6 0deg,#38bdf8 110deg,#a855f7 190deg,#e2e8f0 200deg)"}}>
+            <div className="flex h-44 w-44 flex-col items-center justify-center rounded-full bg-white text-center shadow-inner">
+              {appOfTheDay.icon ? <img src={appOfTheDay.icon} alt="" className="h-16 w-16 rounded-3xl object-cover" /> : <span className="text-3xl font-black">{initialsOf(appOfTheDay.name)}</span>}
+              <span className="mt-2 max-w-[9rem] truncate text-sm font-extrabold text-slate-800">{appOfTheDay.name}</span>
+              <span className="text-[11px] font-semibold text-slate-400">Aaj ki App</span>
+            </div>
+          </div>
+          <div className="relative mt-5 grid grid-cols-3 items-end text-center">
+            <span><span className="block text-xl font-black text-slate-800">{formatSize(appOfTheDay.size)}</span><span className="text-[10px] font-semibold text-slate-400">Size</span></span>
+            <span className="mx-auto rounded-full bg-slate-100 px-4 py-1.5 text-xs font-extrabold text-slate-500">Auto</span>
+            <span><span className="block text-xl font-black text-slate-800">v{appOfTheDay.version}</span><span className="text-[10px] font-semibold text-slate-400">Version</span></span>
+          </div>
+          <div className="relative mt-4 flex items-center gap-2">
             <Link
               href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
               className="btn-install inline-flex flex-1 items-center justify-center rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-primary shadow-[0_6px_18px_rgba(0,0,0,0.2)]"
@@ -1022,7 +1022,7 @@ export default function FdroidSection() {
           className={catBtnClass(!wishlistMode && !downloadsMode && category === "")}
         >
           <span className={catIconClass(!wishlistMode && !downloadsMode && category === "")}><CategoryIcon name="Sab" /></span>
-          <span className="w-full truncate text-center">{t("home.categoryAll")}</span>
+          <span className="w-full text-center leading-tight">{t("home.categoryAll")}</span>
         </button>
         {categories.slice(0, 14).map((c) => (
           <button
@@ -1033,7 +1033,7 @@ export default function FdroidSection() {
             className={catBtnClass(!wishlistMode && !downloadsMode && category === c.name)}
           >
             <span className={catIconClass(!wishlistMode && !downloadsMode && category === c.name)}><CategoryIcon name={c.name} /></span>
-            <span className="w-full truncate text-center">
+            <span className="w-full text-center leading-tight">
               {CATEGORY_LABEL_KEYS[c.name] ? t(CATEGORY_LABEL_KEYS[c.name]) : c.name}{" "}
               <span className="text-[10px] opacity-60">{c.count}</span>
             </span>
@@ -1063,7 +1063,7 @@ export default function FdroidSection() {
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
             </svg>
           </span>
-          <span className="w-full truncate text-center">
+          <span className="w-full text-center leading-tight">
             {t("home.wishlist")}{" "}
             {wishlistCount > 0 ? (
               <span className="text-[10px] opacity-60">{wishlistCount}</span>
@@ -1096,7 +1096,7 @@ export default function FdroidSection() {
               <path d="M4 20h16" />
             </svg>
           </span>
-          <span className="w-full truncate text-center">
+          <span className="w-full text-center leading-tight">
             {t("home.downloads")}{" "}
             {downloadsCount > 0 ? (
               <span className="text-[10px] opacity-60">{downloadsCount}</span>
