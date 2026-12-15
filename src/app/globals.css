@@ -565,3 +565,6 @@ header .text-white\/60 { color:#64748b !important; }
 main .text-white { color:#1e293b !important; }
 main .text-white\/85, main .text-white\/65 { color:#64748b !important; }
 .btn-install { color:#fff !important; }
+:root { --color-ink:#1e293b; --foreground:#1e293b; }
+body, h1, h2, h3 { color:#1e293b; }
+.text-ink { color:#1e293b !important; }
