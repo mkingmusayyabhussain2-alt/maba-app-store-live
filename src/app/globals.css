@@ -551,3 +551,17 @@ header .text-white { color:#ffffff !important; }
 .btn-install { background: linear-gradient(135deg,#38bdf8,#2563eb) !important; }
 header .text-white\/60 { color: rgba(186,230,253,.85) !important; }
 input::placeholder { color: #64748b !important; }
+
+/* Soft light design (reference) */
+body { background: linear-gradient(180deg,#dbe7f5,#eef4fb); color:#1e293b; }
+header { background: linear-gradient(160deg,#eef4fb,#dbe7f5) !important; }
+header .text-white { color:#1e293b !important; }
+header .text-white\/60 { color:#64748b !important; }
+.glass { background:#ffffff; border-color:#e2e8f0; box-shadow:0 16px 36px rgba(100,140,190,.18); backdrop-filter:none; }
+.btn-install { background: linear-gradient(135deg,#38bdf8,#2563eb) !important; color:#fff !important; }
+
+.dark-panel { background: transparent !important; }
+.dark-top { background: transparent !important; }
+main .text-white { color:#1e293b !important; }
+main .text-white\/85, main .text-white\/65 { color:#64748b !important; }
+.btn-install { color:#fff !important; }
