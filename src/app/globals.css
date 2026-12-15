@@ -568,3 +568,9 @@ main .text-white\/85, main .text-white\/65 { color:#64748b !important; }
 :root { --color-ink:#1e293b; --foreground:#1e293b; }
 body, h1, h2, h3 { color:#1e293b; }
 .text-ink { color:#1e293b !important; }
+
+/* Picture jaisa layout */
+.neo-icon { background:#ffffff !important; box-shadow:0 12px 28px rgba(100,140,190,.2) !important; }
+section [role="group"] > button:nth-child(3n+1) .neo-icon { background:linear-gradient(135deg,#38bdf8,#2563eb) !important; color:#fff !important; }
+section [role="group"] > button:nth-child(3n+2) .neo-icon { background:#fef9c3 !important; color:#ca8a04 !important; }
+section [role="group"] > button:nth-child(3n) .neo-icon { background:#fae8ff !important; color:#a21caf !important; }
