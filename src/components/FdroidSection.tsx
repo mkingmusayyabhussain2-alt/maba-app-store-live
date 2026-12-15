@@ -717,6 +717,11 @@ export default function FdroidSection() {
           <div className="absolute -left-20 top-10 h-44 w-44 rounded-full bg-primary/30 blur-3xl" />
         </div>
         <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-1">
+      <div className="mb-4 flex items-center gap-3 rounded-[2rem] bg-white p-4 shadow-[0_16px_36px_rgba(100,140,190,.18)]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-xl font-extrabold text-white">M</span>
+          <span><span className="block text-lg font-extrabold text-slate-800">Hey, Musayyab</span><span className="block text-xs text-slate-500">Apni apps manage karo</span></span>
+          <span className="ml-auto h-3 w-3 rounded-full bg-orange-400" />
+        </div>
       {/* App search */}
       <div className="relative z-30">
         <div className="snow-cap flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-2 ring-sky-200/70">
