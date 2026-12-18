@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageList } from "@/components/LanguagePicker";
 import MyAppsSection from "@/components/MyApps";
 import FeedbackForm from "@/components/FeedbackForm";
+import VaultOtp, { type VaultOtpStatus } from "@/components/VaultOtp";
 import {
   apiErrorMessage,
   apiJson,
@@ -137,6 +138,7 @@ export default function AccountPage() {
   const [step, setStep] = useState<Step>(1);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
+  const [otpStatus, setOtpStatus] = useState<VaultOtpStatus>("idle");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -165,6 +167,7 @@ export default function AccountPage() {
   const [forgotStep, setForgotStep] = useState<1 | 2>(1);
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotCode, setForgotCode] = useState("");
+  const [forgotOtpStatus, setForgotOtpStatus] = useState<VaultOtpStatus>("idle");
   const [newPassword, setNewPassword] = useState("");
   const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
   const [forgotUsername, setForgotUsername] = useState("");
@@ -370,11 +373,17 @@ export default function AccountPage() {
         credentials: "same-origin",
         body: JSON.stringify({ email: email.trim(), code: code.trim() }),
       });
-      if (!res.ok)
+      if (!res.ok) {
+        setOtpStatus("error");
         throw new Error(
           await apiErrorMessage(res, t("account.codeWrongRetry")),
         );
+      }
+      // Vault khulne ki animation dikhao, phir agla step.
+      setOtpStatus("success");
       setInfo(t("account.emailVerified"));
+      await new Promise((r) => setTimeout(r, 1100));
+      setOtpStatus("idle");
       setStep(3);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("account.codeVerifyFailed"));
@@ -513,6 +522,7 @@ export default function AccountPage() {
           code?: string;
           error?: string;
         } | null;
+        if (data?.code !== "username_required") setForgotOtpStatus("error");
         if (data?.code === "username_required") {
           // Purana account hai, username set nahi — wahi code chalega.
           setForgotNeedsUsername(true);
@@ -522,7 +532,10 @@ export default function AccountPage() {
         throw new Error(mapErrorCode(data, t("account.passwordChangeFailed")));
       }
       const data = (await res.json().catch(() => ({}))) as { username?: string | null };
+      setForgotOtpStatus("success");
       setInfo(t("account.passwordChanged"));
+      await new Promise((r) => setTimeout(r, 1100));
+      setForgotOtpStatus("idle");
       setLoginId(data.username ?? "");
       setNewPassword("");
       setNewPasswordConfirm("");
@@ -1347,20 +1360,13 @@ export default function AccountPage() {
             <p className="text-sm text-ink/60">
               {t("account.codeSentTo", { email: forgotEmail })}
             </p>
-            <label htmlFor="forgot-code" className="mt-4 block text-sm font-semibold text-ink/75">{t("account.code6")}
-            </label>
-            <input
+            <VaultOtp
               id="forgot-code"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
-              minLength={6}
-              maxLength={6}
-              className={`${inputCls} text-center text-xl font-bold tracking-[0.5em]`}
+              label={t("account.code6")}
               value={forgotCode}
-              onChange={(e) => setForgotCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              placeholder="••••••"
+              status={forgotOtpStatus}
+              successText={t("account.passwordChanged")}
+              onChange={(v) => { setForgotCode(v); setForgotOtpStatus("idle"); }}
             />
             <label htmlFor="forgot-new-password" className="mt-4 block text-sm font-semibold text-ink/75">{t("account.newPassword")}
             </label>
@@ -1530,20 +1536,13 @@ export default function AccountPage() {
           <p className="mt-1 text-sm text-ink/60">
             {t("account.codeSentTo", { email })}
           </p>
-          <label htmlFor="acc-code" className="mt-4 block text-sm font-semibold text-ink/75">{t("account.code6")}
-          </label>
-          <input
+          <VaultOtp
             id="acc-code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            required
-            minLength={6}
-            maxLength={6}
-            className={`${inputCls} text-center text-xl font-bold tracking-[0.5em]`}
+            label={t("account.code6")}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="••••••"
+            status={otpStatus}
+            successText={t("account.emailVerified")}
+            onChange={(v) => { setCode(v); setOtpStatus("idle"); }}
           />
           <button
             type="submit"
