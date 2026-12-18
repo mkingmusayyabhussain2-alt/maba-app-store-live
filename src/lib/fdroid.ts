@@ -50,7 +50,7 @@ export type FdroidApp = {
 
 export const FDROID_REPO = "https://f-droid.org/repo";
 const INDEX_URL = `${FDROID_REPO}/index-v2.json`;
-const CACHE_TTL_MS = 60 * 60 * 1000; // 1 ghanta
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 ghante — catalog ahista badalta hai, 76 MB index baar baar parse karna CPU khata hai
 const FETCH_TIMEOUT_MS = 15_000; // sirf background refresh ke liye — response kabhi is par nahi rukti
 
 type CachedIndex = {
@@ -260,7 +260,7 @@ async function fetchLiveIndex(): Promise<FdroidApp[]> {
     const res = await fetch(INDEX_URL, {
       signal: ctrl.signal,
       headers: { "User-Agent": "MABA-App-Store/1.0" },
-      next: { revalidate: 3600 },
+      next: { revalidate: 21600 },
     });
     if (!res.ok) throw new Error(`F-Droid index HTTP ${res.status}`);
     const index: unknown = await res.json();

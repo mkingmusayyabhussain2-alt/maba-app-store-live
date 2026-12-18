@@ -25,11 +25,26 @@ export function getVisitorCountry(req: Request): string | null {
   return /^[A-Z]{2}$/.test(code) ? code : null;
 }
 
+
+/**
+ * Chhota in-memory cache (5 minute) — har catalog request par Neon se
+ * blocked packages + allow-lists dobara na parhni paren (CPU bachat).
+ * Owner band/allow-list badle to zyada se zyada 5 minute mein asar hoga.
+ */
+const AVAILABILITY_CACHE_MS = 5 * 60 * 1000;
+let blockedCache: { at: number; value: Set<string> } | null = null;
+let allowListsCache: { at: number; value: Map<string, string[]> } | null = null;
+
 /** Band kiye gaye F-Droid packages (sirf package names). */
 export async function getBlockedPackages(): Promise<Set<string>> {
+  if (blockedCache && Date.now() - blockedCache.at < AVAILABILITY_CACHE_MS) {
+    return blockedCache.value;
+  }
   const sql = getSql();
   const rows = await sql`SELECT package FROM blocked_packages`;
-  return new Set((rows as { package: string }[]).map((r) => r.package));
+  const value = new Set((rows as { package: string }[]).map((r) => r.package));
+  blockedCache = { at: Date.now(), value };
+  return value;
 }
 
 /**
@@ -55,16 +70,24 @@ export async function getCountryAllowList(key: string): Promise<string[] | null>
  * nahi (getCountryAllowList jaisa).
  */
 export async function getAllCountryAllowLists(): Promise<Map<string, string[]>> {
+  if (
+    allowListsCache &&
+    Date.now() - allowListsCache.at < AVAILABILITY_CACHE_MS
+  ) {
+    return allowListsCache.value;
+  }
   const sql = getSql();
   const rows = await sql`
     SELECT package, allowed_countries FROM app_countries
   `;
-  return new Map(
+  const value = new Map(
     (rows as { package: string; allowed_countries: unknown }[]).map((r) => [
       r.package,
       toStringArray(r.allowed_countries),
     ]),
   );
+  allowListsCache = { at: Date.now(), value };
+  return value;
 }
 
 /**
@@ -110,8 +133,10 @@ export async function filterFdroidApps(
   apps: FdroidApp[],
   country: string | null,
 ): Promise<FdroidApp[]> {
-  const blocked = await getBlockedPackages();
-  const allowLists = country ? await getAllCountryAllowLists() : null;
+  const [blocked, allowLists] = await Promise.all([
+    getBlockedPackages(),
+    country ? getAllCountryAllowLists() : Promise.resolve(null),
+  ]);
   return apps.filter((app) => {
     if (blocked.has(app.package)) return false;
     if (!allowLists) return true;
