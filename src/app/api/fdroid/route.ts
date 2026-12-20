@@ -34,7 +34,7 @@ export async function GET(req: Request) {
     // List har ghante badalti hai; CDN 5 minute cache kare, phir bhi
     // stale jawab de sakta hai jab tak taaza data aa raha ho.
     const cacheHeaders = {
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400",
     };
     if (pkg) {
       const app = apps.find((a) => a.package === pkg);

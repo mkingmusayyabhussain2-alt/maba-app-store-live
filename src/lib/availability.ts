@@ -31,7 +31,7 @@ export function getVisitorCountry(req: Request): string | null {
  * blocked packages + allow-lists dobara na parhni paren (CPU bachat).
  * Owner band/allow-list badle to zyada se zyada 5 minute mein asar hoga.
  */
-const AVAILABILITY_CACHE_MS = 5 * 60 * 1000;
+const AVAILABILITY_CACHE_MS = 60 * 60 * 1000;
 let blockedCache: { at: number; value: Set<string> } | null = null;
 let allowListsCache: { at: number; value: Map<string, string[]> } | null = null;
 
