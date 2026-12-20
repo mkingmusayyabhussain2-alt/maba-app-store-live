@@ -18,7 +18,7 @@
  *    Account/admin/release pages bhi cache nahi hotin (private hain).
  */
 
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = "maba-static-" + VERSION;
 const PAGES_CACHE = "maba-pages-" + VERSION;
 const API_CACHE = "maba-api-" + VERSION;
@@ -102,9 +102,10 @@ async function staleWhileRevalidate(request, cacheName) {
 
 async function networkFirstWithTimeout(request, cacheName, timeoutMs) {
   const cache = await caches.open(cacheName);
+  const network = fetch(request);
   try {
     const res = await Promise.race([
-      fetch(request),
+      network,
       new Promise((_, reject) =>
         setTimeout(() => reject(new Error("timeout")), timeoutMs),
       ),
@@ -114,7 +115,12 @@ async function networkFirstWithTimeout(request, cacheName, timeoutMs) {
   } catch (e) {
     const cached = await cache.match(request);
     if (cached) return cached;
-    throw e;
+    // Cache nahi hai to khaali jawab mat do — asal network jawab ka
+    // intezaar karo (cold catalog 2.5s se zyada le sakta hai, warna
+    // Sab grid khaali "koi app nahi mili" dikhata tha).
+    const res = await network;
+    if (res && res.ok) await cache.put(request, res.clone());
+    return res;
   }
 }
 

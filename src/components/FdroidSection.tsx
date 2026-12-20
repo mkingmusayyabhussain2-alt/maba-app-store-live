@@ -520,12 +520,24 @@ export default function FdroidSection() {
         if (smallOnly) params.set("small", "1");
         params.set("limit", String(limit));
       }
-      const data = await apiJson<FdroidResponse>(
+      let data = await apiJson<FdroidResponse & { offline?: boolean }>(
         await fetch(`/api/fdroid?${params.toString()}`, {
           signal: ctrl.signal,
         }),
         t("home.errorLoadAppsRetry"),
       );
+      // Purana service worker slow catalog par khaali offline jawab de
+      // sakta tha — aik dafa dobara try karo (server ab warm hoga),
+      // warna Sab grid baghair search ke khaali dikhta tha.
+      if (data.offline && !modeList) {
+        await new Promise((r) => setTimeout(r, 3000));
+        data = await apiJson<FdroidResponse & { offline?: boolean }>(
+          await fetch(`/api/fdroid?${params.toString()}`, {
+            signal: ctrl.signal,
+          }),
+          t("home.errorLoadAppsRetry"),
+        );
+      }
       if (!aliveRef.current) return;
       setApps(Array.isArray(data.apps) ? data.apps : []);
       setTotal(data.total ?? 0);
