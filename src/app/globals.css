@@ -803,3 +803,18 @@ nav.fixed > div > a:nth-child(3) > span {
   color:#ffffff !important;
   box-shadow:0 12px 28px rgba(192,38,211,.45) !important;
 }
+
+/* ===== RANG BIRANGA LAYOUT (picture jaisa, 2026-12-21) =====
+   Asal layout JSX mein hai; ye sirf woh purani CSS overrides
+   theek karta hai jo naye layout se takrati thin. */
+header { background: transparent !important; }
+header .text-white { color: #ffffff !important; }
+main .rang-aaj .text-white { color: #ffffff !important; }
+main .rang-aaj .text-white\/85 { color: rgba(255,255,255,.88) !important; }
+.rang-aaj {
+  background: linear-gradient(120deg,#7c3aed 0%,#c026d3 45%,#ec4899 75%,#fb923c 120%) !important;
+}
+.rang-install { color: #ffffff !important; }
+nav.fixed a { color: inherit !important; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

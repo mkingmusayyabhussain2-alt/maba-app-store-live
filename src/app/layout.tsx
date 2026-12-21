@@ -8,7 +8,6 @@ import ActivePing from "@/components/ActivePing";
 import { LanguageProvider } from "@/lib/i18n";
 import {
   FooterText,
-  HeaderTagline,
   LanguageButton,
 } from "@/components/LanguagePicker";
 
@@ -47,61 +46,60 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <LanguageProvider>
         <OfflineSupport />
         <ActivePing />
-        {/* Dark indigo-navy top section — neeche smooth wave se halki
-            lavender surface mein milta hai. Homepage par search + hero
-            card isi dark hisse mein aate hain (FdroidSection). */}
-        <header className="dark-top relative">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-violet/25 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -left-20 top-0 h-44 w-44 rounded-full bg-primary/40 blur-3xl"
-          />
-          <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-20 pt-5">
-            <Link href="/" className="flex min-w-0 items-center gap-3">
-              <span className="shrink-0">
-                <img
-                  src="/maba-icon.png"
-                  alt="MABA App Store"
-                  className="block h-11 w-11 rounded-full object-cover ring-2 ring-white/70"
-                />
-              </span>
-              <span className="min-w-0 leading-tight">
-                <span className="block truncate text-base font-extrabold tracking-tight text-white">
+        {/* Rang Biranga header — picture jaisa: left logo, right bell + avatar */}
+        <header className="relative">
+          <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-2 pt-4">
+            <Link href="/" className="flex min-w-0 items-center gap-2.5">
+              <img
+                src="/maba-icon.png"
+                alt="MABA App Store"
+                className="block h-11 w-11 shrink-0 rounded-2xl object-cover shadow-[0_8px_20px_rgba(37,99,235,.35)]"
+              />
+              <span className="min-w-0 leading-none">
+                <span className="block truncate text-xl font-black tracking-tight text-slate-900">
                   MABA
                 </span>
-                <span className="flex items-center gap-1.5 text-[11px] text-white/60">
-                  <HeaderTagline />
+                <span className="mt-0.5 block text-[10px] font-extrabold tracking-[0.28em] text-blue-600">
+                  APP STORE
                 </span>
               </span>
             </Link>
             <div className="flex shrink-0 items-center gap-2">
               <LanguageButton />
               <TopNav />
+              <Link
+                href="/feedback"
+                aria-label="Notifications"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-700 shadow-[0_8px_20px_rgba(124,58,237,.14)] ring-1 ring-violet-100"
+              >
+                <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+                <span aria-hidden className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-pink-500 ring-2 ring-white" />
+              </Link>
+              <Link
+                href="/account"
+                aria-label="Account"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 text-white shadow-[0_8px_20px_rgba(192,38,211,.4)] ring-2 ring-white"
+              >
+                <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
+              </Link>
             </div>
           </div>
-          {/* Wave divider — lavender surface navy ke oopar behti hai */}
-          <svg
-            aria-hidden
-            className="wave-divider absolute bottom-0 left-0 h-14"
-            viewBox="0 0 1440 80"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0,80 L0,46 C240,78 480,8 720,26 C960,44 1200,76 1440,38 L1440,80 Z"
-              fill="#f2f7f4"
-            />
-          </svg>
         </header>
 
-        <main className="relative z-10 mx-auto -mt-5 w-full max-w-5xl px-4 pb-32 pt-0 md:pb-12">
+        <main className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-32 pt-2 md:pb-12">
           {children}
         </main>
 
         <footer className="mx-auto w-full max-w-5xl px-4 pb-28 text-center text-xs text-ink/40 md:pb-8">
           <FooterText />{" "}
+          <Link href="/release" className="font-bold text-primary/70 underline-offset-2 hover:underline">Release</Link>{" "}·{" "}
+          <Link href="/admin" className="font-bold text-primary/70 underline-offset-2 hover:underline">Admin</Link>{" "}·{" "}
           <Link
             href="/feedback"
             className="font-bold text-primary/70 underline-offset-2 hover:underline"

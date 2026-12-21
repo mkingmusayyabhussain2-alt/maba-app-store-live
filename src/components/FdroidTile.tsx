@@ -31,6 +31,13 @@ export default function FdroidTile({
   const { t } = useLanguage();
   const category = app.categories?.[0] ?? app.summary;
   const delay = { animationDelay: `${Math.min(index, 11) * 55}ms` };
+  const ROW_GRADIENTS = [
+    "linear-gradient(135deg,#f472b6,#db2777)",
+    "linear-gradient(135deg,#4ade80,#16a34a)",
+    "linear-gradient(135deg,#fb923c,#ea580c)",
+    "linear-gradient(135deg,#38bdf8,#2563eb)",
+    "linear-gradient(135deg,#a855f7,#7c3aed)",
+  ];
 
   const icon = (sizeClass: string, textClass: string) =>
     app.icon ? (
@@ -39,11 +46,11 @@ export default function FdroidTile({
         src={app.icon}
         alt={t("tile.iconAlt", { name: app.name })}
         loading="lazy"
-        className={`${sizeClass} rounded-full object-cover shadow-md ring-4 ring-white`}
+        className={`${sizeClass} rounded-[1.15rem] object-cover shadow-md ring-1 ring-violet-100`}
       />
     ) : (
       <span
-        className={`${sizeClass} ${textClass} flex items-center justify-center rounded-full bg-gradient-to-br from-violet to-primary font-extrabold text-white shadow-md ring-4 ring-white`}
+        className={`${sizeClass} ${textClass} flex items-center justify-center rounded-[1.15rem] bg-gradient-to-br from-violet-500 to-pink-500 font-extrabold text-white shadow-md`}
         aria-hidden
       >
         {initialsOf(app.name)}
@@ -53,7 +60,7 @@ export default function FdroidTile({
   if (layout === "list") {
     return (
       <div
-        className="snow-row animate-fade-up relative flex items-center gap-3 border-b border-line/70 py-3 last:border-b-0"
+        className="snow-row animate-fade-up relative flex items-center gap-3 py-3"
         style={delay}
       >
         <Link
@@ -77,9 +84,10 @@ export default function FdroidTile({
           </span>
           <span
             aria-hidden
-            className="btn-install flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold leading-none text-white"
+            className="rang-install shrink-0 rounded-full px-4 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
+            style={{ background: ROW_GRADIENTS[index % ROW_GRADIENTS.length] }}
           >
-            +
+            {t("home.installShort")}
           </span>
         </Link>
         {showHeart ? (
@@ -107,9 +115,10 @@ export default function FdroidTile({
         </span>
         <span
           aria-hidden
-          className="mt-2.5 flex h-7 w-9 items-center justify-center rounded-full bg-[#0ea5e9] text-lg font-bold leading-none text-white"
+          className="rang-install mt-2.5 rounded-full px-4 py-1.5 text-[11px] font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
+          style={{ background: ROW_GRADIENTS[index % ROW_GRADIENTS.length] }}
         >
-          +
+          {t("home.installShort")}
         </span>
       </Link>
       {showHeart ? (

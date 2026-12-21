@@ -242,15 +242,28 @@ function seededPick<T>(items: T[], seed: number, count: number): T[] {
 
 /** Category tile — gol neumorphic icon, neeche chhota label. */
 const catBtnClass = (active: boolean) =>
-  `flex w-[5.75rem] shrink-0 flex-col items-center gap-1.5 px-0.5 py-1 text-[11px] font-bold transition ${
-    active ? "text-primary" : "text-ink/60 hover:text-ink"
+  `flex w-[4.7rem] shrink-0 flex-col items-center gap-1.5 px-0.5 py-1 text-[11px] font-bold transition ${
+    active ? "text-violet-700" : "text-slate-600 hover:text-slate-900"
   }`;
 const catIconClass = (active: boolean) =>
-  `flex h-16 w-full items-center justify-center rounded-[1.4rem] transition ${
-    active
-      ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_10px_22px_rgba(47,47,126,0.4)]"
-      : "neo-icon text-primary"
+  `flex h-14 w-14 items-center justify-center rounded-[1.15rem] text-white shadow-[0_12px_24px_rgba(124,58,237,.28)] transition ${
+    active ? "ring-[3px] ring-violet-400 ring-offset-2 ring-offset-white" : ""
   }`;
+/** Picture wale tile rang — neela, jamni, narangi, gulabi, hara. */
+const TILE_GRADIENTS = [
+  "linear-gradient(135deg,#38bdf8,#2563eb)",
+  "linear-gradient(135deg,#a855f7,#7c3aed)",
+  "linear-gradient(135deg,#fb923c,#ea580c)",
+  "linear-gradient(135deg,#f472b6,#db2777)",
+  "linear-gradient(135deg,#4ade80,#16a34a)",
+];
+const ROW_GRADIENTS = [
+  "linear-gradient(135deg,#f472b6,#db2777)",
+  "linear-gradient(135deg,#4ade80,#16a34a)",
+  "linear-gradient(135deg,#fb923c,#ea580c)",
+  "linear-gradient(135deg,#38bdf8,#2563eb)",
+  "linear-gradient(135deg,#a855f7,#7c3aed)",
+];
 
 /** Category ka chhota SVG icon — naam ke keyword se chuno. */
 function CategoryIcon({ name }: { name: string }) {
@@ -707,6 +720,17 @@ export default function FdroidSection() {
     setCategory(name);
   };
 
+  // Picture wali pehli 5 tiles — asal catalog categories se judi hui.
+  const findCategory = (pattern: RegExp) =>
+    categories.find((c) => pattern.test(c.name))?.name ?? "";
+  const pictureTiles = [
+    { label: t("home.categoryAll"), icon: "Sab", value: "" },
+    { label: t("home.tileGames"), icon: "Games", value: findCategory(/game/i) },
+    { label: t("home.tileApps"), icon: "Apps", value: findCategory(/system/i) },
+    { label: t("home.tileMovies"), icon: "Multimedia", value: findCategory(/multimedia|video|media/i) },
+    { label: t("home.tileBooks"), icon: "Reading", value: findCategory(/reading|education/i) },
+  ];
+
   const setView = (mode: ViewMode) => {
     setViewMode(mode);
     try {
@@ -718,28 +742,12 @@ export default function FdroidSection() {
 
   return (
     <section>
-      {/* Dark indigo top — header se milta hua hissa: pill search aur
-          Aaj ki App card andar, neeche wave se lavender surface. */}
-      <div className="dark-panel relative left-1/2 -mt-11 w-[100vw] -translate-x-1/2">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-14 top-0 overflow-hidden"
-        >
-          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet/20 blur-3xl" />
-          <div className="absolute -left-20 top-10 h-44 w-44 rounded-full bg-primary/30 blur-3xl" />
-        </div>
-        <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-1">
-      <div className="rang-greeting mb-4 flex items-center gap-3 rounded-[2rem] bg-white p-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-xl font-extrabold text-white">M</span>
-          <span><span className="block text-lg font-extrabold text-slate-800">Hey, Musayyab</span><span className="block text-xs text-slate-500">Apni apps manage karo</span></span>
-          <span className="ml-auto h-3 w-3 rounded-full bg-orange-400" />
-        </div>
       {/* App search */}
       <div className="relative z-30">
-        <div className="snow-cap flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-2 ring-fuchsia-200/80">
+        <div className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(124,58,237,.14)] ring-1 ring-violet-100">
           <svg
             aria-hidden
-            className="h-5 w-5 shrink-0 text-primary"
+            className="h-5 w-5 shrink-0 text-slate-400"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -766,12 +774,19 @@ export default function FdroidSection() {
             autoComplete="off"
             className="w-full bg-transparent py-2 text-sm text-ink outline-none placeholder:text-ink/40"
           />
+          {!search ? (
+            <svg aria-hidden className="h-5 w-5 shrink-0 text-fuchsia-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <path d="M12 19v3" />
+            </svg>
+          ) : null}
           {search ? (
             <button
               type="button"
               onClick={() => setSearch("")}
               aria-label={t("home.clearSearch")}
-              className="rounded-full bg-lavender px-2.5 py-1 text-xs font-bold text-ink/80 hover:bg-lavender-soft"
+              className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-violet-100"
             >
               ✕
             </button>
@@ -822,7 +837,7 @@ export default function FdroidSection() {
         {/* Search history — khaali search par pichli searches */}
         {searchFocused && search === "" && searchHistory.length > 0 ? (
           <div className="mt-2 flex flex-wrap items-center gap-2 px-1">
-            <span className="text-xs font-semibold text-white/60">
+            <span className="text-xs font-semibold text-slate-500">
               {t("home.recentSearches")}
             </span>
             {searchHistory.map((q) => (
@@ -831,7 +846,7 @@ export default function FdroidSection() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setSearch(q)}
-                className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-700 ring-1 ring-violet-100 transition hover:bg-violet-50"
               >
                 {q}
               </button>
@@ -840,126 +855,218 @@ export default function FdroidSection() {
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => clearSearchHistory()}
-              className="rounded-full px-3 py-1.5 text-xs font-bold text-violet-soft transition hover:text-white"
+              className="rounded-full px-3 py-1.5 text-xs font-bold text-violet-600 transition hover:text-violet-800"
             >
               {t("home.clear")}
             </button>
           </div>
         ) : null}
       </div>
-          {/* App of the Day — dark section ke andar gehra indigo card */}
-          {showSections && appOfTheDay ? (
-        <div className="rang-aaj relative mt-4 overflow-hidden rounded-[2.2rem] p-5 sm:p-6">
-          {/* Naram violet chamak */}
-          <p className="relative text-center text-[11px] font-extrabold uppercase tracking-[0.22em] text-slate-500">
-            {t("home.appOfTheDay")}
-          </p>
-          <Link
-            href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
-            className="relative mt-3 flex items-center gap-4"
-          >
-            <span className="min-w-0 flex-1 text-left">
-              <span className="block text-3xl font-black leading-tight text-slate-900 sm:text-4xl">
-                {appOfTheDay.name}
+      {/* Greeting — picture jaisa */}
+      <div className="mt-5">
+        <h1 className="text-[1.65rem] font-black leading-tight tracking-tight text-slate-900">
+          {t("home.greeting")}
+        </h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t("home.greetingSub")}</p>
+      </div>
+
+      {/* Category tiles — picture jaisi ek row: All, Games, Apps, Movies, Books */}
+      <div
+        className="no-scrollbar -mx-4 mt-4 flex gap-1 overflow-x-auto px-4 pb-2"
+        role="group"
+        aria-label={t("home.categories")}
+      >
+        {pictureTiles.map((tile, i) => {
+          const active = !wishlistMode && !downloadsMode && category === tile.value;
+          return (
+            <button
+              key={tile.label}
+              type="button"
+              onClick={() => pickCategory(tile.value)}
+              aria-pressed={active}
+              className={catBtnClass(active)}
+            >
+              <span className={catIconClass(active)} style={{ background: TILE_GRADIENTS[i % TILE_GRADIENTS.length] }}>
+                <CategoryIcon name={tile.icon} />
               </span>
-              <span className="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-slate-500">
-                {appOfTheDay.summary}
+              <span className="w-full truncate text-center leading-tight">{tile.label}</span>
+            </button>
+          );
+        })}
+        {categories
+          .filter((c) => !pictureTiles.some((tile) => tile.value === c.name))
+          .slice(0, 12)
+          .map((c, i) => {
+            const active = !wishlistMode && !downloadsMode && category === c.name;
+            return (
+              <button
+                key={c.name}
+                type="button"
+                onClick={() => pickCategory(c.name)}
+                aria-pressed={active}
+                className={catBtnClass(active)}
+              >
+                <span className={catIconClass(active)} style={{ background: TILE_GRADIENTS[(i + 2) % TILE_GRADIENTS.length] }}>
+                  <CategoryIcon name={c.name} />
+                </span>
+                <span className="w-full truncate text-center leading-tight">
+                  {CATEGORY_LABEL_KEYS[c.name] ? t(CATEGORY_LABEL_KEYS[c.name]) : c.name}
+                </span>
+              </button>
+            );
+          })}
+        <button
+          type="button"
+          onClick={() => {
+            setCategory("");
+            setDownloadsMode(false);
+            setWishlistMode((v) => !v);
+          }}
+          aria-pressed={wishlistMode}
+          className={catBtnClass(wishlistMode)}
+        >
+          <span className={catIconClass(wishlistMode)} style={{ background: TILE_GRADIENTS[3] }}>
+            <svg aria-hidden className="h-6 w-6" viewBox="0 0 24 24" fill={wishlistMode ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+          </span>
+          <span className="w-full truncate text-center leading-tight">
+            {t("home.wishlist")}{wishlistCount > 0 ? ` ${wishlistCount}` : ""}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setCategory("");
+            setWishlistMode(false);
+            setDownloadsMode((v) => !v);
+          }}
+          aria-pressed={downloadsMode}
+          className={catBtnClass(downloadsMode)}
+        >
+          <span className={catIconClass(downloadsMode)} style={{ background: TILE_GRADIENTS[4] }}>
+            <svg aria-hidden className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 4v12" />
+              <path d="M6 10l6 6 6-6" />
+              <path d="M4 20h16" />
+            </svg>
+          </span>
+          <span className="w-full truncate text-center leading-tight">
+            {t("home.downloads")}{downloadsCount > 0 ? ` ${downloadsCount}` : ""}
+          </span>
+        </button>
+      </div>
+
+      {/* AAJ KI APP — picture jaisa gradient card */}
+      {showSections && appOfTheDay ? (
+        <div className="rang-aaj relative mt-3 overflow-hidden rounded-[1.8rem] p-5 shadow-[0_24px_48px_rgba(192,38,211,.35)]">
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/20 blur-2xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-orange-300/30 blur-2xl" />
+          <div className="relative flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/25 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white">
+                <svg aria-hidden className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z" /></svg>
+                {t("home.appOfTheDay")}
               </span>
-            </span>
-            {appOfTheDay.icon ? (
-              <span className="snow-cap shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+              <Link href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`} className="mt-2.5 block">
+                <span className="block truncate text-[1.7rem] font-black leading-tight text-white">
+                  {appOfTheDay.name}
+                </span>
+                <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-white/85">
+                  {appOfTheDay.summary}
+                </span>
+              </Link>
+              <p className="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-white">
+                <svg aria-hidden className="h-3.5 w-3.5 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z" /></svg>
+                {t("home.freeLabel")} • {formatSize(appOfTheDay.size)} • v{appOfTheDay.version}
+              </p>
+              <div className="mt-3.5 flex items-center gap-2">
+                <Link
+                  href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
+                  className="inline-flex items-center justify-center rounded-full bg-white px-7 py-2.5 text-sm font-extrabold text-fuchsia-700 shadow-[0_10px_24px_rgba(0,0,0,.22)]"
+                >
+                  {t("home.installShort")}
+                </Link>
+                <WishlistButton pkg={appOfTheDay.package} className="relative right-auto top-auto" />
+              </div>
+            </div>
+            <Link href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`} className="relative shrink-0" aria-label={appOfTheDay.name}>
+              <span aria-hidden className="absolute inset-0 translate-x-2 translate-y-2 rotate-6 rounded-[1.6rem] bg-white/30" />
+              {appOfTheDay.icon ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={appOfTheDay.icon}
                   alt={t("home.appIconAlt", { name: appOfTheDay.name })}
-                  className="block h-24 w-24 rounded-[1.6rem] bg-sky-50 object-cover p-1.5 shadow-[0_12px_28px_rgba(100,140,190,.25)] sm:h-28 sm:w-28"
+                  className="relative block h-28 w-28 -rotate-3 rounded-[1.6rem] bg-white object-cover p-1.5 shadow-[0_18px_36px_rgba(0,0,0,.3)] sm:h-32 sm:w-32"
                 />
-              </span>
-            ) : (
-              <div
-                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[1.6rem] bg-gradient-to-br from-sky-400 to-blue-600 text-3xl font-extrabold text-white shadow-[0_12px_28px_rgba(100,140,190,.3)] sm:h-28 sm:w-28"
-                aria-hidden
-              >
-                {initialsOf(appOfTheDay.name)}
-              </div>
-            )}
-          </Link>
-          <div className="relative mx-auto mt-4 grid max-w-sm grid-cols-3 rounded-b-[1.6rem] rounded-t-lg bg-slate-50 px-2 py-2.5 text-center">
-            <span><span className="block text-sm font-extrabold text-slate-800">{formatSize(appOfTheDay.size)}</span><span className="block text-[10px] font-semibold text-slate-400">Size</span></span>
-            <span><span className="block text-sm font-extrabold text-slate-800">v{appOfTheDay.version}</span><span className="block text-[10px] font-semibold text-slate-400">Version</span></span>
-            <span><span className="block text-sm font-extrabold text-slate-800">{t("home.freeLabel")}</span><span className="block text-[10px] font-semibold text-slate-400">Price</span></span>
-          </div>
-          <div className="relative mx-auto mt-6 flex h-56 w-56 items-center justify-center rounded-full shadow-[inset_0_0_0_14px_#e2e8f0,0_20px_44px_rgba(100,140,190,.25)]" style={{background:"conic-gradient(from 210deg,#f472b6 0deg,#fb923c 110deg,#ffffff 190deg,rgba(255,255,255,.35) 200deg)"}}>
-            <div className="flex h-44 w-44 flex-col items-center justify-center rounded-full bg-white text-center shadow-inner">
-              {appOfTheDay.icon ? <img src={appOfTheDay.icon} alt="" className="h-16 w-16 rounded-3xl object-cover" /> : <span className="text-3xl font-black">{initialsOf(appOfTheDay.name)}</span>}
-              <span className="mt-2 max-w-[9rem] truncate text-sm font-extrabold text-slate-800">{appOfTheDay.name}</span>
-              <span className="text-[11px] font-semibold text-slate-400">Aaj ki App</span>
-            </div>
-          </div>
-          <div className="relative mt-5 grid grid-cols-3 items-end text-center">
-            <span><span className="block text-xl font-black text-slate-800">{formatSize(appOfTheDay.size)}</span><span className="text-[10px] font-semibold text-slate-400">Size</span></span>
-            <span className="mx-auto rounded-full bg-slate-100 px-4 py-1.5 text-xs font-extrabold text-slate-500">Auto</span>
-            <span><span className="block text-xl font-black text-slate-800">v{appOfTheDay.version}</span><span className="text-[10px] font-semibold text-slate-400">Version</span></span>
-          </div>
-          <div className="relative mt-4 flex items-center gap-2">
-            <Link
-              href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
-              className="btn-install inline-flex flex-1 items-center justify-center rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-primary shadow-[0_6px_18px_rgba(0,0,0,0.2)]"
-            >
-              {t("home.installNow")}
+              ) : (
+                <span className="relative flex h-28 w-28 -rotate-3 items-center justify-center rounded-[1.6rem] bg-white text-4xl font-black text-fuchsia-600 shadow-[0_18px_36px_rgba(0,0,0,.3)] sm:h-32 sm:w-32" aria-hidden>
+                  {initialsOf(appOfTheDay.name)}
+                </span>
+              )}
             </Link>
-            <WishlistButton
-              pkg={appOfTheDay.package}
-              className="relative right-auto top-auto"
-            />
+          </div>
+          <div aria-hidden className="relative mt-4 flex items-center justify-center gap-1.5">
+            <span className="h-1.5 w-5 rounded-full bg-white" />
+            <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
+            <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
           </div>
         </div>
-          ) : null}
-        </div>
-        {/* Wave — hero card curve ke oopar overlap karta hai */}
-        <svg
-          aria-hidden
-          className={`wave-divider relative z-0 h-14 ${
-            showSections && appOfTheDay ? "-mt-8" : "mt-6"
-          }`}
-          viewBox="0 0 1440 80"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M0,80 L0,46 C240,78 480,8 720,26 C960,44 1200,76 1440,38 L1440,80 Z"
-            fill="#e9ebf7"
-          />
-          <path
-            d="M0,52 C240,84 480,14 720,32 C960,50 1200,82 1440,44 L1440,30 C1200,68 960,36 720,18 C480,0 240,70 0,38 Z"
-            fill="rgba(255,255,255,0.96)"
-          />
-        </svg>
-      </div>
+      ) : null}
 
-      {/* Aaj ki Trending */}
+      {/* Popular Apps — picture jaisi rows */}
       {showSections && trending.length > 0 ? (
-        <div className="mt-8">
-          <h2 className="snow-heading text-base font-extrabold tracking-tight">
-            {t("home.trendingToday")}
-          </h2>
-          <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
-            {trending.map((app, i) => (
-              <div key={app.package} className="w-24 shrink-0 sm:w-28">
-                <FdroidTile app={app} index={i} />
-              </div>
+        <div className="mt-7">
+          <div className="flex items-end justify-between">
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
+              {t("home.popularApps")}
+            </h2>
+            <a href="#sab-apps" className="text-sm font-bold text-violet-600">
+              {t("common.seeAll")}
+            </a>
+          </div>
+          <div className="mt-3 flex flex-col gap-2.5">
+            {trending.slice(0, 5).map((app, i) => (
+              <Link
+                key={app.package}
+                href={`/fdroid/${encodeURIComponent(app.package)}`}
+                className="flex items-center gap-3 rounded-[1.4rem] bg-white px-3.5 py-3 shadow-[0_10px_24px_rgba(124,58,237,.08)] ring-1 ring-violet-50"
+              >
+                {app.icon ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={app.icon} alt="" aria-hidden loading="lazy" className="h-12 w-12 shrink-0 rounded-[1rem] object-cover ring-1 ring-violet-100" />
+                ) : (
+                  <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1rem] bg-gradient-to-br from-violet-500 to-pink-500 text-lg font-extrabold text-white">
+                    {initialsOf(app.name)}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-slate-900">{app.name}</span>
+                  <span className="mt-0.5 block truncate text-xs text-slate-500">
+                    {app.categories?.[0] ?? app.summary} • {formatSize(app.size)}
+                  </span>
+                </span>
+                <span
+                  aria-hidden
+                  className="rang-install shrink-0 rounded-full px-5 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
+                  style={{ background: ROW_GRADIENTS[i % ROW_GRADIENTS.length] }}
+                >
+                  {t("home.installShort")}
+                </span>
+              </Link>
             ))}
           </div>
         </div>
       ) : null}
 
       {showSections && apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).length>0 ? (
-        <div className="mt-8"><h2 className="snow-heading text-base font-extrabold">Games</h2>
+        <div id="games-section" className="mt-8 scroll-mt-4"><div className="flex items-end justify-between"><h2 className="text-lg font-extrabold tracking-tight text-slate-900">Games</h2></div>
         <div className="mt-3 flex gap-3 overflow-x-auto pb-1">{apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).slice(0,20).map((app,i)=>(<div key={app.package} className="w-24 shrink-0 sm:w-28"><FdroidTile app={app} index={i} /></div>))}</div></div>
       ) : null}
       {/* Nayi Apps */}
       {showSections && newApps.length > 0 ? (
         <div className="mt-8">
-          <h2 className="snow-heading text-base font-extrabold tracking-tight">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.newApps")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -974,11 +1081,11 @@ export default function FdroidSection() {
 
       {/* MABA ki Pasand — Editor's Choice */}
       {showSections && editorsChoice.length > 0 ? (
-        <div className="mt-8 rounded-[3rem] bg-white px-4 py-6 shadow-[0_24px_48px_rgba(183,110,79,0.4)]">
-          <h2 className="text-base font-extrabold tracking-tight text-white">
+        <div className="mt-8 rounded-[2rem] bg-white px-4 py-5 shadow-[0_16px_36px_rgba(124,58,237,.12)] ring-1 ring-violet-100">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.editorsChoice")}
           </h2>
-          <p className="mt-0.5 text-xs text-white/70">
+          <p className="mt-0.5 text-xs text-slate-500">
             {t("home.editorsChoiceSub")}
           </p>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -995,7 +1102,7 @@ export default function FdroidSection() {
       {showSections
         ? collections.map((c) => (
             <div key={c.titleKey} className="mt-8">
-              <h2 className="snow-heading text-base font-extrabold tracking-tight">
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
                 {t(c.titleKey)}
               </h2>
               <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -1012,7 +1119,7 @@ export default function FdroidSection() {
       {/* Haal hi mein dekhi */}
       {showSections && recentApps.length > 0 ? (
         <div className="mt-8">
-          <h2 className="snow-heading text-base font-extrabold tracking-tight">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.recentlyViewed")}
           </h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -1025,100 +1132,10 @@ export default function FdroidSection() {
         </div>
       ) : null}
 
-      {/* Category row — gol neumorphic icon tiles, neeche label */}
-      <div
-        className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-3 pt-4"
-        role="group"
-        aria-label={t("home.categories")}
-      >
-        <button
-          type="button"
-          onClick={() => pickCategory("")}
-          aria-pressed={!wishlistMode && !downloadsMode && category === ""}
-          className={catBtnClass(!wishlistMode && !downloadsMode && category === "")}
-        >
-          <span className={catIconClass(!wishlistMode && !downloadsMode && category === "")}><CategoryIcon name="Sab" /></span>
-          <span className="w-full text-center leading-tight">{t("home.categoryAll")}</span>
-        </button>
-        {categories.slice(0, 14).map((c) => (
-          <button
-            key={c.name}
-            type="button"
-            onClick={() => pickCategory(c.name)}
-            aria-pressed={!wishlistMode && !downloadsMode && category === c.name}
-            className={catBtnClass(!wishlistMode && !downloadsMode && category === c.name)}
-          >
-            <span className={catIconClass(!wishlistMode && !downloadsMode && category === c.name)}><CategoryIcon name={c.name} /></span>
-            <span className="w-full text-center leading-tight">
-              {CATEGORY_LABEL_KEYS[c.name] ? t(CATEGORY_LABEL_KEYS[c.name]) : c.name}{" "}
-              <span className="text-[10px] opacity-60">{c.count}</span>
-            </span>
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => {
-            setCategory("");
-            setDownloadsMode(false);
-            setWishlistMode((v) => !v);
-          }}
-          aria-pressed={wishlistMode}
-          className={catBtnClass(wishlistMode)}
-        >
-          <span className={catIconClass(wishlistMode)}>
-            <svg
-              aria-hidden
-              className="h-6 w-6"
-              viewBox="0 0 24 24"
-              fill={wishlistMode ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-            </svg>
-          </span>
-          <span className="w-full text-center leading-tight">
-            {t("home.wishlist")}{" "}
-            {wishlistCount > 0 ? (
-              <span className="text-[10px] opacity-60">{wishlistCount}</span>
-            ) : null}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setCategory("");
-            setWishlistMode(false);
-            setDownloadsMode((v) => !v);
-          }}
-          aria-pressed={downloadsMode}
-          className={catBtnClass(downloadsMode)}
-        >
-          <span className={catIconClass(downloadsMode)}>
-            <svg
-              aria-hidden
-              className="h-6 w-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 4v12" />
-              <path d="M6 10l6 6 6-6" />
-              <path d="M4 20h16" />
-            </svg>
-          </span>
-          <span className="w-full text-center leading-tight">
-            {t("home.downloads")}{" "}
-            {downloadsCount > 0 ? (
-              <span className="text-[10px] opacity-60">{downloadsCount}</span>
-            ) : null}
-          </span>
-        </button>
+      <div id="sab-apps" className="mt-8 flex scroll-mt-4 items-end justify-between">
+        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
+          {t("home.allApps")}
+        </h2>
       </div>
 
       {/* Sort + chhoti apps filter */}

@@ -4,17 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/lib/i18n";
 
-const NAV = [
-  { href: "/", labelKey: "nav.store", icon: "store" },
-  { href: "/release", labelKey: "nav.release", icon: "upload" },
-  { href: "/account", labelKey: "nav.account", icon: "user" },
-  { href: "/search", labelKey: "common.search", icon: "search" },
-  { href: "/admin", labelKey: "nav.admin", icon: "shield" },
+/** Desktop top nav — purane routes (Release/Admin समेत). */
+const TOP_NAV = [
+  { href: "/", labelKey: "nav.store" },
+  { href: "/release", labelKey: "nav.release" },
+  { href: "/account", labelKey: "nav.account" },
+  { href: "/search", labelKey: "common.search" },
+  { href: "/admin", labelKey: "nav.admin" },
 ] as const;
 
-type IconName = (typeof NAV)[number]["icon"];
+/** Mobile bottom nav — picture jaisa: Home, Apps, Games, Search, Profile.
+ * Har icon apne rang mein, label neeche, active wala highlighted. */
+const BOTTOM_NAV = [
+  { href: "/", labelKey: "nav.home", icon: "home", color: "#2563eb", bg: "#dbeafe" },
+  { href: "/#sab-apps", labelKey: "nav.apps", icon: "grid", color: "#ea580c", bg: "#ffedd5" },
+  { href: "/#games-section", labelKey: "nav.games", icon: "game", color: "#7c3aed", bg: "#ede9fe" },
+  { href: "/search", labelKey: "common.search", icon: "search", color: "#db2777", bg: "#fce7f3" },
+  { href: "/account", labelKey: "nav.profile", icon: "user", color: "#16a34a", bg: "#dcfce7" },
+] as const;
 
-/** Asli vector icons — emoji ki jagah, Play Store jesa saaf look. */
+type IconName = (typeof BOTTOM_NAV)[number]["icon"];
+
 function NavIcon({ name }: { name: IconName }) {
   const common = {
     viewBox: "0 0 24 24",
@@ -26,29 +36,30 @@ function NavIcon({ name }: { name: IconName }) {
     className: "h-6 w-6",
     "aria-hidden": true,
   };
-  if (name === "store") {
+  if (name === "home") {
     return (
       <svg {...common}>
-        <path d="M4 7l1.2-4h13.6L20 7" />
-        <path d="M4 7h16v13H4z" />
-        <path d="M9 20v-6h6v6" />
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5 9.5V21h14V9.5" />
+        <path d="M9.5 21v-6h5v6" />
       </svg>
     );
   }
-  if (name === "upload") {
+  if (name === "grid") {
     return (
       <svg {...common}>
-        <path d="M12 16V4" />
-        <path d="M6 10l6-6 6 6" />
-        <path d="M4 20h16" />
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
       </svg>
     );
   }
-  if (name === "user") {
+  if (name === "game") {
     return (
       <svg {...common}>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21a8 8 0 0116 0" />
+        <path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l1 5A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.4-3.4l1-5A4.7 4.7 0 0 0 17.3 5Z" />
+        <path d="M6 12h4M8 10v4M15 13h.01M18 11h.01" />
       </svg>
     );
   }
@@ -62,8 +73,8 @@ function NavIcon({ name }: { name: IconName }) {
   }
   return (
     <svg {...common}>
-      <path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z" />
-      <path d="M9 12l2 2 4-4" />
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
     </svg>
   );
 }
@@ -72,8 +83,8 @@ export function TopNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
   return (
-    <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.mainAria")}>
-      {NAV.map((item) => {
+    <nav className="hidden items-center gap-1 lg:flex" aria-label={t("nav.mainAria")}>
+      {TOP_NAV.map((item) => {
         const active =
           item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         return (
@@ -83,8 +94,8 @@ export function TopNav() {
             aria-current={active ? "page" : undefined}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               active
-                ? "bg-white text-navy shadow-[0_6px_16px_rgba(8,8,32,0.35)]"
-                : "text-white/70 hover:bg-white/10 hover:text-white"
+                ? "bg-gradient-to-r from-violet-600 to-pink-500 text-white shadow-[0_8px_20px_rgba(192,38,211,.35)]"
+                : "text-slate-600 hover:bg-white hover:text-slate-900"
             }`}
           >
             {t(item.labelKey)}
@@ -95,73 +106,44 @@ export function TopNav() {
   );
 }
 
-/**
- * Mobile bottom bar — halki soft floating bar, beech mein utha hua
- * gol Store button (reference design jesa). Release/Account left,
- * Search/Admin right — paanch barabar slots, Store bilkul center mein.
- */
 export function BottomNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
-  const side = NAV.filter((item) => item.href !== "/");
-  const store = NAV[0];
-
-  const sideLink = (item: (typeof NAV)[number]) => {
-    const active = isActive(item.href);
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        aria-current={active ? "page" : undefined}
-        className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold transition ${
-          active ? "text-white" : "text-[#bae6fd] hover:text-[#f0f9ff]"
-        }`}
-      >
-        <span
-          aria-hidden
-          className={`snow-cap-sm flex h-10 w-10 items-center justify-center rounded-full leading-none transition ${
-            active ? "bg-[rgba(186,230,253,0.25)] text-[#2563eb]" : "text-white/55"
-          }`}
-        >
-          <NavIcon name={item.icon} />
-        </span>
-        {t(item.labelKey)}
-      </Link>
-    );
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href.startsWith("/#")) return false;
+    return pathname.startsWith(href);
   };
-
-  const storeActive = isActive(store.href);
   return (
     <nav
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 md:hidden"
       aria-label={t("nav.bottomAria")}
     >
-      <div className="mx-auto grid max-w-md grid-cols-5 items-end rounded-[2rem] bg-white/95 px-2 pb-2.5 pt-3 shadow-[0_18px_36px_rgba(183,110,79,0.3)]">
-        {sideLink(side[0])}
-        {sideLink(side[1])}
-        <Link
-          href={store.href}
-          aria-current={storeActive ? "page" : undefined}
-          className={`flex flex-col items-center gap-1 text-[11px] font-bold transition ${
-            storeActive ? "text-[#2563eb]" : "text-[#bae6fd] hover:text-[#f0f9ff]"
-          }`}
-        >
-          <span
-            aria-hidden
-            className={`snow-cap-sm -mt-9 flex h-16 w-16 items-center justify-center rounded-full leading-none ring-[6px] ring-[#f7faf8] transition ${
-              storeActive
-                ? "bg-gradient-to-br from-violet to-primary text-white shadow-[0_10px_24px_rgba(47,47,126,0.45)]"
-                : "neo-icon text-primary"
-            }`}
-          >
-            <NavIcon name={store.icon} />
-          </span>
-          {t(store.labelKey)}
-        </Link>
-        {sideLink(side[2])}
-        {sideLink(side[3])}
+      <div className="grid grid-cols-5 border-t border-violet-100 bg-white/95 px-1 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_30px_rgba(124,58,237,.14)] backdrop-blur">
+        {BOTTOM_NAV.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <Link
+              key={item.labelKey}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className="flex min-w-0 flex-col items-center gap-0.5 text-[11px] font-bold"
+              style={{ color: active ? item.color : "#64748b" }}
+            >
+              <span
+                aria-hidden
+                className="flex h-9 w-14 items-center justify-center rounded-full transition"
+                style={{
+                  color: item.color,
+                  background: active ? item.bg : "transparent",
+                }}
+              >
+                <NavIcon name={item.icon} />
+              </span>
+              {t(item.labelKey)}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );
