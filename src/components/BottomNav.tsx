@@ -13,12 +13,12 @@ const TOP_NAV = [
   { href: "/admin", labelKey: "nav.admin" },
 ] as const;
 
-/** Mobile bottom nav — picture jaisa: Home, Apps, Games, Search, Profile.
+/** Mobile bottom nav — Home, Apps, Release, Search, Profile. Release beech mein saaf.
  * Har icon apne rang mein, label neeche, active wala highlighted. */
 const BOTTOM_NAV = [
   { href: "/", labelKey: "nav.home", icon: "home", color: "#2563eb", bg: "#dbeafe" },
   { href: "/#sab-apps", labelKey: "nav.apps", icon: "grid", color: "#ea580c", bg: "#ffedd5" },
-  { href: "/#games-section", labelKey: "nav.games", icon: "game", color: "#7c3aed", bg: "#ede9fe" },
+  { href: "/release", labelKey: "nav.release", icon: "upload", color: "#7c3aed", bg: "#ede9fe" },
   { href: "/search", labelKey: "common.search", icon: "search", color: "#db2777", bg: "#fce7f3" },
   { href: "/account", labelKey: "nav.profile", icon: "user", color: "#16a34a", bg: "#dcfce7" },
 ] as const;
@@ -60,6 +60,15 @@ function NavIcon({ name }: { name: IconName }) {
       <svg {...common}>
         <path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l1 5A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.4-3.4l1-5A4.7 4.7 0 0 0 17.3 5Z" />
         <path d="M6 12h4M8 10v4M15 13h.01M18 11h.01" />
+      </svg>
+    );
+  }
+  if (name === "upload") {
+    return (
+      <svg {...common}>
+        <path d="M12 16V4" />
+        <path d="m6 10 6-6 6 6" />
+        <path d="M4 20h16" />
       </svg>
     );
   }
