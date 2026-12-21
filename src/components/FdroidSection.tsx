@@ -207,12 +207,12 @@ type ViewMode = "grid" | "list";
 
 function readViewMode(): ViewMode {
   try {
-    if (typeof window === "undefined") return "grid";
-    return window.localStorage.getItem(VIEW_MODE_KEY) === "list"
-      ? "list"
-      : "grid";
+    if (typeof window === "undefined") return "list";
+    return window.localStorage.getItem(VIEW_MODE_KEY) === "grid"
+      ? "grid"
+      : "list";
   } catch {
-    return "grid";
+    return "list";
   }
 }
 
@@ -458,7 +458,7 @@ export default function FdroidSection() {
   const wishlistCount = useWishlistCount();
   const [downloadsMode, setDownloadsMode] = useState(false);
   const [downloadsCount, setDownloadsCount] = useState(0);
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [newApps, setNewApps] = useState<FdroidApp[]>([]);
   const [recentApps, setRecentApps] = useState<FdroidApp[]>([]);
   // Curated rows ki apps — main paginated list (pehle 100, naam ki
@@ -870,6 +870,25 @@ export default function FdroidSection() {
         <p className="mt-0.5 text-sm text-slate-500">{t("home.greetingSub")}</p>
       </div>
 
+      {/* App Release — developer ke liye saaf bada button */}
+      <Link
+        href="/release"
+        className="mt-4 flex items-center gap-3 rounded-[1.4rem] bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 px-4 py-3.5 text-white shadow-[0_16px_32px_rgba(192,38,211,.35)]"
+      >
+        <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/25">
+          <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 16V4" />
+            <path d="m6 10 6-6 6 6" />
+            <path d="M4 20h16" />
+          </svg>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-extrabold leading-tight">{t("release.title")}</span>
+          <span className="block truncate text-xs text-white/85">{t("release.intro")}</span>
+        </span>
+        <span aria-hidden className="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-fuchsia-700">+</span>
+      </Link>
+
       {/* Category tiles — picture jaisi ek row: All, Games, Apps, Movies, Books */}
       <div
         className="no-scrollbar -mx-4 mt-4 flex gap-1 overflow-x-auto px-4 pb-2"
@@ -1030,7 +1049,7 @@ export default function FdroidSection() {
               <Link
                 key={app.package}
                 href={`/fdroid/${encodeURIComponent(app.package)}`}
-                className="flex items-center gap-3 rounded-[1.4rem] bg-white px-3.5 py-3 shadow-[0_10px_24px_rgba(124,58,237,.08)] ring-1 ring-violet-50"
+                className="flex h-[4.75rem] items-center gap-3 rounded-[1.4rem] bg-white px-3.5 shadow-[0_10px_24px_rgba(124,58,237,.08)] ring-1 ring-violet-50"
               >
                 {app.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -1048,7 +1067,7 @@ export default function FdroidSection() {
                 </span>
                 <span
                   aria-hidden
-                  className="rang-install shrink-0 rounded-full px-5 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
+                  className="rang-install w-[5.5rem] shrink-0 rounded-full px-2 py-2 text-center text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
                   style={{ background: ROW_GRADIENTS[i % ROW_GRADIENTS.length] }}
                 >
                   {t("home.installShort")}
@@ -1061,7 +1080,7 @@ export default function FdroidSection() {
 
       {showSections && apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).length>0 ? (
         <div id="games-section" className="mt-8 scroll-mt-4"><div className="flex items-end justify-between"><h2 className="text-lg font-extrabold tracking-tight text-slate-900">Games</h2></div>
-        <div className="mt-3 flex gap-3 overflow-x-auto pb-1">{apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).slice(0,20).map((app,i)=>(<div key={app.package} className="w-24 shrink-0 sm:w-28"><FdroidTile app={app} index={i} /></div>))}</div></div>
+        <div className="no-scrollbar mt-3 flex items-stretch gap-3 overflow-x-auto pb-1">{apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).slice(0,20).map((app,i)=>(<div key={app.package} className="w-[6.5rem] shrink-0 sm:w-28"><FdroidTile app={app} index={i} /></div>))}</div></div>
       ) : null}
       {/* Nayi Apps */}
       {showSections && newApps.length > 0 ? (
@@ -1069,9 +1088,9 @@ export default function FdroidSection() {
           <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.newApps")}
           </h2>
-          <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+          <div className="no-scrollbar mt-3 flex items-stretch gap-3 overflow-x-auto pb-1">
             {newApps.map((app, i) => (
-              <div key={app.package} className="w-24 shrink-0 sm:w-28">
+              <div key={app.package} className="w-[6.5rem] shrink-0 sm:w-28">
                 <FdroidTile app={app} index={i} />
               </div>
             ))}
@@ -1088,9 +1107,9 @@ export default function FdroidSection() {
           <p className="mt-0.5 text-xs text-slate-500">
             {t("home.editorsChoiceSub")}
           </p>
-          <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+          <div className="no-scrollbar mt-3 flex items-stretch gap-3 overflow-x-auto pb-1">
             {editorsChoice.map((app, i) => (
-              <div key={app.package} className="w-24 shrink-0 sm:w-28">
+              <div key={app.package} className="w-[6.5rem] shrink-0 sm:w-28">
                 <FdroidTile app={app} index={i} />
               </div>
             ))}
@@ -1105,9 +1124,9 @@ export default function FdroidSection() {
               <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
                 {t(c.titleKey)}
               </h2>
-              <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+              <div className="no-scrollbar mt-3 flex items-stretch gap-3 overflow-x-auto pb-1">
                 {c.apps.map((app, i) => (
-                  <div key={app.package} className="w-24 shrink-0 sm:w-28">
+                  <div key={app.package} className="w-[6.5rem] shrink-0 sm:w-28">
                     <FdroidTile app={app} index={i} />
                   </div>
                 ))}
@@ -1122,9 +1141,9 @@ export default function FdroidSection() {
           <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.recentlyViewed")}
           </h2>
-          <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+          <div className="no-scrollbar mt-3 flex items-stretch gap-3 overflow-x-auto pb-1">
             {recentApps.map((app, i) => (
-              <div key={app.package} className="w-24 shrink-0 sm:w-28">
+              <div key={app.package} className="w-[6.5rem] shrink-0 sm:w-28">
                 <FdroidTile app={app} index={i} />
               </div>
             ))}
@@ -1261,7 +1280,7 @@ export default function FdroidSection() {
       ) : (
         <>
           {viewMode === "list" ? (
-            <div className="mt-2 flex flex-col">
+            <div className="mt-3 flex flex-col gap-2.5">
               {apps.map((app, i) => (
                 <FdroidTile
                   key={app.package}
@@ -1272,7 +1291,7 @@ export default function FdroidSection() {
               ))}
             </div>
           ) : (
-            <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
+            <div className="mt-4 grid auto-rows-fr grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
               {apps.map((app, i) => (
                 <FdroidTile key={app.package} app={app} index={i} />
               ))}
