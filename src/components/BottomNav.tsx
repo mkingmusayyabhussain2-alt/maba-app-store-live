@@ -55,14 +55,6 @@ function NavIcon({ name }: { name: IconName }) {
       </svg>
     );
   }
-  if (name === "game") {
-    return (
-      <svg {...common}>
-        <path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l1 5A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.4-3.4l1-5A4.7 4.7 0 0 0 17.3 5Z" />
-        <path d="M6 12h4M8 10v4M15 13h.01M18 11h.01" />
-      </svg>
-    );
-  }
   if (name === "upload") {
     return (
       <svg {...common}>
