@@ -60,14 +60,14 @@ export default function FdroidTile({
   if (layout === "list") {
     return (
       <div
-        className="snow-row animate-fade-up relative flex items-center gap-3 py-3"
+        className="animate-fade-up relative flex h-[5.25rem] items-center gap-3 rounded-[1.4rem] bg-white px-3.5 shadow-[0_10px_24px_rgba(124,58,237,.08)] ring-1 ring-violet-50"
         style={delay}
       >
         <Link
           href={`/fdroid/${encodeURIComponent(app.package)}`}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <span className="neo-icon flex shrink-0 items-center justify-center rounded-full p-1.5">
+          <span className="flex shrink-0 items-center justify-center">
             {icon("h-12 w-12", "text-lg")}
           </span>
           <span className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export default function FdroidTile({
           </span>
           <span
             aria-hidden
-            className="rang-install shrink-0 rounded-full px-4 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
+            className="rang-install w-[5.5rem] shrink-0 rounded-full px-2 py-2 text-center text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
             style={{ background: ROW_GRADIENTS[index % ROW_GRADIENTS.length] }}
           >
             {t("home.installShort")}
@@ -101,13 +101,13 @@ export default function FdroidTile({
   }
 
   return (
-    <div className="animate-fade-up relative" style={delay}>
+    <div className="animate-fade-up relative h-full" style={delay}>
       <Link
         href={`/fdroid/${encodeURIComponent(app.package)}`}
-        className="flex flex-col items-center rounded-[2rem] bg-white px-2 pb-3 pt-4 text-center shadow-[0_12px_28px_rgba(183,110,79,0.18)]"
+        className="flex h-full min-h-[11.5rem] flex-col items-center rounded-[1.6rem] bg-white px-2 pb-3 pt-4 text-center shadow-[0_10px_24px_rgba(124,58,237,.08)] ring-1 ring-violet-50"
       >
         {icon("h-[4.5rem] w-[4.5rem]", "text-2xl")}
-        <span className="mt-3 block w-full truncate text-[13px] font-extrabold leading-tight text-ink">
+        <span className="mt-3 line-clamp-2 block h-9 w-full text-[13px] font-extrabold leading-tight text-ink">
           {app.name}
         </span>
         <span className="mt-1 block text-[13px] font-extrabold leading-none text-primary">
@@ -115,7 +115,7 @@ export default function FdroidTile({
         </span>
         <span
           aria-hidden
-          className="rang-install mt-2.5 rounded-full px-4 py-1.5 text-[11px] font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
+          className="rang-install mt-auto w-[5.5rem] rounded-full px-2 py-1.5 text-center text-[11px] font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
           style={{ background: ROW_GRADIENTS[index % ROW_GRADIENTS.length] }}
         >
           {t("home.installShort")}
