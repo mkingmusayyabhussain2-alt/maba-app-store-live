@@ -729,14 +729,14 @@ export default function FdroidSection() {
           <div className="absolute -left-20 top-10 h-44 w-44 rounded-full bg-primary/30 blur-3xl" />
         </div>
         <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-1">
-      <div className="mb-4 flex items-center gap-3 rounded-[2rem] bg-white p-4 shadow-[0_16px_36px_rgba(100,140,190,.18)]">
+      <div className="rang-greeting mb-4 flex items-center gap-3 rounded-[2rem] bg-white p-4">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-xl font-extrabold text-white">M</span>
           <span><span className="block text-lg font-extrabold text-slate-800">Hey, Musayyab</span><span className="block text-xs text-slate-500">Apni apps manage karo</span></span>
           <span className="ml-auto h-3 w-3 rounded-full bg-orange-400" />
         </div>
       {/* App search */}
       <div className="relative z-30">
-        <div className="snow-cap flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-2 ring-sky-200/70">
+        <div className="snow-cap flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_12px_28px_rgba(8,8,32,0.4)] ring-2 ring-fuchsia-200/80">
           <svg
             aria-hidden
             className="h-5 w-5 shrink-0 text-primary"
@@ -849,7 +849,7 @@ export default function FdroidSection() {
       </div>
           {/* App of the Day — dark section ke andar gehra indigo card */}
           {showSections && appOfTheDay ? (
-        <div className="relative mt-4 overflow-hidden rounded-[2.2rem] bg-white p-5 shadow-[0_20px_44px_rgba(100,140,190,.22)] sm:p-6">
+        <div className="rang-aaj relative mt-4 overflow-hidden rounded-[2.2rem] p-5 sm:p-6">
           {/* Naram violet chamak */}
           <p className="relative text-center text-[11px] font-extrabold uppercase tracking-[0.22em] text-slate-500">
             {t("home.appOfTheDay")}
@@ -889,7 +889,7 @@ export default function FdroidSection() {
             <span><span className="block text-sm font-extrabold text-slate-800">v{appOfTheDay.version}</span><span className="block text-[10px] font-semibold text-slate-400">Version</span></span>
             <span><span className="block text-sm font-extrabold text-slate-800">{t("home.freeLabel")}</span><span className="block text-[10px] font-semibold text-slate-400">Price</span></span>
           </div>
-          <div className="relative mx-auto mt-6 flex h-56 w-56 items-center justify-center rounded-full shadow-[inset_0_0_0_14px_#e2e8f0,0_20px_44px_rgba(100,140,190,.25)]" style={{background:"conic-gradient(from 210deg,#14b8a6 0deg,#38bdf8 110deg,#a855f7 190deg,#e2e8f0 200deg)"}}>
+          <div className="relative mx-auto mt-6 flex h-56 w-56 items-center justify-center rounded-full shadow-[inset_0_0_0_14px_#e2e8f0,0_20px_44px_rgba(100,140,190,.25)]" style={{background:"conic-gradient(from 210deg,#f472b6 0deg,#fb923c 110deg,#ffffff 190deg,rgba(255,255,255,.35) 200deg)"}}>
             <div className="flex h-44 w-44 flex-col items-center justify-center rounded-full bg-white text-center shadow-inner">
               {appOfTheDay.icon ? <img src={appOfTheDay.icon} alt="" className="h-16 w-16 rounded-3xl object-cover" /> : <span className="text-3xl font-black">{initialsOf(appOfTheDay.name)}</span>}
               <span className="mt-2 max-w-[9rem] truncate text-sm font-extrabold text-slate-800">{appOfTheDay.name}</span>
