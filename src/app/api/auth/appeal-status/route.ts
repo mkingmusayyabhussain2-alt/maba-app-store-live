@@ -46,11 +46,19 @@ export async function GET(req: Request) {
     }
 
     const sql = getSql();
-    const rows = await sql`
-      SELECT * FROM appeals
-      WHERE email = ${email}
-      ORDER BY created_at DESC LIMIT 1
-    `;
+    // Sirf is ban ke baad wali appeal dikhao — purane ban ki approved
+    // appeal naye ban par "appeal approved" ban kar nahi aani chahiye.
+    const rows = banned?.banned_at
+      ? await sql`
+          SELECT * FROM appeals
+          WHERE email = ${email} AND created_at >= ${banned.banned_at}
+          ORDER BY created_at DESC LIMIT 1
+        `
+      : await sql`
+          SELECT * FROM appeals
+          WHERE email = ${email}
+          ORDER BY created_at DESC LIMIT 1
+        `;
     const data = firstRow(rows);
     return NextResponse.json({
       banned,
