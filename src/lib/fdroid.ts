@@ -17,7 +17,14 @@
  *   nahi atakti.
  */
 import { after } from "next/server";
-import snapshotData from "./fdroid-snapshot.json";
+import part1 from "./catalog/part-1.json";
+import part2 from "./catalog/part-2.json";
+import part3 from "./catalog/part-3.json";
+import part4 from "./catalog/part-4.json";
+import part5 from "./catalog/part-5.json";
+import part6 from "./catalog/part-6.json";
+import part7 from "./catalog/part-7.json";
+import part8 from "./catalog/part-8.json";
 
 export type FdroidVersion = {
   version: string;
@@ -46,12 +53,21 @@ export type FdroidApp = {
   permissions: string[];
   /** Aakhri 3 versions (nayi pehle). */
   versions: FdroidVersion[];
+  /** APK kis repo se aayegi — download proxy ke liye (UI mein nahi dikhta). */
+  repo?: "fdroid" | "izzy";
 };
 
 export const FDROID_REPO = "https://f-droid.org/repo";
-const INDEX_URL = `${FDROID_REPO}/index-v2.json`;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 ghante — 76 MB index parse sab se bara CPU kharcha hai
-const FETCH_TIMEOUT_MS = 15_000; // sirf background refresh ke liye — response kabhi is par nahi rukti
+export const IZZY_REPO = "https://apt.izzysoft.de/fdroid/repo";
+const REPOS = [
+  { id: "fdroid" as const, base: FDROID_REPO },
+  { id: "izzy" as const, base: IZZY_REPO },
+];
+// Snapshot repo ke saath ship hota hai (dono catalogs merged) — live index
+// parse sab se bara CPU kharcha hai, is liye refresh sirf tab jab snapshot
+// 7 din se purana ho. Roz ka parse band = CPU bachat.
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 60_000; // sirf background refresh ke liye — response kabhi is par nahi rukti
 
 type CachedIndex = {
   fetchedAt: number;
@@ -61,7 +77,11 @@ type CachedIndex = {
 
 let cache: CachedIndex | null = null;
 
-const SNAPSHOT_APPS = (snapshotData as unknown as { apps: FdroidApp[] }).apps;
+// Merged snapshot 8 hisson mein ship hota hai (ek bari file push nahi hoti).
+const SNAPSHOT_APPS = [
+  part1, part2, part3, part4, part5, part6, part7, part8,
+].flatMap((p) => (p as unknown as { apps: FdroidApp[] }).apps);
+const SNAPSHOT_AT = 1797937207942; // 2026-12-22 ko banaya gaya
 
 /** Localized dict (en-US pehle) se ek string nikalo. */
 function localized(value: unknown): string | null {
@@ -78,7 +98,7 @@ function localized(value: unknown): string | null {
 }
 
 /** Metadata se screenshots nikalo — phone wale, en-US pehle (zyada se zyada 8). */
-function screenshotsOf(meta: Record<string, unknown>): string[] {
+function screenshotsOf(meta: Record<string, unknown>, repoBase: string): string[] {
   const shots = meta.screenshots as Record<string, unknown> | undefined;
   if (!shots || typeof shots !== "object") return [];
   // Pehle "phone", phir baaki groups (tablet waghera).
@@ -94,7 +114,7 @@ function screenshotsOf(meta: Record<string, unknown>): string[] {
         if (!item || typeof item !== "object") continue;
         const name = (item as { name?: unknown }).name;
         if (typeof name === "string" && name.trim()) {
-          urls.push(`${FDROID_REPO}${name.startsWith("/") ? name : `/${name}`}`);
+          urls.push(`${repoBase}${name.startsWith("/") ? name : `/${name}`}`);
         }
         if (urls.length >= 8) break;
       }
@@ -105,7 +125,7 @@ function screenshotsOf(meta: Record<string, unknown>): string[] {
 }
 
 /** Poora index (76 MB) parse kar ke chhoti trimmed list banao. */
-function trimIndex(index: unknown): FdroidApp[] {
+function trimIndex(index: unknown, repo: { id: "fdroid" | "izzy"; base: string }): FdroidApp[] {
   if (!index || typeof index !== "object") return [];
   const packages = (index as { packages?: Record<string, unknown> })
     .packages;
@@ -206,12 +226,12 @@ function trimIndex(index: unknown): FdroidApp[] {
       package: packageName,
       name: name ?? packageName,
       summary: summary ?? "",
-      icon: iconPath ? `${FDROID_REPO}${iconPath}` : "",
+      icon: iconPath ? `${repo.base}${iconPath}` : "",
       version: best.versionName,
       versionCode: best.versionCode,
       apk: best.fileName,
       size: best.size,
-      screenshots: screenshotsOf(meta),
+      screenshots: screenshotsOf(meta, repo.base),
       categories,
       lastUpdated,
       permissions,
@@ -221,9 +241,25 @@ function trimIndex(index: unknown): FdroidApp[] {
         size: r.size,
         added: r.added,
       })),
+      repo: repo.id,
     };
     if (name && summary && iconPath) apps.push(app);
   }
+  return apps;
+}
+
+/** Dono catalogs merge karo — package par dedupe, newer versionCode jeet-ta hai. */
+function mergeCatalogs(lists: FdroidApp[][]): FdroidApp[] {
+  const byPackage = new Map<string, FdroidApp>();
+  for (const list of lists) {
+    for (const app of list) {
+      const cur = byPackage.get(app.package);
+      if (!cur || app.versionCode > cur.versionCode) {
+        byPackage.set(app.package, app);
+      }
+    }
+  }
+  const apps = [...byPackage.values()];
   // Mashhoor apps pehle, baaki naam ke hisaab se — taake store khulte hi
   // pehchanne wali apps nazar aayen.
   const priority = new Set([
@@ -253,24 +289,39 @@ function trimIndex(index: unknown): FdroidApp[] {
   return apps;
 }
 
-async function fetchLiveIndex(): Promise<FdroidApp[]> {
+async function fetchRepoIndex(repo: {
+  id: "fdroid" | "izzy";
+  base: string;
+}): Promise<FdroidApp[]> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(INDEX_URL, {
+    const res = await fetch(`${repo.base}/index-v2.json`, {
       signal: ctrl.signal,
       headers: { "User-Agent": "MABA-App-Store/1.0" },
-      next: { revalidate: 86400 },
+      next: { revalidate: 604800 },
     });
-    if (!res.ok) throw new Error(`F-Droid index HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`${repo.id} index HTTP ${res.status}`);
     const index: unknown = await res.json();
-    const apps = trimIndex(index);
-    if (apps.length < 10)
-      throw new Error("F-Droid index mein apps nahi mileen");
-    return apps;
+    return trimIndex(index, repo);
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchLiveIndex(): Promise<FdroidApp[]> {
+  // Dono repo ek saath; ek fail ho jaye to doosri se catalog ban jaye,
+  // lekin chhoti list se achi snapshot kabhi overwrite na ho.
+  const results = await Promise.allSettled(REPOS.map(fetchRepoIndex));
+  const lists = results
+    .filter(
+      (r): r is PromiseFulfilledResult<FdroidApp[]> => r.status === "fulfilled",
+    )
+    .map((r) => r.value);
+  const apps = mergeCatalogs(lists);
+  if (apps.length < SNAPSHOT_APPS.length * 0.8)
+    throw new Error("Live catalog snapshot se boht chhota hai — purana rakha");
+  return apps;
 }
 
 /**
@@ -337,13 +388,14 @@ export async function getFdroidApps(): Promise<{
       updatedAt: cache.fetchedAt,
     };
   }
-  // Cold start: snapshot foran do, live index background mein refresh karo.
+  // Cold start: merged snapshot foran do. Live refresh sirf tab jab
+  // snapshot 7 din se purana ho — warna bara index parse CPU khata hai.
   cache = { fetchedAt: now, apps: SNAPSHOT_APPS, source: "snapshot" };
-  scheduleRefresh();
+  if (now - SNAPSHOT_AT >= CACHE_TTL_MS) scheduleRefresh();
   return {
     apps: SNAPSHOT_APPS,
     source: "snapshot",
-    updatedAt: now,
+    updatedAt: SNAPSHOT_AT || now,
   };
 }
 

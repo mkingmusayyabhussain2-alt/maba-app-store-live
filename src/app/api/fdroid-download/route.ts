@@ -17,6 +17,7 @@ export const dynamic = "force-dynamic";
  * (koi slash, `..` ya URL allowed nahi).
  */
 const FDROID_REPO = "https://f-droid.org/repo";
+const IZZY_REPO = "https://apt.izzysoft.de/fdroid/repo";
 const APK_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.apk$/;
 
 export async function GET(req: Request) {
@@ -39,9 +40,19 @@ export async function GET(req: Request) {
         return err("Ye app aap ke mulk mein available nahi hai.", 403);
       }
     }
-    const upstream = await fetch(`${FDROID_REPO}/${apk}`, {
+    // APK kis repo ki hai catalog se pata karo; purani/unknown file ke
+    // liye pehle main repo, 404 aaye to doosri repo try karo.
+    const owner = apps.find((a) => a.apk === apk);
+    const primary = owner?.repo === "izzy" ? IZZY_REPO : FDROID_REPO;
+    const secondary = primary === IZZY_REPO ? FDROID_REPO : IZZY_REPO;
+    let upstream = await fetch(`${primary}/${apk}`, {
       headers: { "User-Agent": "MABA-App-Store/1.0" },
     });
+    if (upstream.status === 404) {
+      upstream = await fetch(`${secondary}/${apk}`, {
+        headers: { "User-Agent": "MABA-App-Store/1.0" },
+      });
+    }
     if (!upstream.ok || !upstream.body) {
       return err(
         "APK nahi mili.",
