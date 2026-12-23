@@ -39,7 +39,17 @@ export async function uploadToBlob(
   const blob = await upload(pathname, file, {
     access: 'public',
     handleUploadUrl: '/api/blob-upload',
-    contentType: file.type || undefined,
+    // Android par .apk ka file.type aksar khaali ya
+    // application/octet-stream hota hai, aur token route sirf APK
+    // content type qabool karta hai — ghalat type par upload reject ho
+    // jata tha ("APK release nahi ho rahi"). APK ke liye type fix karo.
+    contentType:
+      kind === 'apks'
+        ? 'application/vnd.android.package-archive'
+        : file.type || undefined,
+    // Bari APK tukron mein parallel upload ho, fail hissa dobara try ho —
+    // slow mobile net par poori upload dobara shuru nahi hoti.
+    multipart: kind === 'apks' && file.size > 10 * 1024 * 1024,
     onUploadProgress: ({ percentage }) => {
       if (onProgress) onProgress(Math.round(percentage));
     },

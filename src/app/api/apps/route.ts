@@ -75,7 +75,15 @@ export async function GET(req: Request) {
       );
     }
     const apps = allowed.map(toPublicApp);
-    return NextResponse.json({ apps }, { headers: { 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400' } });
+    // CDN cache sirf 60s: nayi approved app (release) jaldi nazar aaye,
+    // phir bhi har visitor par Neon query nahi chalti. force-dynamic
+    // Cache-Control se s-maxage hata deta tha, is liye Vercel-CDN wala
+    // header alag se hai (edge parh kar hata deta hai).
+    return NextResponse.json({ apps }, { headers: {
+      'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
+      'Vercel-CDN-Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+      'CDN-Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+    } });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
       return err('Server ki setting mukammal nahi. Owner se rabta karen.', 500);

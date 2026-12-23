@@ -8,9 +8,10 @@
  *  - Documents (pages): stale-while-revalidate — cache se foran kholo,
  *    peeche se taaza copy cache mein daal do (agli dafa naya mile ga,
  *    purana HTML hamesha ke liye nahi phansta).
- *  - Catalog API (GET /api/fdroid, /api/apps): network-first 2.5s
- *    timeout ke saath — online ho to taaza data, offline/slow ho to
- *    aakhri cache wali list.
+ *  - Catalog API (GET /api/fdroid, /api/apps): stale-while-revalidate —
+ *    cache wali list FORAN dikhao, taaza copy peeche se la kar cache
+ *    update kar do (agli dafa nayi mile gi). Cache na ho to network ka
+ *    intezaar karo, khaali jawab kabhi mat do.
  *  - /_next/static + tasaveer/icons: cache-first (hashed files kabhi
  *    nahi badaltin), images par cap hai taake storage na bhare.
  *  - KABHI cache nahi: POST, auth, admin, stats, track-download,
@@ -26,7 +27,7 @@ const IMG_CACHE = "maba-img-" + VERSION;
 const ALL_CACHES = [STATIC_CACHE, PAGES_CACHE, API_CACHE, IMG_CACHE];
 
 const IMG_CAP = 160;
-const API_TIMEOUT_MS = 2500;
+const API_TIMEOUT_MS = 2500; // (ab istemal nahi — catalog SWR hai)
 const PRECACHE = ["/", "/search", "/offline.html", "/maba-icon.png"];
 const PRIVATE_PREFIXES = ["/account", "/admin", "/release"];
 
@@ -97,6 +98,7 @@ async function staleWhileRevalidate(request, cacheName) {
     return cached;
   }
   const res = await network;
+  if (!res) throw new Error("offline, cache bhi nahi");
   return res;
 }
 
@@ -172,7 +174,7 @@ self.addEventListener("fetch", (event) => {
   if (pathname.startsWith("/api/")) {
     if (isCacheableApi(pathname)) {
       event.respondWith(
-        networkFirstWithTimeout(request, API_CACHE, API_TIMEOUT_MS).catch(
+        staleWhileRevalidate(request, API_CACHE).catch(
           () =>
             new Response(
               JSON.stringify({ apps: [], total: 0, offline: true }),

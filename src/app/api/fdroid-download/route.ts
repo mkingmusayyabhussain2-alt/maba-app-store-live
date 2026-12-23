@@ -1,9 +1,10 @@
 import { err, serverError } from "@/lib/http";
 import { getFdroidApps } from "@/lib/fdroid";
 import {
+  getAllCountryAllowLists,
   getBlockedPackages,
   getVisitorCountry,
-  isAllowedInCountry,
+  isAllowedByAllowLists,
   resolveFdroidPackageForApk,
 } from "@/lib/availability";
 
@@ -32,11 +33,18 @@ export async function GET(req: Request) {
     const { apps } = await getFdroidApps();
     const pkg = resolveFdroidPackageForApk(apk, apps);
     if (pkg) {
-      const blocked = await getBlockedPackages();
+      // Dono check aik saath + cached allow-lists (pehle har download par
+      // alag uncached Neon query chalti thi — download shuru hi dair se
+      // hota tha).
+      const country = getVisitorCountry(req);
+      const [blocked, allowLists] = await Promise.all([
+        getBlockedPackages(),
+        country ? getAllCountryAllowLists() : Promise.resolve(null),
+      ]);
       if (blocked.has(pkg)) {
         return err("Ye app band kar di gayi hai.", 403);
       }
-      if (!(await isAllowedInCountry(pkg, getVisitorCountry(req)))) {
+      if (allowLists && !isAllowedByAllowLists(allowLists, pkg, country)) {
         return err("Ye app aap ke mulk mein available nahi hai.", 403);
       }
     }
@@ -45,15 +53,26 @@ export async function GET(req: Request) {
     const owner = apps.find((a) => a.apk === apk);
     const primary = owner?.repo === "izzy" ? IZZY_REPO : FDROID_REPO;
     const secondary = primary === IZZY_REPO ? FDROID_REPO : IZZY_REPO;
+    // Range aage bhejo taake ruka hua download wahin se aage barhe
+    // (resume) aur % ring ko sahi total mile. cache:"no-store" zaroori
+    // hai — warna Next bari APK ko Data Cache mein daalne ki koshish
+    // kar sakta hai, jis se download slow/fail hota hai.
+    const range = req.headers.get("range");
+    const upstreamHeaders: Record<string, string> = {
+      "User-Agent": "MABA-App-Store/1.0",
+    };
+    if (range) upstreamHeaders["Range"] = range;
     let upstream = await fetch(`${primary}/${apk}`, {
-      headers: { "User-Agent": "MABA-App-Store/1.0" },
+      headers: upstreamHeaders,
+      cache: "no-store",
     });
     if (upstream.status === 404) {
       upstream = await fetch(`${secondary}/${apk}`, {
-        headers: { "User-Agent": "MABA-App-Store/1.0" },
+        headers: upstreamHeaders,
+        cache: "no-store",
       });
     }
-    if (!upstream.ok || !upstream.body) {
+    if ((!upstream.ok && upstream.status !== 206) || !upstream.body) {
       return err(
         "APK nahi mili.",
         upstream.status === 404 ? 404 : 502,
@@ -65,11 +84,33 @@ export async function GET(req: Request) {
       "application/vnd.android.package-archive",
     );
     headers.set("Content-Disposition", `attachment; filename="${apk}"`);
+    headers.set("Accept-Ranges", "bytes");
     const len = upstream.headers.get("content-length");
-    if (len) headers.set("Content-Length", len);
+    if (len) {
+      headers.set("Content-Length", len);
+    } else if (!range && owner?.size) {
+      // Upstream length na de to catalog wala size do — % ring ke liye
+      // total zaroori hai, warna ring andaze se ghoomti rehti hai.
+      headers.set("Content-Length", String(owner.size));
+    }
+    const contentRange = upstream.headers.get("content-range");
+    if (contentRange) headers.set("Content-Range", contentRange);
+    const etag = upstream.headers.get("etag");
+    if (etag) headers.set("ETag", etag);
+    const lastModified = upstream.headers.get("last-modified");
+    if (lastModified) headers.set("Last-Modified", lastModified);
+    // APK file naam version ke saath hota hai (badalta nahi) — browser +
+    // CDN 1 ghanta cache karen, dobara download foran ho. Range jawab
+    // (206) CDN cache nahi karta.
     headers.set("Cache-Control", "public, max-age=3600");
+    if (!range && upstream.status === 200) {
+      headers.set(
+        "Vercel-CDN-Cache-Control",
+        "public, s-maxage=3600, stale-while-revalidate=86400",
+      );
+    }
     // Body ko stream kar ke bhejo — poori file memory mein nahi aati.
-    return new Response(upstream.body, { status: 200, headers });
+    return new Response(upstream.body, { status: upstream.status, headers });
   } catch (e) {
     return serverError(e);
   }
