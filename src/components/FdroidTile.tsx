@@ -84,8 +84,8 @@ export default function FdroidTile({
           </span>
           <span
             aria-hidden
-            className="rang-install w-[5.5rem] shrink-0 rounded-full px-2 py-2 text-center text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
-            style={{ background: ROW_GRADIENTS[index % ROW_GRADIENTS.length] }}
+            className="rang-install w-[5.5rem] shrink-0 rounded-full px-2 py-2 text-center text-xs font-extrabold"
+            
           >
             {t("home.installShort")}
           </span>
@@ -115,8 +115,8 @@ export default function FdroidTile({
         </span>
         <span
           aria-hidden
-          className="rang-install mt-auto w-[5.5rem] rounded-full px-2 py-1.5 text-center text-[11px] font-extrabold text-white shadow-[0_8px_18px_rgba(124,58,237,.3)]"
-          style={{ background: ROW_GRADIENTS[index % ROW_GRADIENTS.length] }}
+          className="rang-install mt-auto w-full rounded-full px-2 py-1.5 text-center text-[11px] font-extrabold"
+          
         >
           {t("home.installShort")}
         </span>

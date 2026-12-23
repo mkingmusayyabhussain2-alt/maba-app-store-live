@@ -56,10 +56,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 className="block h-11 w-11 shrink-0 rounded-2xl object-cover shadow-[0_8px_20px_rgba(37,99,235,.35)]"
               />
               <span className="min-w-0 leading-none">
-                <span className="block truncate text-xl font-black tracking-tight text-slate-900">
+                <span className="block truncate text-xl font-black tracking-tight text-white">
                   MABA
                 </span>
-                <span className="mt-0.5 block text-[10px] font-extrabold tracking-[0.28em] text-blue-600">
+                <span className="mt-0.5 block text-[10px] font-extrabold tracking-[0.28em] text-green-400">
                   APP STORE
                 </span>
               </span>
@@ -70,18 +70,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link
                 href="/feedback"
                 aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-700 shadow-[0_8px_20px_rgba(124,58,237,.14)] ring-1 ring-violet-100"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-sky-400/10 text-sky-100 shadow-[0_0_16px_rgba(34,211,238,.35)] ring-1 ring-sky-300/40 backdrop-blur"
               >
                 <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                   <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                 </svg>
-                <span aria-hidden className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-pink-500 ring-2 ring-white" />
+                <span aria-hidden className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-green-400 ring-2 ring-sky-950" />
               </Link>
               <Link
                 href="/account"
                 aria-label="Account"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 text-white shadow-[0_8px_20px_rgba(192,38,211,.4)] ring-2 ring-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-400/10 text-sky-100 shadow-[0_0_16px_rgba(34,211,238,.35)] ring-1 ring-sky-300/40 backdrop-blur"
               >
                 <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="8" r="4" />

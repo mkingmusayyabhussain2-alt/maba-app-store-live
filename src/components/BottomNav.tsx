@@ -117,10 +117,10 @@ export function BottomNav() {
   };
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 md:hidden"
+      className="fixed inset-x-3 bottom-3 z-50 md:hidden"
       aria-label={t("nav.bottomAria")}
     >
-      <div className="grid grid-cols-5 border-t border-violet-100 bg-white/95 px-1 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_30px_rgba(124,58,237,.14)] backdrop-blur">
+      <div className="grid grid-cols-5 items-end rounded-[2rem] px-1 pb-2 pt-2">
         {BOTTOM_NAV.map((item) => {
           const active = isActive(item.href);
           return (
@@ -129,18 +129,27 @@ export function BottomNav() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className="flex min-w-0 flex-col items-center gap-0.5 text-[11px] font-bold"
-              style={{ color: active ? item.color : "#64748b" }}
+              style={{ color: active ? "#67e8f9" : "#bae6fd" }}
             >
-              <span
-                aria-hidden
-                className="flex h-9 w-14 items-center justify-center rounded-full transition"
-                style={{
-                  color: item.color,
-                  background: active ? item.bg : "transparent",
-                }}
-              >
-                <NavIcon name={item.icon} />
-              </span>
+              {item.icon === "upload" ? (
+                <span
+                  aria-hidden
+                  className="glass-release-fab -mt-7 flex h-14 w-14 items-center justify-center rounded-full text-2xl font-light"
+                >
+                  +
+                </span>
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex h-9 w-14 items-center justify-center rounded-full transition"
+                  style={{
+                    color: active ? "#67e8f9" : "#bae6fd",
+                    background: active ? "rgba(34,211,238,.18)" : "transparent",
+                  }}
+                >
+                  <NavIcon name={item.icon} />
+                </span>
+              )}
               {t(item.labelKey)}
             </Link>
           );
