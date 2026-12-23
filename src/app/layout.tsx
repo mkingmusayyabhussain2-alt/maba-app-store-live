@@ -53,7 +53,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <img
                 src="/maba-icon.png"
                 alt="MABA App Store"
-                className="block h-11 w-11 shrink-0 rounded-2xl object-cover shadow-[0_8px_20px_rgba(37,99,235,.35)]"
+                width={44}
+                height={44}
+                decoding="async"
+                className="block h-11 w-11 shrink-0 rounded-2xl object-cover shadow-[0_4px_12px_rgba(37,99,235,.3)]"
               />
               <span className="min-w-0 leading-none">
                 <span className="block truncate text-xl font-black tracking-tight text-white">
@@ -70,7 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link
                 href="/feedback"
                 aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-sky-400/10 text-sky-100 shadow-[0_0_16px_rgba(34,211,238,.35)] ring-1 ring-sky-300/40 backdrop-blur"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-sky-400/20 text-sky-100 shadow-[0_0_10px_rgba(34,211,238,.3)] ring-1 ring-sky-300/40"
               >
                 <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
@@ -81,7 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link
                 href="/account"
                 aria-label="Account"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-400/10 text-sky-100 shadow-[0_0_16px_rgba(34,211,238,.35)] ring-1 ring-sky-300/40 backdrop-blur"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-400/20 text-sky-100 shadow-[0_0_10px_rgba(34,211,238,.3)] ring-1 ring-sky-300/40"
               >
                 <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="8" r="4" />

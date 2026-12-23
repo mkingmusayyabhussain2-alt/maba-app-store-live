@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Link from "next/link";
 import { formatSize, initialsOf } from "@/components/types";
 import AppBadges from "@/components/AppBadges";
@@ -17,7 +18,7 @@ import { useLanguage } from "@/lib/i18n";
  * Rating stars nahi dikhate — catalog mein koi rating/review data
  * nahi hota, is liye fake number banana ghalat hoga.
  */
-export default function FdroidTile({
+function FdroidTile({
   app,
   index = 0,
   showHeart = true,
@@ -30,22 +31,20 @@ export default function FdroidTile({
 }) {
   const { t } = useLanguage();
   const category = app.categories?.[0] ?? app.summary;
-  const delay = { animationDelay: `${Math.min(index, 11) * 55}ms` };
-  const ROW_GRADIENTS = [
-    "linear-gradient(135deg,#f472b6,#db2777)",
-    "linear-gradient(135deg,#4ade80,#16a34a)",
-    "linear-gradient(135deg,#fb923c,#ea580c)",
-    "linear-gradient(135deg,#38bdf8,#2563eb)",
-    "linear-gradient(135deg,#a855f7,#7c3aed)",
-  ];
+  // Delay chhota rakha hai — lambi list mein der tak animation
+  // chalna low-end phone par jank karta tha.
+  const delay = { animationDelay: `${Math.min(index, 5) * 30}ms` };
 
-  const icon = (sizeClass: string, textClass: string) =>
+  const icon = (sizeClass: string, textClass: string, px: number) =>
     app.icon ? (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={app.icon}
         alt={t("tile.iconAlt", { name: app.name })}
         loading="lazy"
+        decoding="async"
+        width={px}
+        height={px}
         className={`${sizeClass} rounded-[1.15rem] object-cover shadow-md ring-1 ring-violet-100`}
       />
     ) : (
@@ -60,7 +59,7 @@ export default function FdroidTile({
   if (layout === "list") {
     return (
       <div
-        className="animate-fade-up relative flex h-[5.25rem] items-center gap-3 rounded-[1.4rem] bg-white px-3.5 shadow-[0_10px_24px_rgba(124,58,237,.08)] ring-1 ring-violet-50"
+        className="tile-cv-list animate-fade-up relative flex h-[5.25rem] items-center gap-3 rounded-[1.4rem] bg-white px-3.5 ring-1 ring-violet-50"
         style={delay}
       >
         <Link
@@ -68,7 +67,7 @@ export default function FdroidTile({
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <span className="flex shrink-0 items-center justify-center">
-            {icon("h-12 w-12", "text-lg")}
+            {icon("h-12 w-12", "text-lg", 48)}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold text-ink">
@@ -101,12 +100,12 @@ export default function FdroidTile({
   }
 
   return (
-    <div className="animate-fade-up relative h-full" style={delay}>
+    <div className="tile-cv-grid animate-fade-up relative h-full" style={delay}>
       <Link
         href={`/fdroid/${encodeURIComponent(app.package)}`}
-        className="flex h-full min-h-[11.5rem] flex-col items-center rounded-[1.6rem] bg-white px-2 pb-3 pt-4 text-center shadow-[0_10px_24px_rgba(124,58,237,.08)] ring-1 ring-violet-50"
+        className="flex h-full min-h-[11.5rem] flex-col items-center rounded-[1.6rem] bg-white px-2 pb-3 pt-4 text-center ring-1 ring-violet-50"
       >
-        {icon("h-[4.5rem] w-[4.5rem]", "text-2xl")}
+        {icon("h-[4.5rem] w-[4.5rem]", "text-2xl", 72)}
         <span className="mt-3 line-clamp-2 block h-9 w-full text-[13px] font-extrabold leading-tight text-ink">
           {app.name}
         </span>
@@ -127,3 +126,7 @@ export default function FdroidTile({
     </div>
   );
 }
+
+// memo: search type karne / state badalne par saari tiles dobara
+// render nahi hoti — sirf badli hui tile hoti hai (lag fix).
+export default memo(FdroidTile);

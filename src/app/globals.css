@@ -839,7 +839,9 @@ body {
     radial-gradient(520px 300px at 0% 22%, rgba(59,130,246,.22), transparent 62%),
     radial-gradient(640px 360px at 50% 108%, rgba(14,165,233,.20), transparent 65%),
     linear-gradient(180deg,#03102a 0%,#06204d 42%,#041a3d 72%,#020c22 100%) !important;
-  background-attachment: fixed !important;
+  /* background-attachment:fixed nahi — Tecno jaisay phone par har
+     scroll frame poora gradient dobara paint karta tha (lag). */
+  background-attachment: scroll !important;
   color:#f0f9ff !important;
 }
 header { background: transparent !important; }
@@ -860,23 +862,35 @@ main .text-violet-600, main .text-violet-700, main .text-fuchsia-700, main .text
 main .blur-3xl, main .blur-2xl { display:block !important; }
 
 /* Glass cards har jagah */
-.glass, .glass-strong {
-  background:linear-gradient(150deg,rgba(125,211,252,.16),rgba(30,64,175,.18) 55%,rgba(8,47,73,.35)) !important;
+/* Perf (2026-12-23 lag fix): backdrop-filter sirf floating bottom
+   nav + search bar par hai. Har card par blur(14-16px) low-end
+   phone ke GPU ko scroll par maar raha tha. Cards ka gradient
+   thora zyada opaque kar diya hai taake glass look waisa hi rahe. */
+.glass {
+  background:linear-gradient(150deg,rgba(56,130,200,.34),rgba(23,58,130,.42) 55%,rgba(8,42,84,.58)) !important;
   border:1px solid rgba(125,211,252,.35) !important;
-  box-shadow:0 18px 40px rgba(2,12,34,.55), inset 0 1px 0 rgba(255,255,255,.18) !important;
-  backdrop-filter:blur(16px) !important;
+  box-shadow:0 8px 20px rgba(2,12,34,.45), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  backdrop-filter:none !important;
+}
+.glass-strong {
+  /* Sirf dropdown (search suggestions) — aik hi element, halka blur ok */
+  background:linear-gradient(150deg,rgba(30,80,150,.82),rgba(8,42,84,.9)) !important;
+  border:1px solid rgba(125,211,252,.4) !important;
+  box-shadow:0 10px 24px rgba(2,12,34,.5), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  backdrop-filter:blur(10px) !important;
 }
 main .bg-white {
-  background:linear-gradient(150deg,rgba(125,211,252,.14),rgba(30,64,175,.16) 55%,rgba(8,47,73,.32)) !important;
+  /* Ye class darjanon app cards par hai — yahan blur bilkul nahi */
+  background:linear-gradient(150deg,rgba(56,130,200,.30),rgba(23,58,130,.38) 55%,rgba(8,42,84,.55)) !important;
   border:1px solid rgba(125,211,252,.28);
-  box-shadow:0 14px 34px rgba(2,12,34,.5), inset 0 1px 0 rgba(255,255,255,.14) !important;
-  backdrop-filter:blur(14px);
+  box-shadow:0 6px 16px rgba(2,12,34,.42), inset 0 1px 0 rgba(255,255,255,.13) !important;
+  backdrop-filter:none;
 }
 main .bg-violet-50, main .bg-slate-50, main .bg-slate-100 { background:rgba(125,211,252,.12) !important; }
 main .ring-violet-50, main .ring-violet-100, main .ring-line { --tw-ring-color:rgba(125,211,252,.30) !important; }
-.neo-icon { background:rgba(125,211,252,.14) !important; box-shadow:0 10px 24px rgba(2,12,34,.45) !important; }
+.neo-icon { background:rgba(125,211,252,.14) !important; box-shadow:0 4px 10px rgba(2,12,34,.4) !important; }
 .neo-chip { background:rgba(125,211,252,.12) !important; box-shadow:none !important; }
-.neo-inset { background:rgba(2,20,48,.45) !important; box-shadow:inset 0 2px 10px rgba(0,0,0,.45) !important; }
+.neo-inset { background:rgba(2,20,48,.45) !important; box-shadow:inset 0 1px 5px rgba(0,0,0,.4) !important; }
 
 /* Inputs — dark glass */
 .field {
@@ -893,13 +907,13 @@ input::placeholder { color:rgba(186,230,253,.5) !important; }
 .btn-install {
   background:linear-gradient(135deg,#67e8f9,#06b6d4) !important;
   color:#03263b !important;
-  box-shadow:0 0 18px rgba(34,211,238,.55), 0 10px 24px rgba(8,145,178,.4) !important;
+  box-shadow:0 0 10px rgba(34,211,238,.45), 0 4px 12px rgba(8,145,178,.35) !important;
 }
-.btn-install:hover { box-shadow:0 0 24px rgba(34,211,238,.75), 0 12px 28px rgba(8,145,178,.45) !important; }
+.btn-install:hover { box-shadow:0 0 14px rgba(34,211,238,.6), 0 6px 16px rgba(8,145,178,.4) !important; }
 .rang-install {
   background:linear-gradient(135deg,#67e8f9,#06b6d4) !important;
   color:#03263b !important;
-  box-shadow:0 0 14px rgba(34,211,238,.5) !important;
+  box-shadow:0 0 8px rgba(34,211,238,.4) !important;
 }
 
 /* Headings */
@@ -915,53 +929,54 @@ input::placeholder { color:rgba(186,230,253,.5) !important; }
     radial-gradient(280px 180px at 70% 90%, rgba(168,85,247,.35), transparent 62%),
     linear-gradient(140deg,rgba(14,116,233,.55),rgba(8,47,110,.65) 55%,rgba(4,26,61,.8)) !important;
   border:1px solid rgba(125,211,252,.45);
-  box-shadow:0 24px 52px rgba(2,12,34,.6), 0 0 34px rgba(34,211,238,.28), inset 0 1px 0 rgba(255,255,255,.22) !important;
-  backdrop-filter:blur(16px);
+  box-shadow:0 12px 28px rgba(2,12,34,.55), 0 0 18px rgba(34,211,238,.22), inset 0 1px 0 rgba(255,255,255,.2) !important;
+  backdrop-filter:none;
 }
 .glass-orb {
   background:
     radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(103,232,249,.55) 34%, rgba(59,130,246,.35) 58%, rgba(168,85,247,.30) 82%, transparent 100%);
-  box-shadow:0 0 44px rgba(34,211,238,.65), inset -14px -18px 34px rgba(30,64,175,.55), inset 10px 12px 24px rgba(255,255,255,.35);
+  box-shadow:0 0 24px rgba(34,211,238,.5), inset -10px -12px 24px rgba(30,64,175,.5), inset 6px 8px 16px rgba(255,255,255,.3);
   border:1px solid rgba(186,230,253,.5);
 }
 
 /* Category chips — Discover cyan selected */
 .glass-chip {
   border:1px solid rgba(125,211,252,.35);
-  background:rgba(30,64,175,.35);
+  background:rgba(16,52,110,.6);
   color:#e0f2fe;
-  backdrop-filter:blur(10px);
-  transition:all .18s ease;
+  backdrop-filter:none;
+  transition:background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
 .glass-chip[aria-pressed="true"] {
   background:linear-gradient(135deg,#67e8f9,#22d3ee);
   color:#03263b;
   border-color:rgba(103,232,249,.9);
-  box-shadow:0 0 18px rgba(34,211,238,.65);
+  box-shadow:0 0 10px rgba(34,211,238,.55);
 }
 
-/* Search bar glow */
+/* Search bar glow — aik hi element, halka blur rakha hai */
 .glass-search {
   background:linear-gradient(120deg,rgba(14,60,120,.55),rgba(8,47,73,.45)) !important;
   border:1px solid rgba(125,211,252,.45);
-  box-shadow:0 0 22px rgba(34,211,238,.30), inset 0 1px 0 rgba(255,255,255,.16) !important;
-  backdrop-filter:blur(14px);
+  box-shadow:0 0 12px rgba(34,211,238,.26), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  backdrop-filter:blur(8px);
 }
 
 /* Release bara glowing button */
 .glass-release {
   background:linear-gradient(120deg,rgba(6,182,212,.85),rgba(14,116,233,.75) 60%,rgba(34,211,238,.85)) !important;
   border:1px solid rgba(103,232,249,.8);
-  box-shadow:0 0 28px rgba(34,211,238,.6), 0 18px 38px rgba(2,12,34,.55), inset 0 1px 0 rgba(255,255,255,.4) !important;
-  backdrop-filter:blur(12px);
+  box-shadow:0 0 16px rgba(34,211,238,.5), 0 8px 20px rgba(2,12,34,.5), inset 0 1px 0 rgba(255,255,255,.35) !important;
+  backdrop-filter:none;
 }
 
 /* Floating glass bottom nav */
 nav.fixed > div {
   background:linear-gradient(150deg,rgba(30,80,150,.55),rgba(6,32,77,.72)) !important;
   border:1px solid rgba(125,211,252,.4) !important;
-  box-shadow:0 18px 44px rgba(2,12,34,.65), 0 0 26px rgba(34,211,238,.22), inset 0 1px 0 rgba(255,255,255,.18) !important;
-  backdrop-filter:blur(18px) !important;
+  box-shadow:0 10px 26px rgba(2,12,34,.6), 0 0 14px rgba(34,211,238,.2), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  /* Floating nav par blur design ki pehchan hai — radius kam kar diya */
+  backdrop-filter:blur(12px) !important;
 }
 nav.fixed a { color:#bae6fd !important; }
 nav.fixed a[aria-current="page"] { color:#67e8f9 !important; }
@@ -969,6 +984,27 @@ nav.fixed svg { color:inherit !important; }
 .glass-release-fab {
   background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.5),rgba(8,47,110,.85) 70%) !important;
   border:2px solid rgba(103,232,249,.9);
-  box-shadow:0 0 24px rgba(34,211,238,.8), inset 0 1px 0 rgba(255,255,255,.4) !important;
+  box-shadow:0 0 14px rgba(34,211,238,.65), inset 0 1px 0 rgba(255,255,255,.35) !important;
   color:#ffffff !important;
+}
+
+/* ---- Perf helpers (2026-12-23 lag fix) ---- */
+/* Neeche wale sections screen par aane tak render skip — lambi
+   homepage par scroll halka rehta hai. Size ka andaza diya hai
+   taake scrollbar jump na kare. */
+.perf-section { content-visibility:auto; contain-intrinsic-size:auto 300px; }
+.tile-cv-list { content-visibility:auto; contain-intrinsic-size:auto 5.25rem; }
+.tile-cv-grid { content-visibility:auto; contain-intrinsic-size:auto 11.5rem; }
+/* Bare decorative blur blobs ka radius kam (paint sasta) */
+main .blur-3xl { filter:blur(32px) !important; }
+main .blur-2xl { filter:blur(20px) !important; }
+/* Phone par entrance animation chhota — darjanon cards aik saath
+   animate honay se jank hota tha */
+@media (max-width:768px) {
+  .animate-fade-up { animation-duration:.25s; }
+  .animate-fade-in, .animate-pop-in { animation-duration:.2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up, .animate-fade-in, .animate-pop-in { animation:none !important; }
+  .glass-chip { transition:none !important; }
 }

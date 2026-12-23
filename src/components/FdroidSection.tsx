@@ -10,6 +10,7 @@ import WishlistButton, {
 } from "@/components/WishlistButton";
 import AppRequestForm from "@/components/AppRequestForm";
 import FeedbackForm from "@/components/FeedbackForm";
+import AdSlot from "@/components/AdSlot";
 import { useLanguage } from "@/lib/i18n";
 import {
   clearSearchHistory,
@@ -445,7 +446,9 @@ export default function FdroidSection() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
-  const [limit, setLimit] = useState(60);
+  // 36 se shuru — pehle 60 cards + curated rows mil kar 120+ cards
+  // aur icons render hotay thay, low-end phone par lag hota tha.
+  const [limit, setLimit] = useState(36);
   const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<SortKey>("");
@@ -585,9 +588,11 @@ export default function FdroidSection() {
         // Nayi Apps row na dikhe to koi harj nahi — main list phir bhi hai.
       }
     }
-    void loadNew();
+    // Below-fold row hai — pehle paint ke baad load karo.
+    const timer = setTimeout(() => void loadNew(), 600);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [t]);
 
@@ -608,17 +613,27 @@ export default function FdroidSection() {
         );
         return Array.isArray(data.apps) ? data.apps : [];
       };
-      const [editors, collections, popular] = await Promise.all([
-        fetchPackages(EDITORS_CHOICE_PACKAGES).catch(() => [] as FdroidApp[]),
-        fetchPackages(COLLECTIONS.flatMap((c) => c.packages)).catch(
-          () => [] as FdroidApp[],
-        ),
-        fetchPackages(POPULAR_PACKAGES).catch(() => [] as FdroidApp[]),
-      ]);
+      // Teen alag fetch ki jagah aik hi fetch — saaray curated
+      // packages aik dafa mangwa kar rows mein baant do (lag fix).
+      const allPackages = [
+        ...new Set([
+          ...EDITORS_CHOICE_PACKAGES,
+          ...COLLECTIONS.flatMap((c) => c.packages),
+          ...POPULAR_PACKAGES,
+        ]),
+      ];
+      const all = await fetchPackages(allPackages).catch(
+        () => [] as FdroidApp[],
+      );
       if (cancelled) return;
-      setEditorsApps(editors);
-      setCollectionApps(collections);
-      setPopularApps(popular);
+      const byPackage = new Map(all.map((a) => [a.package, a]));
+      const pick = (packages: string[]) =>
+        packages
+          .map((pkg) => byPackage.get(pkg))
+          .filter((a): a is FdroidApp => Boolean(a));
+      setEditorsApps(pick(EDITORS_CHOICE_PACKAGES));
+      setCollectionApps(pick(COLLECTIONS.flatMap((c) => c.packages)));
+      setPopularApps(pick(POPULAR_PACKAGES));
     }
     void loadCurated();
     return () => {
@@ -647,10 +662,13 @@ export default function FdroidSection() {
   }, [t]);
 
   useEffect(() => {
-    void loadRecent();
+    const timer = setTimeout(() => void loadRecent(), 900);
     const sync = () => void loadRecent();
     window.addEventListener("maba:recent-changed", sync);
-    return () => window.removeEventListener("maba:recent-changed", sync);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("maba:recent-changed", sync);
+    };
   }, [loadRecent]);
 
   const showSections =
@@ -709,6 +727,14 @@ export default function FdroidSection() {
         .filter((a): a is FdroidApp => Boolean(a)),
     })).filter((c) => c.apps.length >= 3);
   }, [collectionApps]);
+
+  const gamesApps = useMemo(
+    () =>
+      apps
+        .filter((a) => a.categories?.some((c) => /game/i.test(c)))
+        .slice(0, 12),
+    [apps],
+  );
 
   const pickCategory = (name: string) => {
     setWishlistMode(false);
@@ -799,7 +825,7 @@ export default function FdroidSection() {
               <Link
                 key={a.package}
                 href={`/fdroid/${encodeURIComponent(a.package)}`}
-                className="flex items-center gap-3 px-4 py-2.5 text-left transition hover:bg-lavender"
+                className="flex items-center gap-3 px-4 py-2.5 text-left transition hover:bg-sky-400/15"
               >
                 {a.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -807,6 +833,10 @@ export default function FdroidSection() {
                     src={a.icon}
                     alt=""
                     aria-hidden
+                    loading="lazy"
+                    decoding="async"
+                    width={32}
+                    height={32}
                     className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line"
                   />
                 ) : (
@@ -866,13 +896,24 @@ export default function FdroidSection() {
         role="group"
         aria-label={t("home.categories")}
       >
-        {pictureTiles.map((tile, i) => {
-          const active = !wishlistMode && !downloadsMode && category === tile.value;
+        {pictureTiles.map((tile) => {
+          // Bug fix: categories load honay se pehle baaki tiles ki
+          // value "" hoti thi, is liye saaray chips aik saath active
+          // (cyan) dikhtay thay. Sirf "Sab" hi "" par active ho.
+          const active =
+            !wishlistMode &&
+            !downloadsMode &&
+            (tile.icon === "Sab"
+              ? category === ""
+              : tile.value !== "" && category === tile.value);
           return (
             <button
               key={tile.label}
               type="button"
-              onClick={() => pickCategory(tile.value)}
+              onClick={() => {
+                if (tile.icon !== "Sab" && !tile.value) return;
+                pickCategory(tile.value);
+              }}
               aria-pressed={active}
               className={catBtnClass(active)}
             >
@@ -951,7 +992,6 @@ export default function FdroidSection() {
       {showSections && appOfTheDay ? (
         <div className="rang-aaj relative mt-3 overflow-hidden rounded-[1.8rem] p-5">
           <div aria-hidden className="glass-orb pointer-events-none absolute -right-6 top-6 h-44 w-44 rounded-full" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-cyan-400/25 blur-2xl" />
           <div className="relative max-w-[68%]">
             <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-cyan-300">
               Next Gen
@@ -970,7 +1010,7 @@ export default function FdroidSection() {
             <div className="mt-4 flex items-center gap-2">
               <Link
                 href={`/fdroid/${encodeURIComponent(appOfTheDay.package)}`}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-300 to-sky-500 px-6 py-2.5 text-sm font-extrabold text-sky-950 shadow-[0_0_20px_rgba(34,211,238,.65)]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-300 to-sky-500 px-6 py-2.5 text-sm font-extrabold text-sky-950 shadow-[0_0_12px_rgba(34,211,238,.5)]"
               >
                 Explore
                 <svg aria-hidden className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
@@ -984,7 +1024,10 @@ export default function FdroidSection() {
               <img
                 src={appOfTheDay.icon}
                 alt={t("home.appIconAlt", { name: appOfTheDay.name })}
-                className="block h-16 w-16 rounded-[1.2rem] bg-white/90 object-cover p-1 shadow-[0_14px_30px_rgba(0,0,0,.4)] ring-1 ring-sky-200/60"
+                decoding="async"
+                width={64}
+                height={64}
+                className="block h-16 w-16 rounded-[1.2rem] bg-white/90 object-cover p-1 shadow-[0_8px_18px_rgba(0,0,0,.35)] ring-1 ring-sky-200/60"
               />
             ) : (
               <span className="flex h-16 w-16 items-center justify-center rounded-[1.2rem] bg-sky-400/20 text-2xl font-black text-cyan-200 ring-1 ring-sky-200/50" aria-hidden>
@@ -1021,7 +1064,7 @@ export default function FdroidSection() {
               >
                 {app.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={app.icon} alt="" aria-hidden loading="lazy" className="h-12 w-12 shrink-0 rounded-[0.9rem] object-cover ring-1 ring-sky-200/40" />
+                  <img src={app.icon} alt="" aria-hidden loading="lazy" decoding="async" width={48} height={48} className="h-12 w-12 shrink-0 rounded-[0.9rem] object-cover ring-1 ring-sky-200/40" />
                 ) : (
                   <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-gradient-to-br from-cyan-400 to-blue-600 text-lg font-extrabold text-white">
                     {initialsOf(app.name)}
@@ -1044,16 +1087,16 @@ export default function FdroidSection() {
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={() => pickCategory(findCategory(/game/i))}
+              onClick={() => { const c = findCategory(/game/i); if (c) pickCategory(c); }}
               className="relative overflow-hidden rounded-[1.3rem] bg-white px-4 py-4 text-left"
             >
               <span aria-hidden className="glass-orb pointer-events-none absolute -right-5 -top-7 h-24 w-24 rounded-full opacity-70" />
               <span className="relative block text-[15px] font-extrabold text-white">{t("home.tileGames")}</span>
-              <span className="relative mt-0.5 block text-[11px] font-semibold text-sky-200/75">{t("home.freeLabel")} • {formatSize(trending[0]?.size ?? 0)}+</span>
+              <span className="relative mt-0.5 block text-[11px] font-semibold text-sky-200/75">{t("home.freeLabel")}</span>
             </button>
             <button
               type="button"
-              onClick={() => pickCategory(findCategory(/system|tool/i))}
+              onClick={() => { const c = findCategory(/system|tool/i); if (c) pickCategory(c); }}
               className="relative overflow-hidden rounded-[1.3rem] bg-white px-4 py-4 text-left"
             >
               <span aria-hidden className="glass-orb pointer-events-none absolute -right-5 -top-7 h-24 w-24 rounded-full opacity-70" />
@@ -1077,13 +1120,17 @@ export default function FdroidSection() {
         <span className="text-base font-extrabold leading-tight">{t("release.title")}</span>
       </Link>
 
-      {showSections && apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).length>0 ? (
-        <div id="games-section" className="mt-8 scroll-mt-4"><div className="flex items-end justify-between"><h2 className="text-lg font-extrabold tracking-tight text-slate-900">Games</h2></div>
-        <div className="no-scrollbar mt-3 flex items-stretch gap-3 overflow-x-auto pb-1">{apps.filter((a)=>a.categories?.some((c)=>/game/i.test(c))).slice(0,20).map((app,i)=>(<div key={app.package} className="w-[6.5rem] shrink-0 sm:w-28"><FdroidTile app={app} index={i} /></div>))}</div></div>
+      {/* Ads — sirf aik chhota banner, Popular Apps ke neeche.
+          Abhi band hai, kuch nazar nahi aata (AdSlot.tsx dekho). */}
+      {showSections ? <AdSlot /> : null}
+
+      {showSections && gamesApps.length > 0 ? (
+        <div id="games-section" className="perf-section mt-8 scroll-mt-4"><div className="flex items-end justify-between"><h2 className="text-lg font-extrabold tracking-tight text-slate-900">Games</h2></div>
+        <div className="no-scrollbar mt-3 flex items-stretch gap-3 overflow-x-auto pb-1">{gamesApps.map((app,i)=>(<div key={app.package} className="w-[6.5rem] shrink-0 sm:w-28"><FdroidTile app={app} index={i} /></div>))}</div></div>
       ) : null}
       {/* Nayi Apps */}
       {showSections && newApps.length > 0 ? (
-        <div className="mt-8">
+        <div className="perf-section mt-8">
           <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.newApps")}
           </h2>
@@ -1099,7 +1146,7 @@ export default function FdroidSection() {
 
       {/* MABA ki Pasand — Editor's Choice */}
       {showSections && editorsChoice.length > 0 ? (
-        <div className="mt-8 rounded-[2rem] bg-white px-4 py-5 shadow-[0_16px_36px_rgba(124,58,237,.12)] ring-1 ring-violet-100">
+        <div className="perf-section mt-8 rounded-[2rem] bg-white px-4 py-5 ring-1 ring-violet-100">
           <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.editorsChoice")}
           </h2>
@@ -1119,7 +1166,7 @@ export default function FdroidSection() {
       {/* Collections */}
       {showSections
         ? collections.map((c) => (
-            <div key={c.titleKey} className="mt-8">
+            <div key={c.titleKey} className="perf-section mt-8">
               <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
                 {t(c.titleKey)}
               </h2>
@@ -1136,7 +1183,7 @@ export default function FdroidSection() {
 
       {/* Haal hi mein dekhi */}
       {showSections && recentApps.length > 0 ? (
-        <div className="mt-8">
+        <div className="perf-section mt-8">
           <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {t("home.recentlyViewed")}
           </h2>
@@ -1168,7 +1215,11 @@ export default function FdroidSection() {
           className="neo-chip rounded-full px-4 py-2 text-sm font-bold text-ink/80 outline-none"
         >
           {SORT_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value} className="bg-white">
+            <option
+              key={o.value}
+              value={o.value}
+              style={{ backgroundColor: "#06204d", color: "#f0f9ff" }}
+            >
               {t(o.labelKey)}
             </option>
           ))}
@@ -1304,7 +1355,7 @@ export default function FdroidSection() {
             <div className="mt-3 text-center">
               <button
                 type="button"
-                onClick={() => setLimit(100)}
+                onClick={() => setLimit((v) => Math.min(v + 36, 100))}
                 className="btn-install rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white"
               >
                 {t("home.showMoreApps")}
@@ -1315,12 +1366,12 @@ export default function FdroidSection() {
       )}
 
       {/* App Request */}
-      <div className="mt-10">
+      <div className="perf-section mt-10">
         <AppRequestForm />
       </div>
 
       {/* Review / Masla Batao — seedha owner ke Admin panel mein */}
-      <div className="mt-4">
+      <div className="perf-section mt-4">
         <FeedbackForm />
       </div>
     </section>
