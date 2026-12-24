@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * AdSlot — MABA App Store ka sirf AIK chhota banner ad (320x50).
  *
@@ -7,38 +5,27 @@
  * mein sirf ye aik jagah hai (homepage, Popular Apps ke neeche).
  * Koi popup, koi interstitial, koi doosra banner nahi.
  *
- * Network: Adsterra publisher account "mabaappstore", website
- * maba-app-store-live.vercel.app (Approved), ad unit 320x50_1.
- * Code 2026-12-24 ko Adsterra dashboard se liya gaya.
+ * Network: Adsterra publisher "mabaappstore", website Approved,
+ * ad unit 320x50_1. Adsterra ka code document.write istemal karta
+ * hai, is liye wo aik chhote iframe ke andar chalaya jata hai —
+ * warna React page par banner khaali reh jata hai.
  */
-import { useEffect, useRef } from "react";
+const AD_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':'7dc93223457a3565ce0a79a12580e605','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync="false" src="https://bellnewyork.org/22/7dc93223457a3565ce0a79a12580e605"></script></body></html>`;
 
 export default function AdSlot() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || el.dataset.loaded) return;
-    el.dataset.loaded = "1";
-
-    const opts = document.createElement("script");
-    opts.text =
-      "atOptions = {'key':'7dc93223457a3565ce0a79a12580e605','format':'iframe','height':50,'width':320,'params':{}};";
-    el.appendChild(opts);
-
-    const invoke = document.createElement("script");
-    invoke.setAttribute("data-cfasync", "false");
-    invoke.src =
-      "https://bellnewyork.org/22/7dc93223457a3565ce0a79a12580e605";
-    el.appendChild(invoke);
-  }, []);
-
   return (
     <div
       aria-label="Advertisement"
       className="mt-5 flex min-h-[50px] items-center justify-center overflow-hidden"
     >
-      <div ref={ref} style={{ width: 320, height: 50 }} />
+      <iframe
+        title="Advertisement"
+        srcDoc={AD_HTML}
+        width={320}
+        height={50}
+        scrolling="no"
+        style={{ border: 0, overflow: "hidden" }}
+      />
     </div>
   );
 }
