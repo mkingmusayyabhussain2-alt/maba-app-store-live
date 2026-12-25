@@ -41,7 +41,7 @@ export async function GET(req: Request) {
     // hai — har value $1, $2… placeholder se parameterized hai, kabhi
     // string-concatenated SQL nahi.
     const params: unknown[] = ['approved'];
-    let text = 'SELECT * FROM apps WHERE status = $1';
+    let text = 'SELECT id, name, developer, version, category, description, icon_url, apk_url, apk_size, downloads, status, package_name, screenshots, created_at, submitter_email FROM apps WHERE status = $1';
     let idx = 2;
 
     if (category) {
@@ -75,14 +75,14 @@ export async function GET(req: Request) {
       );
     }
     const apps = allowed.map(toPublicApp);
-    // CDN cache sirf 60s: nayi approved app (release) jaldi nazar aaye,
+    // CDN cache 5 minute: nayi approved app (release) jaldi nazar aaye,
     // phir bhi har visitor par Neon query nahi chalti. force-dynamic
     // Cache-Control se s-maxage hata deta tha, is liye Vercel-CDN wala
     // header alag se hai (edge parh kar hata deta hai).
     return NextResponse.json({ apps }, { headers: {
-      'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
-      'Vercel-CDN-Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
-      'CDN-Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+      'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600',
+      'Vercel-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
+      'CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
     } });
   } catch (e) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {

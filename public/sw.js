@@ -19,7 +19,7 @@
  *    Account/admin/release pages bhi cache nahi hotin (private hain).
  */
 
-const VERSION = "v11";
+const VERSION = "v12";
 const STATIC_CACHE = "maba-static-" + VERSION;
 const PAGES_CACHE = "maba-pages-" + VERSION;
 const API_CACHE = "maba-api-" + VERSION;
@@ -83,9 +83,21 @@ function isCacheableApi(pathname) {
   return pathname === "/api/fdroid" || pathname === "/api/apps";
 }
 
+const API_FRESH_MS = 60 * 60 * 1000; // catalog cache 1 ghanta taaza
+
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
+  // Cache 1 ghante se purana na ho to network bilkul mat chhedo —
+  // pehle har homepage fetch cache honay par bhi server tak jati thi
+  // (Vercel CPU/invocations). Date header na mile to purana SWR rasta.
+  if (cached) {
+    const date = cached.headers.get("date");
+    const age = date ? Date.now() - Date.parse(date) : NaN;
+    if (Number.isFinite(age) && age >= 0 && age < API_FRESH_MS) {
+      return cached;
+    }
+  }
   const network = fetch(request)
     .then(async (res) => {
       if (res && res.ok) await cache.put(request, res.clone());

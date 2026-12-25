@@ -3,7 +3,6 @@ import {
   fdroidCategories,
   filterByCategory,
   getFdroidApps,
-  searchFdroidApps,
   sortFdroidApps,
   type FdroidSort,
 } from "@/lib/fdroid";
@@ -36,8 +35,14 @@ let listCache: {
   at: number;
   apps: FdroidApp[];
   categories: { name: string; count: number }[];
+  byPackage: Map<string, FdroidApp>;
+  haystacks: Map<string, string[]>;
+  sorted: Partial<Record<FdroidSort, FdroidApp[]>>;
 } | null = null;
-const LIST_CACHE_MS = 10 * 60 * 1000;
+// 60 minute: availability (blocked/country) cache pehle hi 1 ghante ka
+// hai, is liye ye us se zyada purana jawab nahi deta — lekin garam
+// instance par har request ka filter/categories/map dobara nahi banta.
+const LIST_CACHE_MS = 60 * 60 * 1000;
 
 /**
  * GET /api/fdroid?q=&limit=&package=&category=&sort=&small=&packages=
@@ -62,17 +67,37 @@ export async function GET(req: Request) {
     let apps: FdroidApp[];
     let categories: { name: string; count: number }[];
     if (
-      listCache &&
-      listCache.key === cacheKey &&
-      Date.now() - listCache.at < LIST_CACHE_MS
+      !listCache ||
+      listCache.key !== cacheKey ||
+      Date.now() - listCache.at >= LIST_CACHE_MS
     ) {
-      apps = listCache.apps;
-      categories = listCache.categories;
-    } else {
       apps = await filterFdroidApps(allApps, country);
       categories = fdroidCategories(apps);
-      listCache = { key: cacheKey, at: Date.now(), apps, categories };
+      listCache = {
+        key: cacheKey,
+        at: Date.now(),
+        apps,
+        categories,
+        byPackage: new Map(apps.map((a) => [a.package, a])),
+        // Search ke liye lowercase text aik dafa banao — har request par
+        // 5,653 apps ke name/package/summary dobara lowercase na hon.
+        haystacks: new Map(
+          apps.map((a) => [
+            a.package,
+            [
+              a.name.toLowerCase(),
+              a.package.toLowerCase(),
+              a.summary.toLowerCase(),
+            ],
+          ]),
+        ),
+        sorted: {},
+      };
+    } else {
+      apps = listCache.apps;
+      categories = listCache.categories;
     }
+    const cacheEntry = listCache;
     // Catalog snapshot dinon tak nahi badalta — CDN 1 ghanta cache kare,
     // phir stale jawab dete hue background mein taaza le aaye.
     // NOTE: force-dynamic ke saath Next Cache-Control se s-maxage hata
@@ -80,11 +105,11 @@ export async function GET(req: Request) {
     // is liye Vercel-CDN-Cache-Control alag se diya hai, jo edge parh
     // kar client jawab se hata deta hai.
     const cacheHeaders = {
-      "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=21600, stale-while-revalidate=86400",
       "Vercel-CDN-Cache-Control":
-        "public, s-maxage=3600, stale-while-revalidate=86400",
+        "public, s-maxage=21600, stale-while-revalidate=86400",
       "CDN-Cache-Control":
-        "public, s-maxage=3600, stale-while-revalidate=86400",
+        "public, s-maxage=21600, stale-while-revalidate=86400",
     };
     if (pkg) {
       const app = apps.find((a) => a.package === pkg);
@@ -99,9 +124,8 @@ export async function GET(req: Request) {
         .map((p) => p.trim())
         .filter(Boolean)
         .slice(0, 50);
-      const byPackage = new Map(apps.map((a) => [a.package, a]));
       const picked = wanted
-        .map((p) => byPackage.get(p))
+        .map((p) => cacheEntry.byPackage.get(p))
         .filter((a): a is NonNullable<typeof a> => Boolean(a));
       return NextResponse.json(
         { apps: picked.map(slimApp), total: picked.length, source },
@@ -123,10 +147,24 @@ export async function GET(req: Request) {
     const limit = Number.isFinite(limitRaw)
       ? Math.min(Math.max(Math.floor(limitRaw), 1), 100)
       : 60;
-    let filtered = searchFdroidApps(apps, q);
+    // Sort ki hui poori list garam instance par cache rakho, phir
+    // filter usi tartib mein karo (filter tartib nahi badalta) — har
+    // request par 5,653 apps ki copy + sort nahi hoti.
+    let base = cacheEntry.sorted[sort];
+    if (!base) {
+      base = sortFdroidApps(apps, sort);
+      cacheEntry.sorted[sort] = base;
+    }
+    const needle = q.trim().toLowerCase();
+    let filtered = needle
+      ? base.filter((a) =>
+          (cacheEntry.haystacks.get(a.package) ?? []).some((h) =>
+            h.includes(needle),
+          ),
+        )
+      : base;
     filtered = filterByCategory(filtered, category);
     if (smallOnly) filtered = filtered.filter((a) => a.size < 10 * 1024 * 1024);
-    filtered = sortFdroidApps(filtered, sort);
     return NextResponse.json(
       {
         apps: filtered.slice(0, limit).map(slimApp),
