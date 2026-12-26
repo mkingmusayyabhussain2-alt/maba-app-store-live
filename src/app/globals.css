@@ -1133,3 +1133,12 @@ nav.fixed > div { background:#141414 !important; backdrop-filter:none !important
 nav.fixed a { color:#f3c9d8 !important; }
 nav.fixed a[aria-current="page"] { color:#f191b6 !important; }
 .glass-release-fab { background:#f191b6 !important; color:#141414 !important; }
+
+/* Fold hero fixes: heading rang, language pill sidebar mein, band fit */
+.fold-installed h2 { color:#141414 !important; }
+.fold-installed { top:35.2%; }
+.fold-installed p { font-size:3cqw; line-height:1.2; }
+.fold-apk-btn { padding:3px 11px; margin-top:4px; }
+.fold-lang { right:auto; left:3%; top:1.4%; }
+.fold-lang button span { display:none; }
+.fold-lang button { border-radius:999px !important; padding:.45rem !important; }
