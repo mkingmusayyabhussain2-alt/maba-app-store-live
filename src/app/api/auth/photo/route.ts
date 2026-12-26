@@ -29,8 +29,20 @@ export async function POST(req: Request) {
     if (!photo || !(photo instanceof File) || photo.size === 0) {
       return err('Photo select karen.', 400);
     }
-    if (!ALLOWED_IMAGE_TYPES.includes(photo.type)) {
+    // Android picker kabhi type khaali deta hai — extension se pehchano.
+    const extType: Record<string, string> = {
+      png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+      webp: 'image/webp', gif: 'image/gif',
+    };
+    const nameExt = sanitizeFileName(photo.name).split('.').pop()?.toLowerCase() || '';
+    const photoType = ALLOWED_IMAGE_TYPES.includes(photo.type)
+      ? photo.type
+      : extType[nameExt];
+    if (!photoType) {
       return err('Sirf PNG, JPG, WEBP ya GIF photo allowed hai.', 400);
+    }
+    if (photo.size > 4 * 1024 * 1024) {
+      return err('Photo bohat bari hai — chhoti photo select karo.', 400);
     }
 
     const sql = getSql();
@@ -40,14 +52,14 @@ export async function POST(req: Request) {
     const oldUrl =
       (firstRow(profileRows) as { avatar_url: string | null } | null)?.avatar_url ?? null;
 
-    const ext = sanitizeFileName(photo.name).split('.').pop() || 'png';
+    const ext = extType[nameExt] ? nameExt : 'jpg';
     const path = `avatars/${email}/${Date.now()}.${ext}`;
     let avatarUrl: string;
     try {
       ({ url: avatarUrl } = await uploadBlobFile(
         path,
         Buffer.from(await photo.arrayBuffer()),
-        photo.type,
+        photoType,
       ));
     } catch (e) {
       console.error('[photo] avatar upload failed:', e);

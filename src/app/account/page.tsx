@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link";
 import { ErrorBox, Spinner } from "@/components/ui";
 import { useLanguage } from "@/lib/i18n";
+import { prepareImage } from "@/lib/image-prep";
 import { LanguageList } from "@/components/LanguagePicker";
 import MyAppsSection from "@/components/MyApps";
 import FeedbackForm from "@/components/FeedbackForm";
@@ -675,8 +676,11 @@ export default function AccountPage() {
     setPhotoBusy(true);
     setError(null);
     try {
+      // Phone ki bari photo (4-8 MB) server ki ~4.5 MB had se takra
+      // kar ruk jati thi — pehle 512px JPEG bana kar bhejo.
+      const ready = await prepareImage(file, 512);
       const fd = new FormData();
-      fd.append("photo", file);
+      fd.append("photo", ready);
       const res = await fetch("/api/auth/photo", {
         method: "POST",
         credentials: "same-origin",

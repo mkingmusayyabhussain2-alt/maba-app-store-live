@@ -1145,3 +1145,112 @@ nav.fixed a[aria-current="page"] { color:#f191b6 !important; }
 .fold-lang { right:auto; left:3%; top:1.4%; }
 .fold-lang button span { display:none; }
 .fold-lang button { border-radius:999px !important; padding:.45rem !important; }
+
+/* ============================================================
+   Contrast fix (2026-12-26) — fold design ke halke background
+   par Glassmorphism ka safed/halka text reh gaya tha (safed par
+   safed, alfaz nazar nahi aa rahe thay). Yahan saare purane
+   dark-theme rang halki fold palette par map kar diye hain:
+   halke background par gehra text, gehre element par safed.
+   Fold hero (.fold-*) ko bilkul nahi chheda.
+   ============================================================ */
+:root {
+  --color-ink: #1a2110;
+  --foreground: #1a2110;
+  --background: #f6f6f3;
+  --color-primary: #55661f;
+  --color-navy: #66752e;
+  --color-navy-deep: #42501a;
+  --color-violet: #c93a6e;
+  --color-violet-soft: #8a2a4e;
+  --color-lavender: #eef2df;
+  --color-line: #d8ddc8;
+}
+body { color: #1a2110 !important; }
+
+/* Header — olive band, safed text (pehle transparent tha, text ghayab) */
+header { background: linear-gradient(180deg,#7c8a3e,#66752e) !important; }
+header .text-white, header .text-slate-900 { color: #ffffff !important; }
+header .text-white\/60 { color: rgba(255,255,255,.82) !important; }
+header .text-green-400 { color: #e6f0c8 !important; }
+header nav a { color: #f2f6e2 !important; }
+header nav a[aria-current="page"] { color: #1a2110 !important; background: #f191b6 !important; box-shadow: none !important; }
+header button { color: #ffffff !important; }
+header .bg-sky-400\/20 { background: rgba(20,20,20,.22) !important; }
+header .text-sky-100 { color: #ffffff !important; }
+header .ring-sky-300\/40 { --tw-ring-color: rgba(255,255,255,.45) !important; }
+
+/* Main text — gehra, parha jane wala */
+main h1, main h2, main h3, main h4 { color: #1a2110 !important; }
+main .text-slate-900, main .text-slate-800, main .text-slate-700 { color: #1a2110 !important; }
+main .text-slate-600, main .text-slate-500, main .text-slate-400 { color: #525c3d !important; }
+main .text-white { color: #1a2110 !important; }
+main .text-white\/60, main .text-white\/65, main .text-white\/70, main .text-white\/85 { color: #525c3d !important; }
+main .text-cyan-300, main .text-cyan-200, main .text-sky-100, main .text-sky-200,
+main .text-violet-600, main .text-violet-700, main .text-fuchsia-500, main .text-fuchsia-700,
+main .text-blue-600 { color: #55661f !important; }
+.text-ink { color: #1a2110 !important; }
+.text-primary { color: #55661f !important; }
+footer { color: #525c3d !important; }
+footer a { color: #55661f !important; }
+
+/* Gehre elements par safed text wapas */
+main .btn-install, main .rang-install, main .glass-release,
+main button.bg-primary, main a.bg-primary,
+main .rang-aaj .text-white, main .rang-aaj h1, main .rang-aaj h2, main .rang-aaj h3,
+main [class*="bg-gradient-to"] .text-white,
+main .bg-primary .text-white, main .bg-black .text-white { color: #ffffff !important; }
+main .rang-aaj .text-white\/60, main .rang-aaj .text-white\/85 { color: rgba(255,255,255,.88) !important; }
+main .rang-aaj .text-slate-500, main .rang-aaj .text-slate-400 { color: rgba(255,255,255,.88) !important; }
+
+/* Cards — safed, halka kinara (dark glass gradient hata diya) */
+.glass, .glass-strong, main .bg-white {
+  background: #ffffff !important;
+  border: 1px solid #e2e6d2 !important;
+  box-shadow: 0 8px 22px rgba(90,110,50,.10) !important;
+  backdrop-filter: none !important;
+}
+main .bg-white\/70, main .bg-white\/90 { background: #ffffff !important; }
+main .bg-white\/40, main .bg-white\/20, main .bg-white\/10 { background: #eef2df !important; }
+main .bg-violet-50, main .bg-slate-50, main .bg-slate-100 { background: #eef2df !important; }
+main .bg-sky-400\/20, main .bg-sky-400\/15 { background: #e3ead0 !important; }
+main .ring-violet-50, main .ring-violet-100, main .ring-line, main .ring-sky-200 {
+  --tw-ring-color: #d8ddc8 !important;
+}
+main .divide-sky-200 > :not([hidden]) ~ :not([hidden]) { border-color: #d8ddc8 !important; }
+main .border-line { border-color: #d8ddc8 !important; }
+.neo-icon { background: #ffffff !important; box-shadow: 0 4px 12px rgba(90,110,50,.14) !important; }
+.neo-chip { background: #eef2df !important; color: #2c3814 !important; box-shadow: none !important; }
+.neo-inset { background: #eef2df !important; box-shadow: inset 0 2px 8px rgba(90,110,50,.14) !important; }
+
+/* Headings gradient — gehra olive se gulabi, halke par parha jaye */
+.snow-heading {
+  background: linear-gradient(90deg,#42501a,#55661f 55%,#c93a6e);
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+}
+
+/* Inputs — safed field, gehra text */
+.field {
+  background: #ffffff !important; color: #1a2110 !important;
+  border: 1px solid #d8ddc8 !important;
+  box-shadow: inset 0 2px 6px rgba(90,110,50,.08) !important;
+}
+.field::placeholder, input::placeholder, textarea::placeholder { color: #7a8266 !important; }
+.field:focus { border-color: #98a86a !important; box-shadow: 0 0 0 3px rgba(120,140,70,.28) !important; }
+select.field option { background: #ffffff; color: #1a2110; }
+main input, main textarea, main select { color: #1a2110; }
+
+/* Install / primary button — kala, safed text (fold palette) */
+.btn-install, .rang-install {
+  background: #141414 !important; color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(20,20,20,.25) !important;
+}
+.btn-install:hover { box-shadow: 0 8px 20px rgba(20,20,20,.32) !important; }
+
+/* Error / info boxes — wazeh parhe jayen */
+main .bg-red-50 { background: #fdf0f0 !important; }
+main .text-red-700 { color: #b91c1c !important; }
+main .border-red-200 { border-color: #f3c2c2 !important; }
+
+/* Decorative blur blobs halke background par ajeeb lagte thay */
+main .blur-3xl, main .blur-2xl { display: none !important; }

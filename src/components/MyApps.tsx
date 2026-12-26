@@ -17,7 +17,6 @@ import {
 } from "@/components/types";
 
 const inputCls = "field";
-const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 function statusBadge(status: string): string {
   if (status === "approved") return "bg-primary/15 text-primary";
@@ -87,11 +86,11 @@ function ShotPicker({
             <input
               id={`myapp-shot-${i + 1}`}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              accept="image/*"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0] ?? null;
-                if (f && !IMAGE_TYPES.includes(f.type)) {
+                if (f && f.type && !f.type.startsWith("image/")) {
                   setErr(t("myapps.screenshotTypeError"));
                   e.target.value = "";
                   return;

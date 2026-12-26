@@ -12,6 +12,7 @@
  * import na karo.
  */
 import { upload } from '@vercel/blob/client';
+import { prepareImage } from './image-prep';
 
 export type BlobKind = 'apks' | 'icons' | 'screenshots';
 
@@ -34,9 +35,23 @@ export async function uploadToBlob(
   file: File,
   onProgress?: (percentage: number) => void,
 ): Promise<UploadedBlob> {
+  // Icon/screenshot pehle chhoti + sahi type/extension wali banao —
+  // phone ki bari tasveer 5 MB had se takrati thi aur Android picker
+  // kabhi type khaali / naam baghair extension ke deta tha, jis se
+  // upload reject ho jata tha ("APK release nahi ho rahi").
+  const ready =
+    kind === 'apks'
+      ? file
+      : await prepareImage(file, kind === 'icons' ? 512 : 1280);
   const stamp = Date.now();
-  const pathname = `${kind}/${email}/${stamp}-${sanitizeFileName(file.name)}`;
-  const blob = await upload(pathname, file, {
+  let safeName = sanitizeFileName(ready.name);
+  if (kind === 'apks' && !safeName.toLowerCase().endsWith('.apk')) {
+    safeName += '.apk';
+  }
+  const pathname = `${kind}/${email}/${stamp}-${safeName}`;
+  let blob;
+  try {
+    blob = await upload(pathname, ready, {
     access: 'public',
     handleUploadUrl: '/api/blob-upload',
     // Android par .apk ka file.type aksar khaali ya
@@ -46,13 +61,20 @@ export async function uploadToBlob(
     contentType:
       kind === 'apks'
         ? 'application/vnd.android.package-archive'
-        : file.type || undefined,
+        : ready.type || undefined,
     // Bari APK tukron mein parallel upload ho, fail hissa dobara try ho —
     // slow mobile net par poori upload dobara shuru nahi hoti.
-    multipart: kind === 'apks' && file.size > 10 * 1024 * 1024,
-    onUploadProgress: ({ percentage }) => {
-      if (onProgress) onProgress(Math.round(percentage));
-    },
-  });
+    multipart: kind === 'apks' && ready.size > 10 * 1024 * 1024,
+      onUploadProgress: ({ percentage }) => {
+        if (onProgress) onProgress(Math.round(percentage));
+      },
+    });
+  } catch (e) {
+    // Khamoshi se fail nahi — wajah saaf dikhao taake masla samajh aye.
+    const wajah = e instanceof Error ? e.message : String(e);
+    throw new Error(
+      `${kind === 'apks' ? 'APK' : 'Tasveer'} upload nahi ho saki: ${wajah}. Internet check karke dobara try karo.`,
+    );
+  }
   return { url: blob.url, pathname: blob.pathname };
 }

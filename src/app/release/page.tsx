@@ -8,7 +8,6 @@ import { apiErrorMessage, apiJson, CATEGORIES, type MeResponse } from "@/compone
 import { useLanguage } from "@/lib/i18n";
 
 const inputCls = "field";
-const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 /** Screenshot ki preview — object URL aik dafa banti hai, unmount par revoke. */
 function ShotPreview({ file, index }: { file: File; index: number }) {
@@ -448,12 +447,12 @@ export default function ReleasePage() {
                 <input
                   id={`rel-shot-${i + 1}`}
                   type="file"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  accept="image/*"
                   required
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0] ?? null;
-                    if (f && !IMAGE_TYPES.includes(f.type)) {
+                    if (f && f.type && !f.type.startsWith("image/")) {
                       setError(t("release.screenshotTypeError"));
                       e.target.value = "";
                       return;
