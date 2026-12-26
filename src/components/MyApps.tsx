@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ErrorBox, Spinner } from "@/components/ui";
 import { AppIcon } from "@/components/AppTile";
@@ -131,6 +131,15 @@ export default function MyAppsSection({ email }: { email: string }) {
   const [apps, setApps] = useState<MyAppItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement | null>(null);
+
+  // Error aye to nazar ke samne lao — warna phone par lagta hai
+  // "submit nahi ho rahi" aur wajah upar chhupi rehti hai.
+  useEffect(() => {
+    if (error) {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [error]);
   const [info, setInfo] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -340,7 +349,7 @@ export default function MyAppsSection({ email }: { email: string }) {
         </p>
       ) : null}
       {error ? (
-        <div className="mt-4">
+        <div className="mt-4" ref={errorRef}>
           <ErrorBox message={error} />
         </div>
       ) : null}

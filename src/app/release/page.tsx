@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ErrorBox, Spinner } from "@/components/ui";
 import { uploadToBlob } from "@/lib/blob-upload";
@@ -54,6 +54,16 @@ export default function ReleasePage() {
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const errorRef = useRef<HTMLDivElement | null>(null);
+
+  // Error form ke upar tha aur submit button neeche — phone par error
+  // nazar hi nahi ata tha, lagta tha "submit nahi ho rahi". Error aye
+  // to use nazar ke samne lao (button ke paas bhi dikhta hai).
+  useEffect(() => {
+    if (error) {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [error]);
 
   useEffect(() => {
     let cancelled = false;
@@ -343,7 +353,7 @@ export default function ReleasePage() {
       </p>
 
       {error ? (
-        <div className="mt-4">
+        <div className="mt-4" ref={errorRef}>
           <ErrorBox message={error} />
         </div>
       ) : null}
@@ -484,6 +494,7 @@ export default function ReleasePage() {
           </div>
         </div>
 
+        {error ? <ErrorBox message={error} /> : null}
         <button
           type="submit"
           disabled={busy}

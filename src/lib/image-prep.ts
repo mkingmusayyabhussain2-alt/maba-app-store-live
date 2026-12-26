@@ -27,6 +27,20 @@ const SAFE_BYTES = 3.5 * 1024 * 1024;
 // (150 KB se kam, sahi type ke saath) waisi hi jati hai.
 const TINY_BYTES = 150 * 1024;
 const JPEG_QUALITY = 0.78;
+// Kuch phone/WebView par createImageBitmap ya canvas.toBlob kabhi jawab
+// hi nahi deta — submit wahan hamesha ke liye atak jata tha ("APK submit
+// nahi ho rahi", koi error bhi nahi). Had laga do: waqt par jawab na aye
+// to asal file wapas, upload aage barhe ga aur zaroorat par saaf error aye ga.
+const PREP_TIMEOUT_MS = 10_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error("tasveer tayyar karne mein der lagi")), ms),
+    ),
+  ]);
+}
 
 function extOf(name: string): string {
   return name.split(".").pop()?.toLowerCase() || "";
@@ -43,7 +57,7 @@ export async function prepareImage(
   if (file.type === "image/gif" && file.size <= SAFE_BYTES) return file;
 
   try {
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await withTimeout(createImageBitmap(file), PREP_TIMEOUT_MS);
     const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
     const w = Math.max(1, Math.round(bitmap.width * scale));
     const h = Math.max(1, Math.round(bitmap.height * scale));
@@ -57,8 +71,11 @@ export async function prepareImage(
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(bitmap, 0, 0, w, h);
     bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
+    const blob = await withTimeout(
+      new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
+      ),
+      PREP_TIMEOUT_MS,
     );
     if (!blob) return file;
     const base =

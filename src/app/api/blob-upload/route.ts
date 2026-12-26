@@ -72,6 +72,16 @@ export async function POST(req: Request) {
     if (e instanceof Error && e.message.startsWith('Missing environment variable')) {
       return err('Server ki setting mukammal nahi. Owner se rabta karen.', 500);
     }
+    // onBeforeGenerateToken ki validation wajah user ko waisi hi dikhao —
+    // pehle ye generic 500 ban jati thi aur asal wajah chhup jati thi
+    // ("APK submit nahi ho rahi", pata nahi kyun).
+    if (
+      e instanceof Error &&
+      (e.message === 'Upload path theek nahi hai.' ||
+        e.message === 'Sirf .apk file upload karen.')
+    ) {
+      return err(e.message, 400);
+    }
     return serverError(e);
   }
 }

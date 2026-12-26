@@ -49,9 +49,17 @@ export async function validateApkPathname(
   if (typeof pathname !== 'string') return null;
   const file = ownBlobPath(pathname, email, 'apks');
   if (!file || !file.toLowerCase().endsWith('.apk')) return null;
-  const url = await getBlobUrlByPathname(pathname);
-  if (!url) return null;
-  return pathname;
+  // Upload ke foran baad Blob list mein file kabhi kabhi der se nazar
+  // ati hai — aik dafa na mile to submit reject karne ki jagah thodi
+  // der ruk kar dobara dekho.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const url = await getBlobUrlByPathname(pathname);
+    if (url) return pathname;
+    if (attempt < 2) {
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  return null;
 }
 
 /**
