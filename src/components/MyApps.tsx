@@ -419,7 +419,7 @@ export default function MyAppsSection({ email }: { email: string }) {
                             src={src}
                             alt={t("myapps.screenshotAlt", { name: app.name, n: i + 1 })}
                             loading="lazy"
-                            className="h-16 w-auto object-cover"
+                            className="h-20 w-auto max-w-[40vw] object-cover"
                           />
                         </a>
                       ))}

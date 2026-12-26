@@ -19,7 +19,7 @@
  *    Account/admin/release pages bhi cache nahi hotin (private hain).
  */
 
-const VERSION = "v17";
+const VERSION = "v18";
 const STATIC_CACHE = "maba-static-" + VERSION;
 const PAGES_CACHE = "maba-pages-" + VERSION;
 const API_CACHE = "maba-api-" + VERSION;

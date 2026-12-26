@@ -46,15 +46,20 @@ html {
   text-size-adjust: 100%;
 }
 
-img,
-video,
-svg {
-  max-width: 100%;
-}
+/* @layer base mein hai taake Tailwind ki h-* classes (icon/screenshot
+   size) is par jeet sakein — unlayered hota to height:auto har h-*
+   class ko override karke icon oval aur screenshots bohat bare kar deta. */
+@layer base {
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
 
-img,
-video {
-  height: auto;
+  img,
+  video {
+    height: auto;
+  }
 }
 
 /* Text size setting — root font-size badalne se rem-based text scale hota hai */
@@ -540,7 +545,7 @@ header .text-white\/60 { color:rgba(58,42,36,.6) !important; }
 
 /* Screenshot gallery overflow fix */
 html, body { overflow-x: hidden; max-width: 100vw; }
-img { max-width: 100%; }
+@layer base { img { max-width: 100%; } }
 
 
 /* Neela glass design */
