@@ -11,6 +11,7 @@ import WishlistButton, {
 import AppRequestForm from "@/components/AppRequestForm";
 import FeedbackForm from "@/components/FeedbackForm";
 import AdSlot from "@/components/AdSlot";
+import FoldHero from "@/components/FoldHero";
 import { useLanguage } from "@/lib/i18n";
 import {
   clearSearchHistory,
@@ -764,8 +765,25 @@ export default function FdroidSection() {
 
   return (
     <section>
+      {/* Approved fold design hero (2026-12-26) */}
+      <FoldHero
+        total={total}
+        popular={trending.slice(0, 4).map((a) => ({ name: a.name, package: a.package }))}
+        onSearch={() => {
+          const el = document.getElementById("fdroid-search");
+          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => el?.focus(), 350);
+        }}
+        onGames={() => {
+          const c = findCategory(/game/i);
+          if (c) pickCategory(c);
+          document
+            .getElementById("sab-apps")
+            ?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
       {/* App search */}
-      <div className="relative z-30">
+      <div className="relative z-30 mt-5">
         <div className="glass-search flex items-center gap-2 rounded-full px-4 py-1.5">
           <svg
             aria-hidden
@@ -1048,10 +1066,10 @@ export default function FdroidSection() {
       {showSections && trending.length > 0 ? (
         <div className="mt-7">
           <div className="flex items-end justify-between">
-            <h2 className="text-lg font-extrabold tracking-tight text-white">
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
               {t("home.popularApps")}
             </h2>
-            <a href="#sab-apps" className="text-sm font-bold text-cyan-300">
+            <a href="#sab-apps" className="text-sm font-bold text-[#66752e]">
               {t("common.seeAll")}
             </a>
           </div>
@@ -1070,8 +1088,8 @@ export default function FdroidSection() {
                     {initialsOf(app.name)}
                   </span>
                 )}
-                <span className="mt-2 line-clamp-1 block w-full truncate text-[12px] font-bold text-white">{app.name}</span>
-                <span className="mt-0.5 block text-[10px] font-semibold text-sky-200/70">
+                <span className="mt-2 line-clamp-1 block w-full truncate text-[12px] font-bold text-slate-900">{app.name}</span>
+                <span className="mt-0.5 block text-[10px] font-semibold text-slate-500">
                   {t("home.freeLabel")} • {formatSize(app.size)}
                 </span>
                 <span
@@ -1091,8 +1109,8 @@ export default function FdroidSection() {
               className="relative overflow-hidden rounded-[1.3rem] bg-white px-4 py-4 text-left"
             >
               <span aria-hidden className="glass-orb pointer-events-none absolute -right-5 -top-7 h-24 w-24 rounded-full opacity-70" />
-              <span className="relative block text-[15px] font-extrabold text-white">{t("home.tileGames")}</span>
-              <span className="relative mt-0.5 block text-[11px] font-semibold text-sky-200/75">{t("home.freeLabel")}</span>
+              <span className="relative block text-[15px] font-extrabold text-slate-900">{t("home.tileGames")}</span>
+              <span className="relative mt-0.5 block text-[11px] font-semibold text-slate-500">{t("home.freeLabel")}</span>
             </button>
             <button
               type="button"
@@ -1100,8 +1118,8 @@ export default function FdroidSection() {
               className="relative overflow-hidden rounded-[1.3rem] bg-white px-4 py-4 text-left"
             >
               <span aria-hidden className="glass-orb pointer-events-none absolute -right-5 -top-7 h-24 w-24 rounded-full opacity-70" />
-              <span className="relative block text-[15px] font-extrabold text-white">AI Tools</span>
-              <span className="relative mt-0.5 block text-[11px] font-semibold text-sky-200/75">{t("home.freeLabel")} • {t("home.tileApps")}</span>
+              <span className="relative block text-[15px] font-extrabold text-slate-900">AI Tools</span>
+              <span className="relative mt-0.5 block text-[11px] font-semibold text-slate-500">{t("home.freeLabel")} • {t("home.tileApps")}</span>
             </button>
           </div>
         </div>
