@@ -16,63 +16,57 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LanguageButton } from "@/components/LanguagePicker";
 
-export type FoldHeroPopular = { name: string; package: string };
+export type FoldHeroPopular = { name: string; package: string; icon?: string };
 
 type Account = { name?: string; username?: string } | null;
 
-function WhatsAppIcon() {
+/**
+ * Sidebar icon — asal popular app ka asal icon, tap par us app ka
+ * detail page (wahan se download hota hai). Icon load honay tak ya
+ * icon na ho to app ke naam ka pehla harf placeholder — namuna
+ * WhatsApp/Chrome walay icons Musayyab ke kehne par hata diye
+ * (2026-12-26: "ya look khrab kar rhan han").
+ */
+function SideAppIcon({
+  app,
+  top,
+}: {
+  app?: FoldHeroPopular;
+  top: string;
+}) {
+  if (!app?.package) {
+    return (
+      <div className="fold-icon fold-icon-ph" style={{ top }} aria-hidden>
+        M
+      </div>
+    );
+  }
   return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path fill="#25d366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z" />
-    </svg>
-  );
-}
-function ChromeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="12" r="10" fill="#fff" />
-      <path fill="#ea4335" d="M12 2a10 10 0 0 1 8.7 5H12z" />
-      <path fill="#fbbc05" d="M20.7 7A10 10 0 0 1 12 22l4.3-7.5z" />
-      <path fill="#34a853" d="M12 22A10 10 0 0 1 3.3 7l4.4 7.5z" />
-      <circle cx="12" cy="12" r="4.2" fill="#4285f4" stroke="#fff" strokeWidth="1.4" />
-    </svg>
-  );
-}
-function CameraIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <rect x="2.5" y="6" width="19" height="13.5" rx="3" fill="#e8e8e8" />
-      <rect x="8" y="3.5" width="8" height="4" rx="1.6" fill="#e8e8e8" />
-      <circle cx="12" cy="12.8" r="4.4" fill="#222" />
-      <circle cx="12" cy="12.8" r="2.4" fill="#5b7a99" />
-    </svg>
-  );
-}
-function PhotosIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path fill="#ea4335" d="M12 12 12 3a4.5 4.5 0 0 1 4.5 4.5z" />
-      <path fill="#fbbc05" d="M12 12 21 12a4.5 4.5 0 0 1-4.5 4.5z" />
-      <path fill="#34a853" d="M12 12 12 21a4.5 4.5 0 0 1-4.5-4.5z" />
-      <path fill="#4285f4" d="M12 12 3 12a4.5 4.5 0 0 1 4.5-4.5z" />
-    </svg>
-  );
-}
-function MessagesIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path fill="#2aa7e0" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2z" />
-      <circle cx="8" cy="10.5" r="1.6" fill="#fff" />
-      <circle cx="12.5" cy="10.5" r="1.6" fill="#fff" />
-      <circle cx="17" cy="10.5" r="1.6" fill="#fff" />
-    </svg>
-  );
-}
-function PhoneIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path fill="#25d366" d="M6.6 3h3l1.7 4.6-2.2 1.7a13 13 0 0 0 5.6 5.6l1.7-2.2L21 14.4v3A2.6 2.6 0 0 1 18.2 20 16.5 16.5 0 0 1 4 5.8 2.6 2.6 0 0 1 6.6 3z" />
-    </svg>
+    <Link
+      href={`/fdroid/${encodeURIComponent(app.package)}`}
+      className="fold-icon"
+      style={{ top }}
+      aria-label={`${app.name} — detail aur download`}
+      title={app.name}
+    >
+      {app.icon ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={app.icon}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          width={44}
+          height={44}
+          className="fold-icon-img"
+        />
+      ) : (
+        <span className="fold-icon-letter" aria-hidden>
+          {app.name.charAt(0).toUpperCase()}
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -132,15 +126,9 @@ export default function FoldHero({
   const displayName =
     account?.name?.trim() || account?.username?.trim() || "";
   const totalText = total > 0 ? total.toLocaleString("en-US") : "5,653";
-  const popularNames =
-    popular.length > 0
-      ? popular.slice(0, 4)
-      : [
-          { name: "WhatsApp", package: "" },
-          { name: "VLC", package: "" },
-          { name: "Telegram", package: "" },
-          { name: "CapCut", package: "" },
-        ];
+  const popularNames = popular.slice(0, 4);
+  // Sidebar ke 6 icon slots — asal popular apps (trending se).
+  const sideApps = popular.slice(0, 6);
 
   return (
     <div className="fold-hero" aria-label="MABA App Store">
@@ -193,9 +181,7 @@ export default function FoldHero({
         </Link>
 
         {/* Pista band — installed apps (website fallback) */}
-        <div className="fold-icon" style={{ top: "37.7%" }} aria-hidden>
-          <WhatsAppIcon />
-        </div>
+        <SideAppIcon app={sideApps[0]} top="37.7%" />
         <div className="fold-bandtext fold-installed">
           <h2>Tumhari Installed Apps</h2>
           <p>APK download karo, apni installed apps yahan dekho</p>
@@ -205,18 +191,14 @@ export default function FoldHero({
         </div>
 
         {/* Safed band — search */}
-        <div className="fold-icon" style={{ top: "46.7%" }} aria-hidden>
-          <ChromeIcon />
-        </div>
+        <SideAppIcon app={sideApps[1]} top="46.7%" />
         <button type="button" onClick={onSearch} className="fold-bandtext fold-search">
           <b>Konsi app chahiye?</b>
           <span>{totalText} free apps mein dhoondho</span>
         </button>
 
         {/* Peach band — popular */}
-        <div className="fold-icon" style={{ top: "56.2%" }} aria-hidden>
-          <CameraIcon />
-        </div>
+        <SideAppIcon app={sideApps[2]} top="56.2%" />
         <div className="fold-bandtext fold-popular">
           <div className="fold-pop-lbl">Popular</div>
           <div className="fold-pop-div" aria-hidden />
@@ -239,15 +221,9 @@ export default function FoldHero({
         </div>
 
         {/* Pink band */}
-        <div className="fold-icon" style={{ top: "71.8%" }} aria-hidden>
-          <PhotosIcon />
-        </div>
-        <div className="fold-icon" style={{ top: "79.6%" }} aria-hidden>
-          <MessagesIcon />
-        </div>
-        <div className="fold-icon" style={{ top: "87.4%" }} aria-hidden>
-          <PhoneIcon />
-        </div>
+        <SideAppIcon app={sideApps[3]} top="71.8%" />
+        <SideAppIcon app={sideApps[4]} top="79.6%" />
+        <SideAppIcon app={sideApps[5]} top="87.4%" />
 
         <div className="fold-logo-m" aria-hidden>M</div>
         <div className="fold-vline" aria-hidden />

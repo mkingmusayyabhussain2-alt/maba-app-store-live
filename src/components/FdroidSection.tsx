@@ -768,7 +768,7 @@ export default function FdroidSection() {
       {/* Approved fold design hero (2026-12-26) */}
       <FoldHero
         total={total}
-        popular={trending.slice(0, 4).map((a) => ({ name: a.name, package: a.package }))}
+        popular={trending.slice(0, 6).map((a) => ({ name: a.name, package: a.package, icon: a.icon }))}
         onSearch={() => {
           const el = document.getElementById("fdroid-search");
           el?.scrollIntoView({ behavior: "smooth", block: "center" });
