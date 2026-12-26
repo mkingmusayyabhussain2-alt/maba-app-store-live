@@ -42,7 +42,7 @@ export async function uploadToBlob(
   const ready =
     kind === 'apks'
       ? file
-      : await prepareImage(file, kind === 'icons' ? 512 : 1280);
+      : await prepareImage(file, kind === 'icons' ? 256 : 720);
   const stamp = Date.now();
   let safeName = sanitizeFileName(ready.name);
   if (kind === 'apks' && !safeName.toLowerCase().endsWith('.apk')) {

@@ -749,7 +749,23 @@ export default function AdminPage() {
               style={{ animationDelay: `${Math.min(i, 11) * 55}ms` }}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                {r.icon_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={r.icon_url}
+                    alt={`${r.name} ka icon`}
+                    loading="lazy"
+                    className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-1 ring-line"
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-xl font-extrabold text-primary"
+                  >
+                    {(r.name || "?").trim().charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
                   <h2 className="font-extrabold text-ink">{r.name}</h2>
                   <p className="mt-0.5 text-sm text-ink/60">
                     {r.developer} • Version {r.version} • {r.category}
@@ -778,6 +794,59 @@ export default function AdminPage() {
                 {r.description || "Koi description nahi di gayi."}
               </p>
 
+              {/* Review ke liye bheje gaye screenshots — tap par bare khulte hain */}
+              {r.screenshots && r.screenshots.length > 0 ? (
+                <div className="mt-4">
+                  <h3 className="text-sm font-extrabold text-ink">
+                    Screenshots ({r.screenshots.length})
+                  </h3>
+                  <div className="mt-2 flex gap-2.5 overflow-x-auto pb-1">
+                    {r.screenshots.map((src, si) => (
+                      <a
+                        key={src}
+                        href={src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${r.name} ka screenshot ${si + 1} bara dekho`}
+                        className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-line"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt={`${r.name} ka screenshot ${si + 1}`}
+                          loading="lazy"
+                          className="object-cover"
+                          style={{ height: 160, width: "auto", maxWidth: "40vw" }}
+                        />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-4 text-sm font-semibold text-red-600">
+                  Is app ke screenshots nahi aye.
+                </p>
+              )}
+
+              {/* APK download karke khud install/try karo, phir approve/reject */}
+              {r.apk_url ? (
+                <a
+                  href={`/api/admin/releases/${encodeURIComponent(r.id)}/download`}
+                  className="btn-install mt-4 flex w-full items-center justify-center rounded-full bg-primary px-4 py-3 text-sm font-bold text-white"
+                >
+                  APK Download Karke Try Karo ({formatSize(r.apk_size)})
+                </a>
+              ) : (
+                <p className="mt-4 text-sm font-semibold text-red-600">
+                  Is app ki APK file nahi aayi.
+                </p>
+              )}
+              {r.rejection_note ? (
+                <p className="mt-3 text-sm text-ink/65">
+                  Reject ki wajah: {r.rejection_note}
+                </p>
+              ) : null}
+
               <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-xs text-ink/60">
                 <div className="flex justify-between gap-4">
                   <dt>Submitter</dt>
@@ -790,6 +859,12 @@ export default function AdminPage() {
                 <div className="flex justify-between gap-4">
                   <dt>Proof phone</dt>
                   <dd className="font-semibold text-ink/85">{r.proof_phone}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt>Package</dt>
+                  <dd className="break-all font-semibold text-ink/85">
+                    {r.package_name || "Nahi diya gaya"}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt>APK size</dt>

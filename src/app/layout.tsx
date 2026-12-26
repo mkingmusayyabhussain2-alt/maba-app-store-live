@@ -26,6 +26,10 @@ const geistMono = Geist_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // App asal app jaisi lage — pinch/double-tap zoom band (Musayyab ka
+  // hukum 2026-12-26: "app zoom nahi honi chahiye").
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
 };
 

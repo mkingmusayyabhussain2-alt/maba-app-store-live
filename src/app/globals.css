@@ -1254,3 +1254,7 @@ main .border-red-200 { border-color: #f3c2c2 !important; }
 
 /* Decorative blur blobs halke background par ajeeb lagte thay */
 main .blur-3xl, main .blur-2xl { display: none !important; }
+
+/* Zoom band (2026-12-26): double-tap zoom band, browser text khud bara na kare.
+   Pinch zoom viewport meta (maximumScale=1, userScalable=false) se band hai. */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

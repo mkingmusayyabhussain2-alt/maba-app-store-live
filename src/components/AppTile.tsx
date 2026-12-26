@@ -15,7 +15,7 @@ export function AppIcon({
   const { t } = useLanguage();
   const box =
     size === "xl"
-      ? "h-28 w-28 rounded-full text-4xl"
+      ? "h-20 w-20 rounded-full text-3xl"
       : size === "lg"
         ? "h-16 w-16 rounded-full text-2xl"
         : "h-12 w-12 rounded-full text-lg";

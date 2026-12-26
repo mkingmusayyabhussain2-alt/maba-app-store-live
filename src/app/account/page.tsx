@@ -678,7 +678,7 @@ export default function AccountPage() {
     try {
       // Phone ki bari photo (4-8 MB) server ki ~4.5 MB had se takra
       // kar ruk jati thi — pehle 512px JPEG bana kar bhejo.
-      const ready = await prepareImage(file, 512);
+      const ready = await prepareImage(file, 384);
       const fd = new FormData();
       fd.append("photo", ready);
       const res = await fetch("/api/auth/photo", {

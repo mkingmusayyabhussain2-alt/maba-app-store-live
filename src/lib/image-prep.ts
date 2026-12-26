@@ -20,6 +20,13 @@
 const OK_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 const OK_EXTS = ["png", "jpg", "jpeg", "webp", "gif"];
 const SAFE_BYTES = 3.5 * 1024 * 1024;
+// Compression sakht (2026-12-26, Musayyab: "compress kar do, server par
+// load kam pare"): ab har tasveer maxDim tak resize + JPEG quality 0.78
+// par save hoti hai — pehle 3.5 MB se chhoti tasveer waisi hi chali jati
+// thi, is liye Blob par bari files pari theen. Sirf bohat chhoti file
+// (150 KB se kam, sahi type ke saath) waisi hi jati hai.
+const TINY_BYTES = 150 * 1024;
+const JPEG_QUALITY = 0.78;
 
 function extOf(name: string): string {
   return name.split(".").pop()?.toLowerCase() || "";
@@ -31,7 +38,7 @@ export async function prepareImage(
 ): Promise<File> {
   const typeOk = OK_TYPES.includes(file.type);
   const extOk = OK_EXTS.includes(extOf(file.name));
-  if (typeOk && extOk && file.size <= SAFE_BYTES) return file;
+  if (typeOk && extOk && file.size <= TINY_BYTES) return file;
   // GIF animation resize se toot jayegi — chhoti GIF waisi hi bhejo.
   if (file.type === "image/gif" && file.size <= SAFE_BYTES) return file;
 
@@ -51,7 +58,7 @@ export async function prepareImage(
     ctx.drawImage(bitmap, 0, 0, w, h);
     bitmap.close();
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.85),
+      canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
     );
     if (!blob) return file;
     const base =

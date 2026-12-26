@@ -73,7 +73,10 @@ export type ReleaseItem = {
   category: string;
   description: string;
   icon_url: string | null;
+  /** Blob pathname (ya full URL) — admin review mein APK try karne ke liye. */
+  apk_url: string | null;
   apk_size: number | null;
+  package_name: string | null;
   status: string;
   submitter_email: string;
   proof_email: string;

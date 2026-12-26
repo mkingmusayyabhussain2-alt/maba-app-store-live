@@ -245,20 +245,20 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
             Download ke waqt icon chhota ho kar Play Store jesa gol
             progress ring us ke gird asli % dikhata hai. */}
         <div className="flex items-center justify-center py-4">
-          <div className="neo-icon relative flex h-36 w-36 items-center justify-center rounded-full">
+          <div className="neo-icon relative flex h-24 w-24 items-center justify-center rounded-full">
             {app.icon ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={app.icon}
                 alt={t("detail.iconAlt", { name: app.name })}
                 className={`rounded-full object-cover shadow-lg ring-4 ring-white transition-all duration-300 ${
-                  downloading ? "h-24 w-24" : "h-32 w-32"
+                  downloading ? "h-16 w-16" : "h-20 w-20"
                 }`}
               />
             ) : (
               <div
                 className={`flex items-center justify-center rounded-full bg-gradient-to-br from-violet to-primary font-extrabold text-white shadow-lg ring-4 ring-white transition-all duration-300 ${
-                  downloading ? "h-24 w-24 text-4xl" : "h-32 w-32 text-5xl"
+                  downloading ? "h-16 w-16 text-2xl" : "h-20 w-20 text-3xl"
                 }`}
                 aria-hidden
               >
@@ -429,7 +429,7 @@ export default function FdroidDetailClient({ pkg }: { pkg: string }) {
                   src={src}
                   alt={t("detail.screenshotAlt", { name: app.name, n: i + 1 })}
                   loading="lazy"
-                  className="object-cover" style={{ height: 320, width: "auto", maxWidth: "70vw" }}
+                  className="object-cover" style={{ height: 220, width: "auto", maxWidth: "46vw" }}
                 />
               </a>
             ))}
