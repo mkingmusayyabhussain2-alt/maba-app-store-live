@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   title: "MABA App Store — Apni Apps Download Karo",
   description:
     "MABA App Store — apni pasand ki apps download karo. Nayi apps, sab se zyada download honay wali apps, aur apni app release karo.",
-  icons: { icon: "/maba-icon.png" },
+  icons: { icon: "/maba-icon.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-2 pt-4">
             <Link href="/" className="flex min-w-0 items-center gap-2.5">
               <img
-                src="/maba-icon.png"
+                src="/maba-icon.svg"
                 alt="MABA App Store"
                 width={44}
                 height={44}

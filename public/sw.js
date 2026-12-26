@@ -19,7 +19,7 @@
  *    Account/admin/release pages bhi cache nahi hotin (private hain).
  */
 
-const VERSION = "v15";
+const VERSION = "v16";
 const STATIC_CACHE = "maba-static-" + VERSION;
 const PAGES_CACHE = "maba-pages-" + VERSION;
 const API_CACHE = "maba-api-" + VERSION;
@@ -28,7 +28,7 @@ const ALL_CACHES = [STATIC_CACHE, PAGES_CACHE, API_CACHE, IMG_CACHE];
 
 const IMG_CAP = 160;
 const API_TIMEOUT_MS = 2500; // (ab istemal nahi — catalog SWR hai)
-const PRECACHE = ["/", "/search", "/offline.html", "/maba-icon.png"];
+const PRECACHE = ["/", "/search", "/offline.html", "/maba-icon.svg"];
 const PRIVATE_PREFIXES = ["/account", "/admin", "/release"];
 
 self.addEventListener("install", (event) => {
