@@ -1269,3 +1269,119 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 .admin-btn-dark { background:#141414 !important; color:#ffffff !important; }
 .admin-btn-olive { background:#66752e !important; color:#ffffff !important; }
 .admin-btn-red { background:#dc2626 !important; color:#ffffff !important; }
+
+/* ============================================================
+   Open UI motion polish (2026-12-26) — github.com/21ar/open-ui
+   Patterns: App Store Featured Card Morph (1035001654, springy
+   press/settle), Arcade Previews carousel (1607622919, snap
+   gallery), App Page Header (1000380678, subtle idle life).
+   Fold design waisa hi hai; sirf harkat/finish behtar hai.
+   Halki CSS animation — koi blur nahi, Tecno par smooth.
+   ============================================================ */
+:root {
+  --spring: cubic-bezier(.34, 1.45, .64, 1);
+  --settle: cubic-bezier(.22, 1, .36, 1);
+}
+a, button { -webkit-tap-highlight-color: transparent; }
+
+/* Page aane par naram si harkat (content neeche se settle hota hai) */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+main { animation: page-in .32s var(--settle) backwards; }
+
+/* App card/tile dabane par springy press — morph pattern ki rooh:
+   dabao to halka sa sikde, chhodo to spring se wapas settle. */
+main a[href^="/apps/"], main a[href^="/fdroid/"] {
+  transition: transform .28s var(--spring);
+  will-change: transform;
+}
+main a[href^="/apps/"]:active, main a[href^="/fdroid/"]:active {
+  transform: scale(.955);
+  transition-duration: .09s;
+}
+main a[href^="/apps/"] img, main a[href^="/fdroid/"] img {
+  transition: transform .32s var(--spring), box-shadow .25s ease;
+}
+main a[href^="/apps/"]:active img, main a[href^="/fdroid/"]:active img {
+  transform: scale(.93);
+  transition-duration: .09s;
+}
+
+/* Cards: dabane par halki gehrai, chhodne par spring settle */
+.glass, .glass-strong {
+  transition: transform .3s var(--spring), box-shadow .25s ease;
+}
+.glass:active, .glass-strong:active {
+  transform: scale(.988);
+  transition-duration: .09s;
+}
+
+/* Buttons/chips: foran jawab, spring wapas */
+button, .neo-chip, .glass-chip {
+  transition: transform .3s var(--spring), box-shadow .2s ease,
+    background-color .18s ease, color .18s ease;
+}
+button:active, .neo-chip:active, .glass-chip:active {
+  transform: scale(.96);
+  transition-duration: .08s;
+}
+.btn-install, .rang-install {
+  transition: transform .32s var(--spring), box-shadow .22s ease;
+}
+.btn-install:active, .rang-install:active { transform: scale(.95); }
+
+/* Bottom navigation: icon dabane par spring, active wala halka utha hua */
+nav.fixed a { transition: transform .3s var(--spring), color .18s ease; }
+nav.fixed a:active { transform: scale(.9); transition-duration: .08s; }
+nav.fixed a span { transition: transform .32s var(--spring), background-color .2s ease; }
+
+/* Fold hero ke andar ke links/buttons par bhi wahi press feel —
+   bands/rang bilkul waisay hi, sirf harkat nayi hai. */
+.fold-hero a, .fold-hero button {
+  transition: transform .3s var(--spring), opacity .18s ease;
+}
+.fold-hero a:active, .fold-hero button:active {
+  transform: scale(.94);
+  transition-duration: .08s;
+}
+
+/* Screenshot gallery: Arcade carousel jaisa snap + smooth slide,
+   screenshot dabane par halka press (tap par bara pehle jaisa). */
+.overflow-x-auto {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.overflow-x-auto img {
+  transition: transform .3s var(--spring), box-shadow .25s ease;
+}
+.overflow-x-auto button:active img, .overflow-x-auto a:active img {
+  transform: scale(.97);
+  transition-duration: .08s;
+}
+
+/* Download ring: percent badalne par jhatka nahi, naram harkat */
+svg circle { transition: stroke-dashoffset .35s var(--settle); }
+
+/* Detail page hero icon: aane par halka pop settle (idle life,
+   header pattern jaisa lekin bohat halka — lag nahi hoga) */
+@keyframes icon-settle {
+  0% { transform: scale(.9); opacity: 0; }
+  60% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+main img.rounded-full { animation: icon-settle .45s var(--spring) backwards; }
+
+/* Reduced motion: saari nayi harkat band, content waisa hi */
+@media (prefers-reduced-motion: reduce) {
+  main, main img.rounded-full { animation: none !important; }
+  main a[href^="/apps/"], main a[href^="/fdroid/"],
+  main a[href^="/apps/"] img, main a[href^="/fdroid/"] img,
+  .glass, .glass-strong, button, .neo-chip, .glass-chip,
+  .btn-install, .rang-install, nav.fixed a, nav.fixed a span,
+  .fold-hero a, .fold-hero button, .overflow-x-auto img,
+  svg circle { transition: none !important; }
+  .overflow-x-auto { scroll-behavior: auto; }
+}
