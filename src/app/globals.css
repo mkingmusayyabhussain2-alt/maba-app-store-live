@@ -1263,3 +1263,9 @@ main .blur-3xl, main .blur-2xl { display: none !important; }
 /* Zoom band (2026-12-26): double-tap zoom band, browser text khud bara na kare.
    Pinch zoom viewport meta (maximumScale=1, userScalable=false) se band hai. */
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Admin dashboard buttons (2026-12-26) — gehre button par safed text
+   lazmi, contrast block ke main .text-white rule se bachne ke liye. */
+.admin-btn-dark { background:#141414 !important; color:#ffffff !important; }
+.admin-btn-olive { background:#66752e !important; color:#ffffff !important; }
+.admin-btn-red { background:#dc2626 !important; color:#ffffff !important; }

@@ -179,7 +179,7 @@ export default function AdminPage() {
         </p>
         <Link
           href="/account"
-          className="mt-6 inline-flex rounded-full bg-black px-6 py-3 text-sm font-bold text-white"
+          className="mt-6 inline-flex admin-btn-dark rounded-full px-6 py-3 text-sm font-bold"
         >
           Login karo
         </Link>
@@ -206,7 +206,7 @@ export default function AdminPage() {
         </p>
         <Link
           href="/account"
-          className="mt-6 inline-flex rounded-full bg-black px-6 py-3 text-sm font-bold text-white"
+          className="mt-6 inline-flex admin-btn-dark rounded-full px-6 py-3 text-sm font-bold"
         >
           Account par jao
         </Link>
@@ -289,12 +289,12 @@ export default function AdminPage() {
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={`relative shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${
-              tab === t.id ? "bg-black text-white" : "neo-chip"
+              tab === t.id ? "admin-btn-dark" : "neo-chip"
             }`}
           >
             {t.label}
             {t.badge > 0 ? (
-              <span className="ml-1.5 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white">
+              <span className="ml-1.5 rounded-full admin-btn-red px-2 py-0.5 text-[10px] font-black">
                 {t.badge}
               </span>
             ) : null}
@@ -372,7 +372,7 @@ export default function AdminPage() {
                   key={f.id}
                   type="button"
                   onClick={() => setAppFilter(f.id)}
-                  className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${appFilter === f.id ? "bg-[#66752e] text-white" : "neo-chip"}`}
+                  className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${appFilter === f.id ? "admin-btn-olive" : "neo-chip"}`}
                 >
                   {f.label}
                 </button>
@@ -467,7 +467,7 @@ export default function AdminPage() {
 
                     {r.apk_url ? (
                       <a href={`/api/admin/releases/${encodeURIComponent(r.id)}/download`}
-                        className="mt-4 flex w-full items-center justify-center rounded-full bg-black px-4 py-3 text-sm font-bold text-white">
+                        className="mt-4 flex w-full items-center justify-center admin-btn-dark rounded-full px-4 py-3 text-sm font-bold">
                         APK Install Karke Try Karo ({formatSize(r.apk_size)})
                       </a>
                     ) : (
@@ -500,12 +500,12 @@ export default function AdminPage() {
                         <>
                           <button type="button" disabled={acting === r.id}
                             onClick={() => void act(r.id, () => adminPost(`/api/admin/releases/${encodeURIComponent(r.id)}/approve`), "App approve ho gayi — ab store mein public hai.")}
-                            className="flex-1 rounded-full bg-[#66752e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                            className="flex-1 rounded-full admin-btn-olive px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                             {acting === r.id ? "Ho raha hai…" : "Approve"}
                           </button>
                           <button type="button" disabled={acting === r.id}
                             onClick={() => { setOpenBox(openBox === `reject-${r.id}` ? null : `reject-${r.id}`); setBoxText(""); }}
-                            className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                            className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                             Reject
                           </button>
                         </>
@@ -513,21 +513,21 @@ export default function AdminPage() {
                       {r.status === "approved" ? (
                         <button type="button" disabled={acting === r.id}
                           onClick={() => { setOpenBox(openBox === `band-${r.id}` ? null : `band-${r.id}`); setBoxText(""); }}
-                          className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           App Band Karo
                         </button>
                       ) : null}
                       {r.status === "disabled" ? (
                         <button type="button" disabled={acting === r.id}
                           onClick={() => void act(r.id, () => adminPost(`/api/admin/apps/${encodeURIComponent(r.id)}/enable`), "App dobara chalu ho gayi — store mein wapas live hai.")}
-                          className="flex-1 rounded-full bg-[#66752e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-olive px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           Dobara Chalu Karo
                         </button>
                       ) : null}
                       {r.status === "rejected" ? (
                         <button type="button" disabled={acting === r.id}
                           onClick={() => void act(r.id, () => adminPost(`/api/admin/releases/${encodeURIComponent(r.id)}/approve`), "App approve ho gayi — ab store mein public hai.")}
-                          className="flex-1 rounded-full bg-[#66752e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-olive px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           Phir Bhi Approve Karo
                         </button>
                       ) : null}
@@ -556,7 +556,7 @@ export default function AdminPage() {
                                 void act(r.id, () => adminPost(`/api/admin/releases/${encodeURIComponent(r.id)}/reject`, note ? { note } : {}), "App reject kar di gayi.");
                               }
                             }}
-                            className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                            className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                             {acting === r.id ? "Ho raha hai…" : "Confirm Karo"}
                           </button>
                           <button type="button" onClick={() => setOpenBox(null)}
@@ -573,7 +573,7 @@ export default function AdminPage() {
                         <div className="mt-3 flex gap-2">
                           <button type="button" disabled={acting === r.id}
                             onClick={() => void act(r.id, () => adminPost(`/api/admin/apps/${encodeURIComponent(r.id)}/delete`), "App delete ho gayi.")}
-                            className="flex-1 rounded-full bg-red-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                            className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                             {acting === r.id ? "Ho raha hai…" : "Han, Delete Kar Do"}
                           </button>
                           <button type="button" onClick={() => setOpenBox(null)}
@@ -599,7 +599,7 @@ export default function AdminPage() {
               { id: "ban", label: `Ban (${accounts.filter((a) => a.status === "banned").length})` },
             ] as const).map((f) => (
               <button key={f.id} type="button" onClick={() => setUserFilter(f.id)}
-                className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${userFilter === f.id ? "bg-[#66752e] text-white" : "neo-chip"}`}>
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${userFilter === f.id ? "admin-btn-olive" : "neo-chip"}`}>
                 {f.label}
               </button>
             ))}
@@ -654,27 +654,27 @@ export default function AdminPage() {
                       {a.status === "pending" || a.status === "rejected" ? (
                         <button type="button" disabled={acting === a.email}
                           onClick={() => void act(a.email, () => adminPost(`/api/admin/accounts/${encodeURIComponent(a.email)}/approve`), "Account approve ho gaya — user ab login kar sakta hai.")}
-                          className="flex-1 rounded-full bg-[#66752e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-olive px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           Account Approve Karo
                         </button>
                       ) : null}
                       {a.status === "pending" ? (
                         <button type="button" disabled={acting === a.email}
                           onClick={() => { setOpenBox(openBox === `ureject-${a.id}` ? null : `ureject-${a.id}`); setBoxText(""); }}
-                          className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           Reject
                         </button>
                       ) : null}
                       {a.status === "banned" ? (
                         <button type="button" disabled={acting === a.email}
                           onClick={() => void act(a.email, () => adminPost(`/api/admin/accounts/${encodeURIComponent(a.email)}/unban`), "Account khul gaya — user dobara login kar sakta hai.")}
-                          className="flex-1 rounded-full bg-[#66752e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-olive px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           Account Kholo (Unban)
                         </button>
                       ) : a.status === "approved" ? (
                         <button type="button" disabled={acting === a.email}
                           onClick={() => { setOpenBox(openBox === `ban-${a.id}` ? null : `ban-${a.id}`); setBoxText(""); setBanDays("7"); }}
-                          className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           Ban Karo
                         </button>
                       ) : null}
@@ -709,7 +709,7 @@ export default function AdminPage() {
                                 void act(a.email, () => adminPost(`/api/admin/accounts/${encodeURIComponent(a.email)}/reject`, note ? { note } : {}), "Account reject kar diya gaya.");
                               }
                             }}
-                            className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                            className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                             {acting === a.email ? "Ho raha hai…" : "Confirm Karo"}
                           </button>
                           <button type="button" onClick={() => setOpenBox(null)}
@@ -775,12 +775,12 @@ export default function AdminPage() {
                     <div className="mt-4 flex gap-2">
                       <button type="button" disabled={acting === ap.id}
                         onClick={() => void act(ap.id, () => adminPost(`/api/admin/appeals/${encodeURIComponent(ap.id)}/decide`, { decision: "approved" }), "Appeal manzoor — account khul gaya.")}
-                        className="flex-1 rounded-full bg-[#66752e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                        className="flex-1 rounded-full admin-btn-olive px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                         Manzoor — Account Kholo
                       </button>
                       <button type="button" disabled={acting === ap.id}
                         onClick={() => { setOpenBox(openBox === `appeal-${ap.id}` ? null : `appeal-${ap.id}`); setBoxText(""); }}
-                        className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                        className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                         Reject
                       </button>
                     </div>
@@ -795,7 +795,7 @@ export default function AdminPage() {
                       <div className="mt-3 flex gap-2">
                         <button type="button" disabled={acting === ap.id}
                           onClick={() => void act(ap.id, () => adminPost(`/api/admin/appeals/${encodeURIComponent(ap.id)}/decide`, { decision: "rejected", note: boxText.trim() || undefined }), "Appeal reject kar di — ban barkarar hai.")}
-                          className="flex-1 rounded-full bg-red-500 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                          className="flex-1 rounded-full admin-btn-red px-4 py-2.5 text-sm font-bold disabled:opacity-50">
                           Reject Confirm Karo
                         </button>
                         <button type="button" onClick={() => setOpenBox(null)}
@@ -841,7 +841,7 @@ export default function AdminPage() {
                       </span>
                     ) : null}
                     {f.status === "new" ? (
-                      <span className="rounded-full bg-red-500 px-2.5 py-0.5 text-[10px] font-bold text-white">NAYA</span>
+                      <span className="rounded-full admin-btn-red px-2.5 py-0.5 text-[10px] font-bold">NAYA</span>
                     ) : null}
                     <span className="ml-auto text-xs font-semibold text-ink/50">{pktTime(f.created_at)} PKT</span>
                   </div>
@@ -855,7 +855,7 @@ export default function AdminPage() {
                     {f.status === "new" ? (
                       <button type="button" disabled={acting === f.id}
                         onClick={() => void act(f.id, () => adminPost(`/api/admin/feedback/${encodeURIComponent(f.id)}`, { action: "read" }), "Feedback parha hua mark kar diya.")}
-                        className="rounded-full bg-[#66752e] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                        className="rounded-full admin-btn-olive px-4 py-2 text-sm font-bold disabled:opacity-50">
                         Parh Liya Mark Karo
                       </button>
                     ) : (
@@ -867,7 +867,7 @@ export default function AdminPage() {
                     )}
                     <button type="button" disabled={acting === f.id}
                       onClick={() => void act(f.id, () => adminPost(`/api/admin/feedback/${encodeURIComponent(f.id)}`, { action: "delete" }), "Feedback delete kar diya.")}
-                      className="rounded-full bg-red-500 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                      className="rounded-full admin-btn-red px-4 py-2 text-sm font-bold disabled:opacity-50">
                       Delete
                     </button>
                   </div>
