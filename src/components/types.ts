@@ -89,6 +89,9 @@ export type ReleaseItem = {
   replaces_id: string | null;
   replaces_name: string | null;
   replaces_version: string | null;
+  /** Band karne ki wajah (status 'disabled' par) + kul downloads. */
+  disabled_note: string | null;
+  downloads: number;
   created_at: string;
 };
 
@@ -124,6 +127,7 @@ export type MyAppItem = {
 export type AdminAccountItem = {
   id: string;
   email: string;
+  username: string | null;
   name: string | null;
   place: string | null;
   purpose: string | null;
@@ -131,6 +135,10 @@ export type AdminAccountItem = {
   review_note: string | null;
   reviewed_at: string | null;
   created_at: string;
+  banned_at: string | null;
+  ban_until: string | null;
+  auto_banned: boolean;
+  failed_login_count: number;
 };
 
 export const CATEGORIES = [
