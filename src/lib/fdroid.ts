@@ -65,8 +65,9 @@ const REPOS = [
 ];
 // Snapshot repo ke saath ship hota hai (dono catalogs merged) — live index
 // parse sab se bara CPU kharcha hai, is liye refresh sirf tab jab snapshot
-// 7 din se purana ho. Roz ka parse band = CPU bachat.
-const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+// 30 din se purana ho (28 Dec: Vercel CPU 99.6%, 29 Dec ko 7-din wala
+// parse store pause kar sakta tha). Roz ka parse band = CPU bachat.
+const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 60_000; // sirf background refresh ke liye — response kabhi is par nahi rukti
 
 type CachedIndex = {
@@ -389,7 +390,7 @@ export async function getFdroidApps(): Promise<{
     };
   }
   // Cold start: merged snapshot foran do. Live refresh sirf tab jab
-  // snapshot 7 din se purana ho — warna bara index parse CPU khata hai.
+  // snapshot 30 din se purana ho — warna bara index parse CPU khata hai.
   cache = { fetchedAt: now, apps: SNAPSHOT_APPS, source: "snapshot" };
   if (now - SNAPSHOT_AT >= CACHE_TTL_MS) scheduleRefresh();
   return {
