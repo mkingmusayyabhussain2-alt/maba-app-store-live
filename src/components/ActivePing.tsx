@@ -14,13 +14,14 @@ import { getOrCreateDeviceId } from "@/lib/device-id";
 export default function ActivePing() {
   useEffect(() => {
     try {
-      if (window.sessionStorage.getItem("maba-active-pinged")) return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (window.localStorage.getItem("maba-active-pinged") === today) return;
       const deviceId = getOrCreateDeviceId();
       if (!deviceId) return;
       const inApp =
         navigator.userAgent.includes("MABAAppStore") ||
         "MabaApp" in window;
-      window.sessionStorage.setItem("maba-active-pinged", "1");
+      window.localStorage.setItem("maba-active-pinged", today);
       void fetch("/api/track-active", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

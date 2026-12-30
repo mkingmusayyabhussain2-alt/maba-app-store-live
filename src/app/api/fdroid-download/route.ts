@@ -102,11 +102,11 @@ export async function GET(req: Request) {
     // APK file naam version ke saath hota hai (badalta nahi) — browser +
     // CDN 1 ghanta cache karen, dobara download foran ho. Range jawab
     // (206) CDN cache nahi karta.
-    headers.set("Cache-Control", "public, max-age=3600");
+    headers.set("Cache-Control", "public, max-age=86400");
     if (!range && upstream.status === 200) {
       headers.set(
         "Vercel-CDN-Cache-Control",
-        "public, s-maxage=3600, stale-while-revalidate=86400",
+        "public, s-maxage=86400, stale-while-revalidate=86400",
       );
     }
     // Body ko stream kar ke bhejo — poori file memory mein nahi aati.

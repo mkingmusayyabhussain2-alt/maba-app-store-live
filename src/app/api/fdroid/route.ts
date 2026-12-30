@@ -105,11 +105,11 @@ export async function GET(req: Request) {
     // is liye Vercel-CDN-Cache-Control alag se diya hai, jo edge parh
     // kar client jawab se hata deta hai.
     const cacheHeaders = {
-      "Cache-Control": "public, max-age=0, s-maxage=43200, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400",
       "Vercel-CDN-Cache-Control":
-        "public, s-maxage=43200, stale-while-revalidate=86400",
+        "public, s-maxage=86400, stale-while-revalidate=86400",
       "CDN-Cache-Control":
-        "public, s-maxage=43200, stale-while-revalidate=86400",
+        "public, s-maxage=86400, stale-while-revalidate=86400",
     };
     if (pkg) {
       const app = apps.find((a) => a.package === pkg);

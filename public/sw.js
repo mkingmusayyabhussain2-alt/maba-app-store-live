@@ -19,7 +19,7 @@
  *    Account/admin/release pages bhi cache nahi hotin (private hain).
  */
 
-const VERSION = "v22";
+const VERSION = "v23";
 const STATIC_CACHE = "maba-static-" + VERSION;
 const PAGES_CACHE = "maba-pages-" + VERSION;
 const API_CACHE = "maba-api-" + VERSION;
@@ -83,7 +83,7 @@ function isCacheableApi(pathname) {
   return pathname === "/api/fdroid" || pathname === "/api/apps";
 }
 
-const API_FRESH_MS = 6 * 60 * 60 * 1000; // catalog cache 6 ghante taaza (CPU bachat)
+const API_FRESH_MS = 12 * 60 * 60 * 1000; // catalog cache 12 ghante taaza (CPU bachat)
 
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
